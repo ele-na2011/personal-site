@@ -123,6 +123,34 @@ const PROJECTS = [
       
     ]
   },
+
+  {
+    title: "urban forest (hack the ridge 11)",
+    teaser: "flag useless spots to help the planet",
+    year: "2026",
+    image: "",
+    links: [
+      { label: "demo", url: "https://v0-urban-forest-project.vercel.app/", primary: true },
+      { label: "github repo", url: "https://github.com/robert-tester11/urban-forest" }
+    ],
+    article: [
+      {
+        heading: "what it is",
+        text: "an interactive web application that allows users to flag and report useless or abandoned spaces in their community, and allowing others to review, monitor, and eventually claim these spaces to create climate projects"
+      },
+      {
+        heading: "progress",
+        list: [
+          "12/06/2026 - hackathon, pitch, and submission"
+        ]
+      },
+      {
+        heading: "what i learned",
+        text: "this was my third hackathon ever, but it was my first time leading a full team less experienced than i was. this really taught me a lot about how to effectively lead and teach others, all with the impending time crunch. there was also a hard-learned lesson about how hackathons aren't always fair and there are different standards to hackathons."
+      }
+      
+    ]
+  },
 ]
 
 
