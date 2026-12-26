@@ -98,6 +98,33 @@ const PROJECTS = [
   },
 
   {
+    title: "mythicalOS (stardance)",
+    teaser: "mythical-themed web operating system",
+    year: "2026",
+    image: "",
+    links: [
+      { label: "demo", url: "https://ele-na2011.github.io/mythicalOS/", primary: true },
+      { label: "github repo", url: "https://github.com/ele-na2011/mythicalOS" }
+    ],
+    article: [
+      {
+        heading: "what it is",
+        text: "a mythical-themed web operating system, with a desktop, taskbar, numerous apps, as well as a hidden easter egg feature."
+      },
+      {
+        heading: "progress",
+        list: [
+          "06/25/2026 - started the project",
+          "06/30/2026 - ship #1, also known as elenaOS was published",
+          "08/20/2026 - rebrand to mythicalOS, with a new theme and new features",
+          "09/15/2026 - added new features and improvements"
+        ]
+      },
+      
+    ]
+  },
+
+  {
     title: "no.school (snowglobe/voyage)",
     teaser: "study/life organization dashboard",
     year: "2026-2027",
@@ -121,7 +148,35 @@ const PROJECTS = [
       },
       
     ]
-  }
+  },
+
+  {
+    title: "urban forest (hack the ridge 11)",
+    teaser: "flag useless spots to help the planet",
+    year: "2026",
+    image: "",
+    links: [
+      { label: "demo", url: "https://v0-urban-forest-project.vercel.app/", primary: true },
+      { label: "github repo", url: "https://github.com/robert-tester11/urban-forest" }
+    ],
+    article: [
+      {
+        heading: "what it is",
+        text: "an interactive web application that allows users to flag and report useless or abandoned spaces in their community, and allowing others to review, monitor, and eventually claim these spaces to create climate projects"
+      },
+      {
+        heading: "progress",
+        list: [
+          "12/06/2026 - hackathon, pitch, and submission"
+        ]
+      },
+      {
+        heading: "what i learned",
+        text: "this was my third hackathon ever, but it was my first time leading a full team less experienced than i was. this really taught me a lot about how to effectively lead and teach others, all with the impending time crunch. there was also a hard-learned lesson about how hackathons aren't always fair and there are different standards to hackathons."
+      }
+      
+    ]
+  },
 ]
 
 

@@ -671,6 +671,63 @@ a{
   grid-column:1 / -1;
 }
 
+.roles-carousel{
+  margin-top:1.5rem;
+}
+
+.roles-carousel-viewport{
+  position:relative;
+  min-height:250px;
+}
+
+.roles-slide{
+  display:none;
+  grid-template-columns:minmax(140px, .8fr) minmax(0, 1.2fr);
+  gap:1.25rem;
+  align-items:center;
+}
+
+.roles-slide.is-active{
+  display:grid;
+}
+
+.roles-slide .about-placeholder{
+  min-height:180px;
+}
+
+.roles-slide h3{
+  margin-top:0;
+}
+
+.roles-carousel-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+  margin-top:1.25rem;
+}
+
+.roles-carousel-button{
+  padding:.55rem .8rem;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  background:var(--bg);
+  cursor:pointer;
+  font:inherit;
+}
+
+.roles-carousel-button:hover,
+.roles-carousel-button:focus-visible{
+  color:var(--bg);
+  background:var(--accent);
+}
+
+.roles-carousel-status{
+  min-width:3.5rem;
+  color:var(--accent);
+  text-align:center;
+}
+
 .about-placeholder{
   min-height:220px;
   display:grid;
@@ -926,6 +983,19 @@ body.motion-ready > .inspiration-section{
   .inspiration-entry:nth-child(even){
     grid-template-columns:100px minmax(0, 1fr);
     gap:1rem;
+  }
+
+  .roles-slide{
+    grid-template-columns:1fr;
+    gap:1rem;
+  }
+
+  .roles-carousel-viewport{
+    min-height:0;
+  }
+
+  .roles-slide .about-placeholder{
+    min-height:150px;
   }
 }
 

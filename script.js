@@ -38,6 +38,7 @@ function registerHeading(element) {
     if (
         !isAnimatable(element) ||
         !element.matches('h1, h2, h3') ||
+        element.closest('[data-carousel]') ||
         typewriterTargets.has(element)
     ) return;
 
@@ -387,3 +388,29 @@ async function loadSpotifyTopItems() {
 }
 
 loadSpotifyTopItems();
+
+document.querySelectorAll('[data-carousel]').forEach(carousel => {
+    const slides = [...carousel.querySelectorAll('[data-slide]')];
+    const previousButton = carousel.querySelector('[data-previous]');
+    const nextButton = carousel.querySelector('[data-next]');
+    const status = carousel.querySelector('[data-status]');
+    let activeIndex = slides.findIndex(slide => slide.classList.contains('is-active'));
+
+    if (!slides.length || !previousButton || !nextButton || !status) return;
+    if (activeIndex < 0) activeIndex = 0;
+
+    const showSlide = index => {
+        activeIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            slide.classList.toggle('is-active', isActive);
+            slide.setAttribute('aria-hidden', String(!isActive));
+            slide.toggleAttribute('inert', !isActive);
+        });
+        status.textContent = `${activeIndex + 1} / ${slides.length}`;
+    };
+
+    previousButton.addEventListener('click', () => showSlide(activeIndex - 1));
+    nextButton.addEventListener('click', () => showSlide(activeIndex + 1));
+    showSlide(activeIndex);
+});
