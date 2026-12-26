@@ -97,32 +97,31 @@ const PROJECTS = [
     ]
   },
 
-   {
-    title: "mythicalOS (stardance)",
-    teaser: "mythical-themed web operating system",
-    year: "2026",
+  {
+    title: "no.school (snowglobe/voyage)",
+    teaser: "study/life organization dashboard",
+    year: "2026-2027",
     image: "",
     links: [
-      { label: "demo", url: "https://ele-na2011.github.io/mythicalOS/", primary: true },
-      { label: "github repo", url: "https://github.com/ele-na2011/mythicalOS" }
+      { label: "demo", url: "https://noschool.xyz", primary: true },
+      { label: "github repo", url: "https://github.com/ele-na2011/pomodoro-timer/" }
     ],
     article: [
       {
         heading: "what it is",
-        text: "a mythical-themed web operating system, with a desktop, taskbar, numerous apps, as well as a hidden easter egg feature."
+        text: "a study dashboard that incorporates the best of everything i use, from to-do lists shared with friends to keyboard asmr and rain sounds, i made it with the intention of being everything i ever need for studying."
       },
       {
         heading: "progress",
         list: [
-          "06/25/2026 - started the project",
-          "06/30/2026 - ship #1, also known as elenaOS was published",
-          "08/20/2026 - rebrand to mythicalOS, with a new theme and new features",
-          "09/15/2026 - added new features and improvements"
+          "08/30/2026 - initial commit",
+          "09/06/2026 - v1 pomodoro timer was shipped to hackclub snowglobe",
+          "12/17/2026 - added to-do list feature, started work to make it a study dashboard",
         ]
       },
       
     ]
-  },
+  }
 ]
 
 

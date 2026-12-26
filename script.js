@@ -303,3 +303,87 @@ guestbookForm?.addEventListener('submit', async event => {
 });
 
 loadGuestbookMessages();
+
+const spotifyStatus = document.getElementById('spotifyStatus');
+const spotifyTopItems = document.getElementById('spotifyTopItems');
+const spotifyArtists = document.getElementById('spotifyArtists');
+const spotifyTracks = document.getElementById('spotifyTracks');
+
+function setSpotifyStatus(message, isError = false) {
+    if (!spotifyStatus) return;
+    spotifyStatus.textContent = message;
+    spotifyStatus.classList.toggle('error', isError);
+}
+
+function renderSpotifyItems(container, items, type) {
+    if (!container) return;
+    container.replaceChildren();
+
+    items.forEach((item, index) => {
+        const link = document.createElement('a');
+        link.className = 'spotify-item';
+        link.href = item.external_urls?.spotify || '#';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+
+        const imageUrl = type === 'artist'
+            ? item.images?.[item.images.length - 1]?.url
+            : item.album?.images?.[item.album.images.length - 1]?.url;
+
+        if (imageUrl) {
+            const image = document.createElement('img');
+            image.src = imageUrl;
+            image.alt = '';
+            image.loading = 'lazy';
+            link.append(image);
+        }
+
+        const copy = document.createElement('span');
+        copy.className = 'spotify-item-copy';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        copy.append(name);
+
+        if (type === 'track') {
+            const artist = document.createElement('small');
+            artist.textContent = item.artists.map(person => person.name).join(', ');
+            copy.append(artist);
+        }
+
+        const rank = document.createElement('span');
+        rank.className = 'spotify-rank';
+        rank.textContent = String(index + 1).padStart(2, '0');
+
+        link.append(copy, rank);
+        container.append(link);
+    });
+}
+
+async function loadSpotifyTopItems() {
+    if (!spotifyTopItems) return;
+    setSpotifyStatus('loading your top music...');
+
+    try {
+        const response = await fetch(
+            `${SUPABASE_URL}/functions/v1/spotify-top-items`,
+            {
+                headers: {
+                    apikey: SUPABASE_ANON_KEY,
+                    Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+                }
+            }
+        );
+        if (!response.ok) throw new Error(await response.text());
+        const { artists, tracks } = await response.json();
+
+        renderSpotifyItems(spotifyArtists, artists, 'artist');
+        renderSpotifyItems(spotifyTracks, tracks, 'track');
+        spotifyTopItems.hidden = false;
+        setSpotifyStatus('top music from the past ~6 months');
+    } catch (error) {
+        console.error('Unable to load Spotify top items:', error);
+        setSpotifyStatus('could not load your Spotify top items.', true);
+    }
+}
+
+loadSpotifyTopItems();

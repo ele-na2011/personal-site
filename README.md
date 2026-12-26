@@ -46,6 +46,42 @@ Then put the project URL and anon key in `SUPABASE_URL` and
 `SUPABASE_ANON_KEY` at the top of `script.js`. Use only the anon key in this
 browser code; never expose a Supabase service-role key.
 
+## Spotify owner-account setup
+
+The home page reads Elena's top artists and tracks through the
+`spotify-top-items` Supabase Edge Function. Visitor accounts are not requested.
+
+In the Spotify Developer Dashboard, add this exact redirect URI:
+
++ `https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/callback`
+
+Create the function:
+
+```powershell
+supabase login
+supabase link --project-ref omdeuvzwkqikxxjsgtsy
+supabase functions deploy spotify-top-items --no-verify-jwt
+```
+
+Set the owner credentials:
+
+```powershell
+supabase secrets set SPOTIFY_CLIENT_ID="2b3232cab2db4559b22221fe1f9b07e4"
+supabase secrets set SPOTIFY_CLIENT_SECRET="YOUR_SPOTIFY_CLIENT_SECRET"
+supabase secrets set SPOTIFY_REDIRECT_URI="https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/callback"
+```
+
+Open the authorize URL once while signed into Elena's Spotify account:
+
++ `https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/authorize`
+
+Copy the returned refresh token, then set it and redeploy:
+
+```powershell
+supabase secrets set SPOTIFY_REFRESH_TOKEN="THE_RETURNED_REFRESH_TOKEN"
+supabase functions deploy spotify-top-items --no-verify-jwt
+```
+
 ## update timeline
 + V1: original ship date (check stardance idr)
 + V1.0.2 09/08/2026 - updated some stuff

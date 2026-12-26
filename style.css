@@ -712,6 +712,120 @@ footer a{
   color:var(--bg);
 }
 
+.spotify-section{
+  margin:1.25rem 0 1.5rem;
+  border:2px dashed var(--accent);
+  background:rgba(114,56,61,.06);
+  box-shadow:6px 6px 0 rgba(114,56,61,.14);
+  padding:1.25rem;
+}
+
+.spotify-section h3,
+.spotify-section h4{
+  color:var(--accent);
+  margin-top:0;
+}
+
+.spotify-connect{
+  border:2px solid var(--accent);
+  border-radius:999px;
+  background:transparent;
+  color:var(--accent);
+  cursor:pointer;
+  font:inherit;
+  padding:.55rem 1rem;
+  transition:.2s ease;
+}
+
+.spotify-connect:hover,
+.spotify-connect:focus-visible{
+  background:var(--accent);
+  color:var(--bg);
+}
+
+.spotify-status{
+  min-height:1.25em;
+  color:var(--accent);
+  font-size:.85rem;
+}
+
+.spotify-status.error{
+  color:#8b2432;
+}
+
+.spotify-top-items{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:1.25rem;
+}
+
+.spotify-top-column h4{
+  margin-bottom:.75rem;
+  border-bottom:1px solid var(--accent);
+  padding-bottom:.35rem;
+}
+
+.spotify-list{
+  display:grid;
+  gap:.45rem;
+}
+
+.spotify-item{
+  display:grid;
+  grid-template-columns:48px minmax(0, 1fr) auto;
+  align-items:center;
+  gap:.65rem;
+  min-width:0;
+  border:1px solid rgba(114,56,61,.25);
+  background:rgba(255,255,255,.18);
+  color:var(--text);
+  text-decoration:none;
+  padding:.45rem;
+  transition:.18s ease;
+}
+
+.spotify-item:hover,
+.spotify-item:focus-visible{
+  border-color:var(--accent);
+  transform:translateX(3px);
+}
+
+.spotify-item img{
+  width:48px;
+  height:48px;
+  object-fit:cover;
+  border-radius:4px;
+}
+
+.spotify-item-copy{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+.spotify-item-copy strong,
+.spotify-item-copy small{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.spotify-item-copy small{
+  color:var(--accent);
+  margin-top:.15rem;
+}
+
+.spotify-rank{
+  color:var(--accent);
+  font-size:.75rem;
+}
+
+@media (max-width:640px){
+  .spotify-top-items{
+    grid-template-columns:1fr;
+  }
+}
+
 /* ---------- Responsive ---------- */
 .inspiration-section h2{
   text-align:center;
