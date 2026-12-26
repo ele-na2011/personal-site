@@ -1489,6 +1489,10 @@ html:not(.js) .role-controls {
 }
 
 .social-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 0.15rem;
   color: var(--link);
   text-decoration: none;
   border-bottom: 1px solid transparent;

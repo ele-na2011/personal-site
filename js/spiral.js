@@ -199,11 +199,10 @@
       class: `spiral-note spiral-el${note.coral ? ' spiral-note--coral' : ''}`,
       transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rotation.toFixed(1)})`,
       'data-note': note.id,
-      'aria-label': `Go to ${note.title}`,
       style: `--delay:${delay}s`,
     }, notesGroup);
 
-    svgEl('title', {}, link).textContent = note.label;
+    svgEl('title', {}, link).textContent = `go to ${note.title} \u2014 ${note.label}`;
     svgEl('circle', { class: 'note-hit', r: 24 }, link);
     svgEl('circle', { class: 'note-halo', r: 22 }, link);
     svgEl('circle', { class: 'note-ring', r: 16 }, link);

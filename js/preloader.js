@@ -154,15 +154,16 @@
 
     const focusWasInside = preloader.contains(document.activeElement);
 
+    /* drop the overlay out of the tab order and accessibility tree before the
+       fade; move focus to the page instead of leaving it on a hidden control */
     preloader.classList.add('is-leaving');
-    preloader.setAttribute('aria-hidden', 'true');
+    preloader.inert = true;
+    if (skipButton) skipButton.disabled = true;
+    if (focusWasInside && mainContent) {
+      mainContent.focus({ preventScroll: true });
+    }
 
-    const finishCleanup = () => {
-      cleanup();
-      if (focusWasInside && mainContent) {
-        mainContent.focus({ preventScroll: true });
-      }
-    };
+    const finishCleanup = () => cleanup();
 
     if (reduceMotion.matches) {
       finishCleanup();

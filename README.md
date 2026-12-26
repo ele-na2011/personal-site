@@ -12,7 +12,7 @@ this is an updated version of a website that's all about me!
 + about section with a community-roles carousel
 + interactive project accordion and devlog notebook with reading dialog
 + guestbook notes and a message form
-+ optimized for different screens, with a no-javascript fallback
++ optimized for different screens, with lazy-loaded WebP images and a no-javascript fallback
 + previous pages (`about.html`, `projects.html`, `blog.html`, `inspo.html`) redirect to their section on the home page
 
 ## future features
@@ -43,7 +43,7 @@ js/projects.js          one-open-at-a-time project accordion
 js/devlog.js            notebook pagination, cover, reading dialog
 js/guestbook.js         Supabase guestbook load + post
 assets/fonts/           self-hosted Cormorant Garamond + DM Sans woff2
-assets/img/             og-image.png
+assets/img/             og-image.png + optimized role/inspiration WebP images
 favicon.svg / *.png     site icons
 ```
 
