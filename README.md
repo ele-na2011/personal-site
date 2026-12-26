@@ -7,6 +7,7 @@ this is an updated version of a website that's all about me!
 + custom css, self-hosted fonts, and a scroll-driven twilight sky
 + a sticky minimal nav that tracks the section you're reading
 + a hand-coded five-line staff spiral ("the twilight score") with a treble clef, notes that link to each section, gentle scroll reaction, and an optional soft Web Audio tone (muted by default)
++ an ASCII-art intro preloader once per session that types line by line with a `[####------]` progress bar, waits for load/fonts, and fades into the hero (click, any key, or `?skipintro` skips it; reduced-motion gets a short static version)
 + light/dark mode toggle (dark by default, remembered in localStorage)
 + about section with a community-roles carousel
 + interactive project accordion and devlog notebook with reading dialog
@@ -25,6 +26,8 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`, `http://localhost:8000/#about`, `http://localhost:8000/#projects`, `http://localhost:8000/#devlog`, `http://localhost:8000/#inspiration`, or `http://localhost:8000/#contact`.
 
+The ASCII intro plays once per browser session. Add `?skipintro` to the URL to skip it for a visit, or click / press any key while it is on screen.
+
 ## structure
 
 ```
@@ -32,6 +35,8 @@ index.html              the single page (all sections + original copy)
 css/theme.css           tokens, @font-face, base styles, twilight sky
 css/site.css            layout, header/nav, sections, carousel, notebook, guestbook
 css/spiral.css          sticky spiral stage + generated staff artwork styles
+css/preloader.css       first-visit ASCII intro overlay
+js/preloader.js         ASCII typing + progress bar intro, skip + reduced motion
 js/main.js              nav, theme toggle, scroll progress, sky, roles carousel
 js/spiral.js            generates the staff spiral SVG, scroll reaction, sound toggle
 js/projects.js          one-open-at-a-time project accordion
