@@ -3,21 +3,45 @@
 this is an updated version of a website that's all about me!
 
 ## features
-+ custom css & color theme
-+ some basic info about me
-+ links (resume, media accounts, etc etc.)
-+ favicon
-+ nav system
-+ optimized for different screens (there is a certain point where it looks squished)
-+ interactive blog and project pages
++ single-page layout with a Twilight palette (night, mauve, lilac, blush, coral)
++ custom css, self-hosted fonts, and a scroll-driven twilight sky
++ a sticky minimal nav that tracks the section you're reading
++ light/dark mode toggle (dark by default, remembered in localStorage)
++ about section with a community-roles carousel
++ interactive project accordion and devlog notebook with reading dialog
++ guestbook notes and a message form
++ optimized for different screens, with a no-javascript fallback
++ previous pages (`about.html`, `projects.html`, `blog.html`, `inspo.html`) redirect to their section on the home page
 
 ## future features
-+ more graphics
-+ actual project demos
++ more graphics + actual project demos (they live on their own sites for now)
+
+## preview locally
+
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`, `http://localhost:8000/#about`, `http://localhost:8000/#projects`, `http://localhost:8000/#devlog`, `http://localhost:8000/#inspiration`, or `http://localhost:8000/#contact`.
+
+## structure
+
+```
+index.html              the single page (all sections + original copy)
+css/theme.css           tokens, @font-face, base styles, twilight sky
+css/site.css            layout, header/nav, sections, carousel, notebook, guestbook
+js/main.js              nav, theme toggle, scroll progress, sky, roles carousel
+js/projects.js          one-open-at-a-time project accordion
+js/devlog.js            notebook pagination, cover, reading dialog
+js/guestbook.js         Supabase guestbook load + post
+assets/fonts/           self-hosted Cormorant Garamond + DM Sans woff2
+assets/img/             og-image.png
+favicon.svg / *.png     site icons
+```
 
 ## guestbook setup
 
-The home page guestbook uses Supabase so messages persist for every visitor.
+The contact section guestbook uses Supabase so messages persist for every visitor.
 
 Run this in the Supabase SQL editor:
 
@@ -43,48 +67,12 @@ create policy "Anyone can add guestbook messages"
 ```
 
 Then put the project URL and anon key in `SUPABASE_URL` and
-`SUPABASE_ANON_KEY` at the top of `script.js`. Use only the anon key in this
-browser code; never expose a Supabase service-role key.
-
-## Spotify owner-account setup
-
-The home page reads Elena's top artists and tracks through the
-`spotify-top-items` Supabase Edge Function. Visitor accounts are not requested.
-
-In the Spotify Developer Dashboard, add this exact redirect URI:
-
-+ `https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/callback`
-
-Create the function:
-
-```powershell
-supabase login
-supabase link --project-ref omdeuvzwkqikxxjsgtsy
-supabase functions deploy spotify-top-items --no-verify-jwt
-```
-
-Set the owner credentials:
-
-```powershell
-supabase secrets set SPOTIFY_CLIENT_ID="2b3232cab2db4559b22221fe1f9b07e4"
-supabase secrets set SPOTIFY_CLIENT_SECRET="YOUR_SPOTIFY_CLIENT_SECRET"
-supabase secrets set SPOTIFY_REDIRECT_URI="https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/callback"
-```
-
-Open the authorize URL once while signed into Elena's Spotify account:
-
-+ `https://omdeuvzwkqikxxjsgtsy.supabase.co/functions/v1/spotify-top-items/authorize`
-
-Copy the returned refresh token, then set it and redeploy:
-
-```powershell
-supabase secrets set SPOTIFY_REFRESH_TOKEN="THE_RETURNED_REFRESH_TOKEN"
-supabase functions deploy spotify-top-items --no-verify-jwt
-```
+`SUPABASE_ANON_KEY` at the top of `js/guestbook.js`. Use only the anon key in
+this browser code; never expose a Supabase service-role key.
 
 ## update timeline
 + V1: original ship date (check stardance idr)
 + V1.0.2 09/08/2026 - updated some stuff
-  
+
 ## credits
 + google - for all the searches

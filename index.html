@@ -1,91 +1,717 @@
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>elena yang</title>
-        <link rel = "icon" href = "download (6).jpg" style = "border-radius:10px;">
-        <link rel = "stylesheet" href = "style.css">
-    <body>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>elena yang</title>
+    <meta name="description" content="the personal website of elena yang — student, violinist, and builder in oakville, ontario. explore projects, devlog entries, inspirations, and leave a note in the guestbook.">
+    <link rel="canonical" href="https://elenayang.ca/">
+    <meta name="theme-color" content="#2B1E33">
+    <meta name="color-scheme" content="dark light">
+    <meta name="author" content="Elena Yang">
 
-        <header class="site-header">
-        <nav class="nav-system">
-            <ul class="nav-links" id = "navLinks">
-                <li><a href="index.html">elena yang</a></li>
-                <li><a href="about.html">about</a></li>
-                <li><a href="projects.html">projects</a></li>
-                <li><a href="blog.html">devlog</a></li>
-                <li><a href="inspo.html">inspiration</a></li>
-            </ul>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="elena yang">
+    <meta property="og:title" content="elena yang">
+    <meta property="og:description" content="student, violinist, and builder in oakville, ontario. projects, devlog, inspirations, and a guestbook — arranged along a twilight spiral.">
+    <meta property="og:url" content="https://elenayang.ca/">
+    <meta property="og:image" content="https://elenayang.ca/assets/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="elena yang — a five-line musical staff curling into a spiral under a twilight sky">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="elena yang">
+    <meta name="twitter:description" content="student, violinist, and builder in oakville, ontario. projects, devlog, inspirations, and a guestbook — arranged along a twilight spiral.">
+    <meta name="twitter:image" content="https://elenayang.ca/assets/img/og-image.png">
 
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </nav>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        if (location.hash.length > 1) root.classList.add('has-initial-hash');
+        try {
+          if (localStorage.getItem('elena-theme') === 'light') root.dataset.theme = 'light';
+        } catch (error) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/site.css">
+    <script src="js/main.js" defer></script>
+    <script src="js/projects.js" defer></script>
+    <script src="js/devlog.js" defer></script>
+    <script src="js/guestbook.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Elena Yang",
+        "url": "https://elenayang.ca/",
+        "email": "mailto:elenaqifeiyang@gmail.com",
+        "sameAs": [
+          "https://www.linkedin.com/in/elena-yang-8b864b420",
+          "https://www.instagram.com/ele.naaa.y/",
+          "https://github.com/ele-na2011",
+          "https://open.spotify.com/user/31h2o2dfj5xzb2yewfbd2yvqqmdq",
+          "https://stardance.hackclub.com/@ele-na/projects",
+          "https://bingebase.com/users/elenaqifeiyang",
+          "https://elenayang2011.substack.com/",
+          "https://pin.it/3pT1wcuAT"
+        ]
+      }
+    </script>
+  </head>
+  <body class="home-page">
+    <a class="skip-link" href="#main-content">skip to content</a>
+  <div class="sky" aria-hidden="true">
+    <div class="sky__stars"></div>
+    <div class="sky__dusk"></div>
+    <div class="sky__glow"></div>
+  </div>
+
+    <header class="site-header" data-header>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="brand" href="#home" aria-label="elena yang — home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          elena yang
+        </a>
+
+        <div class="nav-menu" id="primary-menu">
+          <ul class="nav-links">
+            <li><a href="#about" data-nav-link>about</a></li>
+            <li><a href="#projects" data-nav-link>projects</a></li>
+            <li><a href="#devlog" data-nav-link>devlog</a></li>
+            <li><a href="#inspiration" data-nav-link>inspiration</a></li>
+            <li><a href="#contact" data-nav-link>contact</a></li>
+          </ul>
+        </div>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M20.2 14.3A8.6 8.6 0 0 1 9.7 3.8a8.7 8.7 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu">
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
+      <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
     </header>
 
-        <h1>hi, i'm elena</h1>
-        <p>welcome to my website! here i post updates about life, ideas, projects, and more! stay tuned for very tuff updates trust (no spam i promise)</p>
-        <img src="duck.jpg" alt = "duck" class = "image">
-        <hr>
+    <div class="page-shell page-shell--solo">
 
-        <h2>who am i</h2>
-        <ul>
-            <li>15 year old student in french immersion ib prep @ <a href = "https://www.hdsb.ca/wos">white oaks secondary school</a></li>
-            <li>aspiring [undefined] engineer</li>
-            <li>musician - violinist @ <a href = "https://www.osyo.ca">oakville youth symphony orchestra</a></li>
-            <li>member of oakville youth action committee</li>
-            <li>a workaholic</li>
-            <li>professional doomscroller & larper</li>
-            <li>kpop fan - <i>carat, stay, dive, briize, engene, allyz, ever</i></li>
-            <li>passionate about bubble tea, jelly, ice cream, candy, and potatoes</li>
-        </ul>
+      <div class="content-column">
+        <main id="main-content" tabindex="-1">
+          <!-- ============================== HOME ============================== -->
+          <section class="section section--home" id="home" aria-labelledby="home-title" data-section="home">
+            <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>home &middot; measure 00</p>
+            <h1 id="home-title">hi, i'm <em>elena</em></h1>
+            <p class="lede">welcome to my website! here i post updates about life, ideas, projects, and more! stay tuned for very tuff updates trust (no spam i promise)</p>
 
-        <p style = "text-align: center;"><a href = "about.html">see more</a></p>
-        <hr>
-        <h2>currently....</h2>
-        <p>watching: <i>liao zhai</i></p>
-        <p>reading: <i>zero to one</i></p>
-        <p>playing: <i>puffer party</i></p>
-        <p>larping: <i>locking in</i></p>
-        <p>building: <i>a tuff software (not leaking)</i></p>
-        <hr>
-        <h2>leave me a message!</h2>
-        <section class="guestbook" aria-labelledby="guestbook-title">
-            <div class="guestbook-inner">
-                <h3 id="guestbook-title">write a note</h3>
-                <p>leave your own digital footprint (i won't blackmail i promise)</p>
-                <div id="guestbookMessages" class="guestbook-messages" aria-live="polite">
-                    <p>loading messages...</p>
-                </div>
-                <form id="guestbookForm" class="guestbook-form">
-                    <label for="guestbookName">name</label>
-                    <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name">
+            <figure class="hero-figure">
+              <img src="duck.jpg" width="736" height="735" alt="duck" class="image image--hero" fetchpriority="high" decoding="async">
+            </figure>
 
-                    <label for="guestbookMessage">message</label>
-                    <textarea id="guestbookMessage" name="message" rows="4" maxlength="280" required></textarea>
-
-                    <label class="guestbook-website" aria-hidden="true">
-                        website
-                        <input name="website" type="text" tabindex="-1" autocomplete="off">
-                    </label>
-
-                    <button type="submit">post message</button>
-                    <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
-                </form>
+            <div class="section-block" aria-labelledby="who-title">
+              <h2 id="who-title">who am i</h2>
+              <ul class="ornament-list">
+                <li>15 year old student in french immersion ib prep @ <a href="https://www.hdsb.ca/wos">white oaks secondary school</a></li>
+                <li>aspiring [undefined] engineer</li>
+                <li>musician - violinist @ <a href="https://www.osyo.ca">oakville youth symphony orchestra</a></li>
+                <li>member of oakville youth action committee</li>
+                <li>a workaholic</li>
+                <li>professional doomscroller &amp; larper</li>
+                <li>kpop fan - <i>carat, stay, dive, briize, engene, allyz, ever</i></li>
+                <li>passionate about bubble tea, jelly, ice cream, candy, and potatoes</li>
+              </ul>
+              <p class="link-row"><a class="text-link" href="#about">see more <span aria-hidden="true">&rarr;</span></a></p>
             </div>
-        </section>
-        
 
-        <footer>
+            <div class="section-block" aria-labelledby="currently-title">
+              <h2 id="currently-title">currently....</h2>
+              <dl class="currently-list">
+                <div><dt>watching:</dt><dd><i>liao zhai</i></dd></div>
+                <div><dt>reading:</dt><dd><i>zero to one</i></dd></div>
+                <div><dt>playing:</dt><dd><i>puffer party</i></dd></div>
+                <div><dt>larping:</dt><dd><i>locking in</i></dd></div>
+                <div><dt>building:</dt><dd><i>a tuff software (not leaking)</i></dd></div>
+              </dl>
+            </div>
+          </section>
+
+          <!-- ============================== ABOUT ============================== -->
+          <section class="section" id="about" aria-labelledby="about-title" data-section="about">
+            <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>measure 01 &middot; the bio</p>
+            <h2 class="section-title" id="about-title">all about me</h2>
+
+            <div class="intro-split">
+              <p class="lede">haha i love glazing myself :))</p>
+              <figure class="portrait-figure">
+                <img src="2bmyl2anbgc01.jpg" width="660" height="495" alt="Elena Yang" class="image" loading="lazy" decoding="async">
+              </figure>
+            </div>
+
+            <div class="subsection" aria-labelledby="roles-title">
+              <h3 id="roles-title">roles within the community</h3>
+              <div class="roles-carousel" data-carousel aria-roledescription="carousel" aria-label="Roles within the community">
+                <div class="roles-viewport">
+            <article class="role-slide is-active" data-slide aria-hidden="false">
+              <div class="role-media"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRr2pLRIwpFIwOA5KbdWa1FKKicNnc_N5eHRs4gJOxvT2YUlgOsvFXgQMDO&amp;s=10" alt="Image" loading="lazy" decoding="async"></div>
+              <div class="role-copy">
+                <h4>oakville youth action committee</h4>
+                <p>member of the <a href="https://www.oakville.ca/parks-recreation-culture/programs-activities/youth-services/oakville-youth-action-committee/">oakville youth action committee</a></p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><img src="Screenshot 2026-12-06 231244.png" alt="Image" loading="lazy" decoding="async"></div>
+              <div class="role-copy">
+                <h4>oakville symphony youth orchestra</h4>
+                <p>first violin @ <a href="https://osyo.ca/">oakville symphony youth orchestra</a></p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><img src="IMG_6398.jpg" alt="Image" loading="lazy" decoding="async"></div>
+              <div class="role-copy">
+                <h4>woss robotics</h4>
+                <p>outreach &amp; lead business executive @ <a href="https://wossrobotics.ca">woss robotics</a></p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><span class="role-placeholder">image placeholder</span></div>
+              <div class="role-copy">
+                <h4>woss deca</h4>
+                <p>vbc/smg &amp; marketing teams training executive @ <a href="https://www.instagram.com/wossdeca/?hl=en">woss deca</a></p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><span class="role-placeholder">image placeholder</span></div>
+              <div class="role-copy">
+                <h4>deca competitions</h4>
+                <p>deca btdm &amp; vbc fashion competitor</p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><span class="role-placeholder">image placeholder</span></div>
+              <div class="role-copy">
+                <h4>woss electrathon</h4>
+                <p>build member of woss electrathon</p>
+              </div>
+            </article>
+            <article class="role-slide" data-slide aria-hidden="true" inert>
+              <div class="role-media"><span class="role-placeholder">image placeholder</span></div>
+              <div class="role-copy">
+                <h4>frc 1360</h4>
+                <p>build and design rookie @ <a href="https://1360.ca/">frc 1360</a></p>
+              </div>
+            </article>
+                </div>
+                <div class="role-controls">
+                  <button class="round-button" type="button" data-previous aria-label="Previous community role"><span aria-hidden="true">&larr;</span></button>
+                  <span class="role-status" data-status aria-live="polite">1 / 7</span>
+                  <button class="round-button" type="button" data-next aria-label="Next community role"><span aria-hidden="true">&rarr;</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="subsection" aria-labelledby="larp-title">
+              <h3 id="larp-title">larp larp larp sahur</h3>
+              <ul class="ornament-list">
+                <li>achieved perfect score in grade 9 math (not happening again btw)</li>
+                <li>qualified to icdc 2026 in <a href="https://www.decadirect.org/articles/announcing-the-2025-2026-virtual-business-challenge-round-2-icdc-qualifiers">deca vbc fashion</a></li>
+                <li>ranked 1st in deca btdm at 2025 area 2 regionals</li>
+                <li>top 3% of contestants in caribou math contest worldwide</li>
+                <li>top 25% of contestants in gauss math contest</li>
+                <li>first class honors with distinction on violin exam</li>
+                <li>500+ connections on linkedin....?</li>
+              </ul>
+            </div>
+
+            <div class="subsection" aria-labelledby="personal-achievements-title">
+              <h3 id="personal-achievements-title">personal achievements</h3>
+              <p class="aside-note"><i>(in my personal opinion)</i></p>
+              <ul class="ornament-list">
+                <li>achieves 8 hours of sleep</li>
+                <li>keeps up with 5 kpop groups at a time</li>
+                <li>is capable of stopping myself from buying extra albums</li>
+                <li>can finish 40 episode c-dramas in a single week</li>
+                <li>multitasking master</li>
+                <li>reached flow state while vibecoding</li>
+                <li>still has classical music elite ball knowledge after kpop brainwashing</li>
+              </ul>
+            </div>
+
+            <div class="subsection" aria-labelledby="personality-title">
+              <h3 id="personality-title">personality traits</h3>
+              <p>MBTI: <strong>INTP</strong></p>
+              <p>adjectives to describe me: financially responsible, workaholic, creative (maybe even radical at times), nonchalant</p>
+              <p>hobbies: kpop, c-dramas, and food</p>
+            </div>
+
+            <div class="subsection" aria-labelledby="objectives-title">
+              <h3 id="objectives-title">personal objectives</h3>
+              <ol class="ornament-list ornament-list--numbered">
+                <li>pass the ib program with a score of at least 40/45</li>
+                <li>complete ap physics 1 with a score of at least 4</li>
+                <li>score above 80 on gr 7 violin</li>
+                <li>move up in orchestra chairs (completed!)</li>
+                <li>save for vip tickets to seventeen 2028</li>
+                <li>become accomplished and cracked</li>
+                <li>gain at least 2 more icdc quals in deca</li>
+              </ol>
+            </div>
+
+            <div class="subsection resume-card" aria-labelledby="resume-title">
+              <h3 id="resume-title">my resume</h3>
+              <p>here is my amazing ats-passing very tailored resume... <strong>click <a href="Elena_Yang_Resume.pdf">here</a></strong></p>
+              <p><i>please hire me i need money to support my bubble tea addiction</i></p>
+            </div>
+          </section>
+
+          <!-- ============================== PROJECTS ============================== -->
+          <section class="section" id="projects" aria-labelledby="projects-title" data-section="projects">
+            <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>measure 02 &middot; the work</p>
+            <h2 class="section-title" id="projects-title">what i'm working on</h2>
+            <p class="lede">here are some things i'm currently working on, from projects to personal endeavors</p>
+
+            <ol class="focus-list">
+              <li><strong>sidequest</strong> - a nonprofit information outlet specifically for canadian youth</li>
+              <li><strong>a personal brand</strong> - website (this one!), substack, and social media profile</li>
+              <li><strong>robotics</strong> - vex v5rc 8433x (or y?) and frc 1360</li>
+              <li><strong>deca</strong> - more icdc quals please and teaching students!!</li>
+              <li><strong>violin</strong> - rcm lvl 7 in january (haha kill me now)</li>
+            </ol>
+
+            <figure class="wide-figure">
+              <img src="𝕱𝖊𝖍𝖑𝖊𝖗_𝕽𝖊𝖚𝖊 𝒔𝒂𝒗𝒆 = 𝒇𝒐𝒍𝒍𝒐𝒘🌷.jpg" width="700" height="700" alt="Project Image" class="image" loading="lazy" decoding="async">
+            </figure>
+
+            <div class="section-block">
+              <p>here are some of my software projects (the more you larp the less you larp therefore i am a software engineer): click on any card to learn more</p>
+              <div class="project-list" id="projectList">
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">01</span>
+            <span class="project-summary">
+              <h3 class="project-title">sidequest</h3>
+              <span class="project-teaser">nonprofit magazine specifically for teens &amp; students</span>
+            </span>
+            <span class="project-year">2026</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>the problem</h4><p>there are a LOT of opportunities out there for motivated students, but somehow only a select fraction of teens have access. in the US, there are numerous media outlets that keep track of and post about internships, scholarships, and more, while canadians seem to have...nothing</p><h4>the solution</h4><p>a hub dedicated specifically for the youth of canada, complete with networking opportunities and chances to express their own opinions. available in the form of magazine, or online network</p><h4>progress</h4><ul><li>07/30/2026 - assembled full executive team</li><li>08/01/2026 - first full executive meeting</li></ul><h4>what i&#x27;m learning</h4><p>running nonprofits are a lot of work, from organizing meetings to making sure 20 something executives all get along...</p>
+              
+            </div>
+          </div>
+        </details>
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">02</span>
+            <span class="project-summary">
+              <h3 class="project-title">inkless (hack the valley 11)</h3>
+              <span class="project-teaser">write on anything :))</span>
+            </span>
+            <span class="project-year">2026</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>the problem</h4><p>i&#x27;ve always wanted a drawing tablet, but they&#x27;re expensive. so my team and i came up with inkless, a computer vision-based drawing app that tracks a green LED to track your hand movements in order to save your writing on any surface to a doc, which you can export to your google drive.</p><h4>stack</h4><p>python, yolov8, html/css/js</p><h4>progress</h4><ul><li>10/16/2026 - environment setup done</li><li>10/17/2026 - ui designed, stack decided</li><li>10/18/2026 - yolov8 model trained, testing and debugging</li><li>10/18/2026 - final touches, devpost submission</li></ul>
+              <div class="project-links" aria-label="Project links"><a class="button button--primary" href="https://i-want-a-drawing-tablet-but-im-brok-two.vercel.app/" target="_blank" rel="noopener noreferrer">demo</a><a class="button" href="https://devpost.com/software/inkless-9fauve" target="_blank" rel="noopener noreferrer">devpost</a><a class="button" href="https://github.com/ele-na2011/i-want-a-drawing-tablet-but-im-broke" target="_blank" rel="noopener noreferrer">github repo</a></div>
+            </div>
+          </div>
+        </details>
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">03</span>
+            <span class="project-summary">
+              <h3 class="project-title">daydream village (sunbeam toronto)</h3>
+              <span class="project-teaser">collaborate with others to create the perfect little town</span>
+            </span>
+            <span class="project-year">2026</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>theme and idea</h4><p>the theme was &#x27;perfect day&#x27;, and our team decided to create a little town where people collaborated across the internet to provide the perfect day through certain actions</p><h4>progress</h4><ul><li>08/23/2026 - coded the entire game in 1 day, with a team of 3</li></ul>
+              <div class="project-links" aria-label="Project links"><a class="button button--primary" href="https://ele-na2011.github.io/perfect-day/" target="_blank" rel="noopener noreferrer">demo</a><a class="button" href="https://github.com/ele-na2011/perfect-day" target="_blank" rel="noopener noreferrer">github repo</a></div>
+            </div>
+          </div>
+        </details>
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">04</span>
+            <span class="project-summary">
+              <h3 class="project-title">mythicalOS (stardance)</h3>
+              <span class="project-teaser">mythical-themed web operating system</span>
+            </span>
+            <span class="project-year">2026</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>what it is</h4><p>a mythical-themed web operating system, with a desktop, taskbar, numerous apps, as well as a hidden easter egg feature.</p><h4>progress</h4><ul><li>06/25/2026 - started the project</li><li>06/30/2026 - ship #1, also known as elenaOS was published</li><li>08/20/2026 - rebrand to mythicalOS, with a new theme and new features</li><li>09/15/2026 - added new features and improvements</li></ul>
+              <div class="project-links" aria-label="Project links"><a class="button button--primary" href="https://ele-na2011.github.io/mythicalOS/" target="_blank" rel="noopener noreferrer">demo</a><a class="button" href="https://github.com/ele-na2011/mythicalOS" target="_blank" rel="noopener noreferrer">github repo</a></div>
+            </div>
+          </div>
+        </details>
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">05</span>
+            <span class="project-summary">
+              <h3 class="project-title">no.school (snowglobe/voyage)</h3>
+              <span class="project-teaser">study/life organization dashboard</span>
+            </span>
+            <span class="project-year">2026-2027</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>what it is</h4><p>a study dashboard that incorporates the best of everything i use, from to-do lists shared with friends to keyboard asmr and rain sounds, i made it with the intention of being everything i ever need for studying.</p><h4>progress</h4><ul><li>08/30/2026 - initial commit</li><li>09/06/2026 - v1 pomodoro timer was shipped to hackclub snowglobe</li><li>12/17/2026 - added to-do list feature, started work to make it a study dashboard</li></ul>
+              <div class="project-links" aria-label="Project links"><a class="button button--primary" href="https://noschool.xyz" target="_blank" rel="noopener noreferrer">demo</a><a class="button" href="https://github.com/ele-na2011/pomodoro-timer/" target="_blank" rel="noopener noreferrer">github repo</a></div>
+            </div>
+          </div>
+        </details>
+        <details class="project-card" name="projects" data-project>
+          <summary>
+            <span class="project-num" aria-hidden="true">06</span>
+            <span class="project-summary">
+              <h3 class="project-title">urban forest (hack the ridge 11)</h3>
+              <span class="project-teaser">flag useless spots to help the planet</span>
+            </span>
+            <span class="project-year">2026</span>
+            <span class="project-plus" aria-hidden="true"></span>
+          </summary>
+          <div class="project-body">
+            <div class="project-article">
+              
+              <h4>what it is</h4><p>an interactive web application that allows users to flag and report useless or abandoned spaces in their community, and allowing others to review, monitor, and eventually claim these spaces to create climate projects</p><h4>progress</h4><ul><li>12/06/2026 - hackathon, pitch, and submission</li></ul><h4>what i learned</h4><p>this was my third hackathon ever, but it was my first time leading a full team less experienced than i was. this really taught me a lot about how to effectively lead and teach others, all with the impending time crunch. there was also a hard-learned lesson about how hackathons aren&#x27;t always fair and there are different standards to hackathons.</p>
+              <div class="project-links" aria-label="Project links"><a class="button button--primary" href="https://v0-urban-forest-project.vercel.app/" target="_blank" rel="noopener noreferrer">demo</a><a class="button" href="https://github.com/robert-tester11/urban-forest" target="_blank" rel="noopener noreferrer">github repo</a></div>
+            </div>
+          </div>
+        </details>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================== DEVLOG ============================== -->
+          <section class="section" id="devlog" aria-labelledby="devlog-title" data-section="devlog">
+            <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>measure 03 &middot; the journal</p>
+            <h2 class="section-title" id="devlog-title">devlog/journal</h2>
+            <p class="lede">this is my devlog/journal, where i post some thoughts, as well as updates on projects and accomplishments</p>
+            <p>feel free to also check out my <a href="https://elenayang2011.substack.com/">substack</a> for more posts and articles</p>
+
+            <figure class="wide-figure wide-figure--compact">
+              <img src="xd%20mi%20amiga%20gianella.jpg" width="600" height="600" alt="picture" class="image" loading="lazy" decoding="async">
+            </figure>
+
+            <div class="log-notebook" id="logNotebook" data-notebook>
+              <div class="notebook-cover" aria-hidden="true">
+                <strong>elena's devlog</strong>
+                <span>scroll down to open</span>
+              </div>
+              <div class="notebook-content">
+                <div class="notebook-head">
+                  <div>
+                    <p class="notebook-title">elena's devlog</p>
+                    <p class="notebook-subtitle">notes, thoughts &amp; progress logs</p>
+                  </div>
+                  <div class="log-controls">
+                    <button class="round-button" type="button" id="previousPage" aria-label="Previous devlog page" disabled><span aria-hidden="true">&larr;</span></button>
+                    <span class="log-status" id="pageStatus" aria-live="polite">page 1 of 3</span>
+                    <button class="round-button" type="button" id="nextPage" aria-label="Next devlog page"><span aria-hidden="true">&rarr;</span></button>
+                  </div>
+                </div>
+                <div class="log-list" id="logList">
+          <article class="log-entry" data-log data-title="first day of school" data-tag="devlog" data-date="09/08/2026" data-iso="2026-09-08" data-read="1 min" data-index="1">
+            <div class="log-meta">
+              <span class="tag">devlog</span>
+              <time datetime="2026-09-08">09/08/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">gr 10</h3>
+            <p class="log-excerpt">what its like to no longer be a freshman</p>
+            <button class="log-open" type="button" aria-label="Read gr 10"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>today was the first day of gr 10! it was nice to reconnect with all my friends and meet my new teachers! my classes are pretty tough, but i think i can manage. today we just went over the course outlines, as well as the new grading system ontario dropped. it will be hard to manage everything, especially my extracurriculars and my coding commitments so i&#x27;m a bit apprehensive. anyways its been a tuff day</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="kicad schematics" data-tag="devlog" data-date="08/07/2026" data-iso="2026-08-07" data-read="1 min" data-index="2">
+            <div class="log-meta">
+              <span class="tag">devlog</span>
+              <time datetime="2026-08-07">08/07/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">kicad schematics</h3>
+            <p class="log-excerpt">creating a hackpad for school</p>
+            <button class="log-open" type="button" aria-label="Read kicad schematics"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>lately i&#x27;ve been working on my latest project, which is a macropad. i want to use it in school and just make my life easier overall because hehehe...ib is gonna kill me fs. anyways i started designing the schematics for the macropad in kicad, which is a software that allows you to design pcbs and schematics. kicad is lowk easy to use, but i really don&#x27;t understand anything about how to actually wire the components, so i&#x27;ve just lowk been clauding everything (when in doubt claude it out yk). i have a decent idea of what i&#x27;m going to do with this hackpad, but lets hope it turns out well.</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="dramas on bingebase" data-tag="thoughts" data-date="08/04/2026" data-iso="2026-08-04" data-read="1 min" data-index="3">
+            <div class="log-meta">
+              <span class="tag">thoughts</span>
+              <time datetime="2026-08-04">08/04/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">dramas on bingebase</h3>
+            <p class="log-excerpt">it&#x27;s crazy how much media i&#x27;ve consumed</p>
+            <button class="log-open" type="button" aria-label="Read dramas on bingebase"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>today i made my bingebase account, and attempted to add all the shows i&#x27;ve watched before. c-dramas with over 80 episodes, each 50 minutes long. my profile literally says i&#x27;ve consumed 4 months of dramas. 4 MONTHS. which is a crazy number considering i don&#x27;t think i have even half of all the dramas and media i&#x27;ve watched over the years logged. i should lock in...</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="i hate wordpress" data-tag="devlog" data-date="08/03/2026" data-iso="2026-08-03" data-read="1 min" data-index="4">
+            <div class="log-meta">
+              <span class="tag">devlog</span>
+              <time datetime="2026-08-03">08/03/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">i hate wordpress</h3>
+            <p class="log-excerpt">wordpress is now my no 1 op</p>
+            <button class="log-open" type="button" aria-label="Read i hate wordpress"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>today i actually locked in as an intern for astral nexus tech and got started on web development! it just so happens that this tech company uses wordpress for web hosting and stuff, and oh my god wordpress is impossible to use. it took me 30 minutes to literally figure out how to add blocks, then another 30 to figure out how to change font size!! literally in my opinion html might be better and quicker at this point! anyways today i got the trial site started, and i also got my ideas approved by the founder this morning to go ahead and start developing. i thought i&#x27;d hit the easy part with web development, but noooooo</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="day 1 of sidequest" data-tag="thoughts" data-date="08/01/2026" data-iso="2026-08-01" data-read="2 min" data-index="5">
+            <div class="log-meta">
+              <span class="tag">thoughts</span>
+              <time datetime="2026-08-01">08/01/2026</time>
+              <span>2 min read</span>
+            </div>
+            <h3 class="log-title">day 1 of sidequest</h3>
+            <p class="log-excerpt">starting a nonprofit is really an experience...</p>
+            <button class="log-open" type="button" aria-label="Read day 1 of sidequest"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>today i ran the first meeting for my nonprofit organization; sidequest. it was great seeing so many students interested in leadership and working to make a difference. but it also got me thinking. since when was making the world a better place so much the responsibility of youth, who are supposed to be enjoying the last years before they have to worry about incomes and taxes? it seems like the world right now is running on a system: adults create problems, youth attempt to solve them. adults create climate change, youth work their butts off trying to reverse it. i dont believe we should be handed everything on a silver platter, but i do believe that solving these problems should not be the entire responsibility of youth, under a title of initiative and getting into university. i believe that humanity&#x27;s future is something everyone is responsible for, and youth should not be forced to give up their most innocent years to fix a world that is already broken beyond repair.</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="coding vs physics" data-tag="thoughts" data-date="07/31/2026" data-iso="2026-07-31" data-read="1 min" data-index="6">
+            <div class="log-meta">
+              <span class="tag">thoughts</span>
+              <time datetime="2026-07-31">07/31/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">coding vs physics</h3>
+            <p class="log-excerpt">how tf do i manage my time</p>
+            <button class="log-open" type="button" aria-label="Read coding vs physics"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>never before had i thought that i would spend the entire summer STUDYING. faced with the dilemma of my school not offering hl physics (high level physics) as an option, i am forced to take other courses outside of school to boost this aspect. i am currently studying ap physics, but im also stuck. at the first unit. it&#x27;s been 2 days since i last touched that textbook (ive been coding since) and i can&#x27;t help but wonder; was this decision really right? am i truly cut out for engineering?</p></div>
+          </article>
+          <article class="log-entry" data-log data-title="layered farming" data-tag="ideas" data-date="07/30/2026" data-iso="2026-07-30" data-read="1 min" data-index="7">
+            <div class="log-meta">
+              <span class="tag">ideas</span>
+              <time datetime="2026-07-30">07/30/2026</time>
+              <span>1 min read</span>
+            </div>
+            <h3 class="log-title">layered farming</h3>
+            <p class="log-excerpt">what if humanity could farm using less space?</p>
+            <button class="log-open" type="button" aria-label="Read layered farming"><span>read more</span> <span aria-hidden="true">&rarr;</span></button>
+            <div class="log-body"><p>in grade 8 i once had to do a project; solve a SDG (sustainable development goal) in my own way. i pitched layered farming, which got overriden by a music project that helps dementia patients. looking back, there was definitely a solution to layered farming. with the amazon rainforest losing space and wildlife all around the world losing their homes, it would be a true lifesaver if humans were able to invent layered farms that occupy less horizontal space. however, the biggest problem i see with that is that sunlight may not be able to penetrate all the layers of plants. for this i see two solutions. mirrors and lenses that amplify the sunlight, or a layering strategy where the plants that need the most sunlight are at the top and the crops that need the least are at the bottom. should i make a 3d model of this?</p></div>
+          </article>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============================== INSPIRATION ============================== -->
+          <section class="section" id="inspiration" aria-labelledby="inspiration-title" data-section="inspiration">
+            <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>measure 04 &middot; the influences</p>
+            <h2 class="section-title" id="inspiration-title">inspirations</h2>
+            <p class="lede">these are the people/places/things which made my life what it is now - it's mostly just media i consume</p>
+
+            <figure class="wide-figure wide-figure--compact">
+              <img src="𝕱𝖊𝖍𝖑𝖊𝖗_𝕽𝖊𝖚𝖊 𝒔𝒂𝒗𝒆 = 𝒇𝒐𝒍𝒍𝒐𝒘🌷 (1).jpg" width="736" height="736" alt="a white cat writing with its head on fire" class="image" loading="lazy" decoding="async">
+            </figure>
+
+        <div class="subsection inspiration-group">
+          <h3>people</h3>
+          <ul class="inspiration-grid">
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/beetoven.jpg" width="387" height="500" alt="ludwig van beethoven" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>ludwig van beethoven</h4>
+              <p>composing entire symphonies while being deaf is actually really really impressive</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/toast.jpg" width="236" height="118" alt="disguised toast" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>disguised toast</h4>
+              <p>peak valorant streamer, even more peak among us mastermind - crazy that he studied cs as well (at university of waterloo what gng)</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/jeonghan.jpg" width="1125" height="2436" alt="yoon jeonghan" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>yoon jeonghan</h4>
+              <p>admirable for his mentality; rules are meant to be broken (he&#x27;s just kinda evil but that&#x27;s what makes going seventeen peak)</p>
+            </div>
+          </li>
+          </ul>
+        </div>
+        <div class="subsection inspiration-group">
+          <h3>reads</h3>
+          <ul class="inspiration-grid">
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/historyofeverything.jpg" width="800" height="1000" alt="a short history of everything" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>a short history of everything - bill bryson</h4>
+              <p>so much elite ball knowledge on the universe...</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/money.jpg" width="625" height="1000" alt="the psychology of money" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>the psychology of money - morgan housel</h4>
+              <p>this book is genuinely insightful and completely changed my perspective on finance and how humans act</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/harrypotter.jpg" width="652" height="1000" alt="harry potter" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>harry potter - j.k. rowling</h4>
+              <p>i don&#x27;t think i read this series less than 50 times; it genuinely formed my childhood delulu (i wish i could fly)</p>
+            </div>
+          </li>
+          </ul>
+        </div>
+        <div class="subsection inspiration-group">
+          <h3>music</h3>
+          <ul class="inspiration-grid">
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/Shohikigen.jpg" width="316" height="316" alt="shohikigen" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>shohikigen - seventeen</h4>
+              <p>constantly reminds me nothing lasts; makes me cry every time i listen (also last song before their first member enlisted)</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/darkblood.jpg" width="300" height="300" alt="bite me" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>bite me - enhypen</h4>
+              <p>what got me into kpop in the first place like holy peak</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/beyondutopia.jpg" width="447" height="447" alt="beyond utopia" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>beyond utopia - teens in times</h4>
+              <p>while the actual musicality of the album is pretty questionable (in my personal opinion!), it saw me through my worst and lowest era</p>
+            </div>
+          </li>
+          <li class="inspiration-card">
+            <div class="inspiration-media"><img src="images/i-land.jpg" width="640" height="640" alt="into the i-land" loading="lazy" decoding="async"></div>
+            <div class="inspiration-copy">
+              <h4>into the i-land - i-land</h4>
+              <p>this song does NOT prepare you for the trauma coming up in the show (yes i cried)</p>
+            </div>
+          </li>
+          </ul>
+        </div>
+        <div class="subsection inspiration-group">
+          <h3>friends</h3>
+          <ul class="inspiration-grid">
+          <li class="inspiration-card inspiration-card--empty">
+            <div class="inspiration-media"><span class="inspiration-placeholder">image placeholder</span></div>
+            <div class="inspiration-copy">
+              <h4>alyah li</h4>
+              <p>also known as aliali, this amazing person is a stalker (contact her if you need to stalk someone) - on here by request</p>
+            </div>
+          </li>
+          </ul>
+        </div>
+        <div class="subsection inspiration-group">
+          <h3>movies &amp; shows</h3>
+          <ul class="inspiration-grid">
+          <li class="inspiration-card inspiration-card--empty">
+            <div class="inspiration-media"><span class="inspiration-placeholder">image placeholder</span></div>
+            <div class="inspiration-copy">
+              <h4>avengers</h4>
+              <p>this is one of my favorite movies ever, i&#x27;ve watched the entire series and it never gets old</p>
+            </div>
+          </li>
+          <li class="inspiration-card inspiration-card--empty">
+            <div class="inspiration-media"><span class="inspiration-placeholder">image placeholder</span></div>
+            <div class="inspiration-copy">
+              <h4>love game in eastern fantasy</h4>
+              <p>absolutely crazy show. best ending ever. and the amazing soundtrack and message about personal growth just makes it even better.</p>
+            </div>
+          </li>
+          </ul>
+        </div>
+          </section>
+        </main>
+
+        <!-- ============================== CONTACT / FOOTER ============================== -->
+        <footer class="site-footer section" id="contact" aria-labelledby="contact-title" data-section="contact">
+          <p class="section-kicker"><span class="kicker-line" aria-hidden="true"></span>measure 05 &middot; the guestbook</p>
+          <h2 class="section-title" id="contact-title">leave me a message!</h2>
+
+          <section class="guestbook" aria-labelledby="guestbook-title">
+            <div class="guestbook-head">
+              <h3 id="guestbook-title">write a note</h3>
+              <p>leave your own digital footprint (i won't blackmail i promise)</p>
+            </div>
+
+            <div id="guestbookMessages" class="guestbook-messages" aria-live="polite">
+              <p>loading messages...</p>
+            </div>
+
+            <form id="guestbookForm" class="guestbook-form" novalidate>
+              <div class="field field--name">
+                <label for="guestbookName">name</label>
+                <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name">
+              </div>
+              <div class="field field--message">
+                <label for="guestbookMessage">message</label>
+                <textarea id="guestbookMessage" name="message" rows="4" maxlength="280" required></textarea>
+              </div>
+              <label class="guestbook-website" aria-hidden="true">
+                website
+                <input name="website" type="text" tabindex="-1" autocomplete="off">
+              </label>
+              <div class="form-footer">
+                <button class="button button--primary" type="submit">post message</button>
+                <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <noscript><p class="noscript-note">the guestbook needs javascript to load and post notes.</p></noscript>
+          </section>
+
+          <div class="footer-bottom">
             <p>&copy; 2026 Elena Yang. All rights reserved.</p>
-            <p style = "align-self: center;"><a href = "https://www.linkedin.com/in/elena-yang-8b864b420">linkedin</a> &middot; <a href = "https://www.instagram.com/ele.naaa.y/">instagram</a>
-            &middot; <a href = "https://github.com/ele-na2011">github</a> &middot; <a href = "https://open.spotify.com/user/31h2o2dfj5xzb2yewfbd2yvqqmdq?si=186e0ae6f700463e">spotify</a> &middot; <a href = "https://stardance.hackclub.com/@ele-na/projects">stardance</a>
-            &middot; <a href = "https://bingebase.com/users/elenaqifeiyang">bingebase</a> &middot; <a href = "https://elenayang2011.substack.com/">substack</a> &middot; <a href = "https://pin.it/3pT1wcuAT">pinterest</a></p>
-            <p>Email: elenaqifeiyang@gmail.com</p>
+            <ul class="social-links" aria-label="Elsewhere">
+              <li><a href="https://www.linkedin.com/in/elena-yang-8b864b420" target="_blank" rel="noopener noreferrer">linkedin</a></li>
+              <li><a href="https://www.instagram.com/ele.naaa.y/" target="_blank" rel="noopener noreferrer">instagram</a></li>
+              <li><a href="https://github.com/ele-na2011" target="_blank" rel="noopener noreferrer">github</a></li>
+              <li><a href="https://open.spotify.com/user/31h2o2dfj5xzb2yewfbd2yvqqmdq?si=186e0ae6f700463e" target="_blank" rel="noopener noreferrer">spotify</a></li>
+              <li><a href="https://stardance.hackclub.com/@ele-na/projects" target="_blank" rel="noopener noreferrer">stardance</a></li>
+              <li><a href="https://bingebase.com/users/elenaqifeiyang" target="_blank" rel="noopener noreferrer">bingebase</a></li>
+              <li><a href="https://elenayang2011.substack.com/" target="_blank" rel="noopener noreferrer">substack</a></li>
+              <li><a href="https://pin.it/3pT1wcuAT" target="_blank" rel="noopener noreferrer">pinterest</a></li>
+            </ul>
+            <p>Email: <a href="mailto:elenaqifeiyang@gmail.com">elenaqifeiyang@gmail.com</a></p>
+          </div>
         </footer>
-        <script src="script.js"></script>
-    </body>
+      </div>
+    </div>
+
+    <dialog class="log-dialog" id="logDialog" aria-labelledby="logDialogTitle">
+      <div class="log-dialog__panel">
+        <header class="log-dialog__head">
+          <div>
+            <span class="tag" id="logDialogTag"></span>
+            <p class="log-dialog__meta" id="logDialogMeta"></p>
+          </div>
+          <button class="log-dialog__close" id="logDialogClose" type="button" aria-label="close">&#10005;</button>
+        </header>
+        <h2 id="logDialogTitle"></h2>
+        <div class="log-dialog__body" id="logDialogBody"></div>
+      </div>
+    </dialog>
+
+  </body>
 </html>
