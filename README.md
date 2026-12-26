@@ -6,6 +6,7 @@ this is an updated version of a website that's all about me!
 + single-page layout with a Twilight palette (night, mauve, lilac, blush, coral)
 + custom css, self-hosted fonts, and a scroll-driven twilight sky
 + a sticky minimal nav that tracks the section you're reading
++ a hand-coded five-line staff spiral ("the twilight score") with a treble clef, notes that link to each section, gentle scroll reaction, and an optional soft Web Audio tone (muted by default)
 + light/dark mode toggle (dark by default, remembered in localStorage)
 + about section with a community-roles carousel
 + interactive project accordion and devlog notebook with reading dialog
@@ -30,7 +31,9 @@ Then open `http://localhost:8000`, `http://localhost:8000/#about`, `http://local
 index.html              the single page (all sections + original copy)
 css/theme.css           tokens, @font-face, base styles, twilight sky
 css/site.css            layout, header/nav, sections, carousel, notebook, guestbook
+css/spiral.css          sticky spiral stage + generated staff artwork styles
 js/main.js              nav, theme toggle, scroll progress, sky, roles carousel
+js/spiral.js            generates the staff spiral SVG, scroll reaction, sound toggle
 js/projects.js          one-open-at-a-time project accordion
 js/devlog.js            notebook pagination, cover, reading dialog
 js/guestbook.js         Supabase guestbook load + post

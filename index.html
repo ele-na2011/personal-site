@@ -41,7 +41,9 @@
     </script>
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/spiral.css">
     <script src="js/main.js" defer></script>
+    <script src="js/spiral.js" defer></script>
     <script src="js/projects.js" defer></script>
     <script src="js/devlog.js" defer></script>
     <script src="js/guestbook.js" defer></script>
@@ -103,7 +105,27 @@
       <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
     </header>
 
-    <div class="page-shell page-shell--solo">
+    <div class="page-shell">
+
+      <aside class="spiral-stage" aria-label="The spiral score">
+        <div class="spiral-stage__top" aria-hidden="true">
+          <span class="spiral-overline">the twilight score</span>
+          <span class="spiral-count">5 measures</span>
+        </div>
+        <div class="spiral-frame">
+          <div class="spiral-mount" id="spiralMount"></div>
+          <noscript>
+            <p class="spiral-noscript">the interactive staff spiral needs javascript. use the menu above to move through the page.</p>
+          </noscript>
+        </div>
+        <div class="spiral-meta">
+          <p class="spiral-now" aria-live="off"><span class="spiral-now__label">now reading</span> <span id="spiralActive">00 &middot; home</span></p>
+          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" title="Play a soft tone when a measure is chosen">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="sound-waves" d="M16 9.2c1 .9 1.5 2 1.5 2.8s-.5 1.9-1.5 2.8M18.6 6.8c1.7 1.6 2.4 3.4 2.4 5.2s-.7 3.6-2.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span class="sound-toggle__label">sound off</span>
+          </button>
+        </div>
+      </aside>
 
       <div class="content-column">
         <main id="main-content" tabindex="-1">

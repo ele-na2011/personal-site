@@ -1,0 +1,452 @@
+/* ==========================================================================
+   elena yang — the twilight score
+   Sticky spiral staff stage + drawn SVG centerpiece
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Stage layout (desktop: sticky "score" column beside the content)
+   -------------------------------------------------------------------------- */
+
+.spiral-stage {
+  position: sticky;
+  top: var(--header-h);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--header-h));
+  min-height: 0;
+  padding: 1.35rem clamp(1.25rem, 2.4vw, 2.25rem) 1.25rem;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+
+.spiral-stage__top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.spiral-overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent-ink);
+}
+
+.spiral-overline::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+
+.spiral-count {
+  white-space: nowrap;
+}
+
+.spiral-frame {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 0;
+}
+
+.spiral-frame::before {
+  content: "";
+  position: absolute;
+  width: min(84%, 62vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 48%, var(--accent-soft) 0%, transparent 64%),
+    radial-gradient(circle at 58% 58%, color-mix(in srgb, var(--color-mauve) 22%, transparent) 0%, transparent 62%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.spiral-mount {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.spiral-mount svg {
+  width: min(100%, 66vh);
+  max-height: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.spiral-noscript {
+  position: relative;
+  max-width: 26ch;
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.spiral-meta {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.spiral-now {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.spiral-now__label {
+  margin-right: 0.35rem;
+  color: var(--accent-ink);
+}
+
+#spiralActive {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 34px;
+  padding: 0.35rem 0.72rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.sound-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.sound-toggle[aria-pressed="false"] .sound-waves {
+  opacity: 0.25;
+}
+
+.sound-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sound-toggle svg {
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   Generated SVG artwork
+   -------------------------------------------------------------------------- */
+
+.spiral-svg {
+  display: block;
+  overflow: visible;
+  color: var(--text);
+}
+
+.spiral-rotor {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+  will-change: transform;
+}
+
+.spiral-line {
+  fill: none;
+  stroke: var(--staff);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.86;
+}
+
+.spiral-bar {
+  fill: none;
+  stroke: var(--staff);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.spiral-clef {
+  fill: var(--note);
+  font-family: "Noto Music", "Bravura Text", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+.spiral-guide {
+  fill: none;
+  stroke: var(--staff);
+  stroke-width: 1;
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+
+.spiral-guide--faint {
+  stroke-dasharray: 1 7;
+  opacity: 0.22;
+}
+
+.spiral-sparkle {
+  fill: var(--note);
+  opacity: 0.5;
+  transform: scale(var(--spark-scale, 1));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.spiral-rest {
+  fill: none;
+  stroke: var(--staff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.82;
+}
+
+.spiral-note {
+  color: var(--note);
+  cursor: pointer;
+  outline: none;
+}
+
+.spiral-note--coral {
+  color: var(--accent-ink);
+}
+
+.spiral-note .note-hit {
+  fill: transparent;
+}
+
+.spiral-note .note-head-open {
+  fill: var(--bg);
+  pointer-events: none;
+}
+
+.spiral-note .note-head {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-20deg);
+  transition: transform 0.25s ease;
+}
+
+.spiral-note .note-stem {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.spiral-note .note-flag {
+  fill: currentColor;
+  stroke: none;
+}
+
+.spiral-note .note-halo {
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.spiral-note .note-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.spiral-note:hover .note-halo,
+.spiral-note:focus-visible .note-halo,
+.spiral-note.is-active .note-halo {
+  opacity: 0.2;
+}
+
+.spiral-note:hover .note-ring,
+.spiral-note:focus-visible .note-ring,
+.spiral-note.is-active .note-ring {
+  opacity: 0.95;
+}
+
+.spiral-note:hover .note-head,
+.spiral-note:focus-visible .note-head,
+.spiral-note.is-active .note-head {
+  transform: rotate(-20deg) scale(1.22);
+}
+
+.spiral-note:focus-visible .note-ring {
+  stroke-width: 2.4;
+}
+
+/* --------------------------------------------------------------------------
+   Draw-in motion (skipped entirely for prefers-reduced-motion)
+   -------------------------------------------------------------------------- */
+
+@keyframes spiral-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes spiral-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spiral-sparkle-in {
+  from {
+    opacity: 0;
+    transform: scale(calc(var(--spark-scale, 1) * 0.4));
+  }
+  to {
+    opacity: 0.5;
+    transform: scale(var(--spark-scale, 1));
+  }
+}
+
+.spiral-svg.is-playing .spiral-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: spiral-draw 1.9s cubic-bezier(0.35, 0.1, 0.25, 1) both;
+  animation-delay: calc(var(--order, 0) * 85ms + 80ms);
+}
+
+.spiral-svg.is-playing .spiral-el {
+  opacity: 0;
+  animation: spiral-fade 0.55s ease forwards;
+  animation-delay: var(--delay, 0.8s);
+}
+
+.spiral-svg.is-playing .spiral-sparkle {
+  opacity: 0;
+  transform: scale(calc(var(--spark-scale, 1) * 0.4));
+  animation: spiral-sparkle-in 0.9s ease forwards;
+  animation-delay: var(--delay, 0.8s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spiral-svg.is-playing .spiral-line,
+  .spiral-svg.is-playing .spiral-el,
+  .spiral-svg.is-playing .spiral-sparkle {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+
+  .spiral-svg.is-playing .spiral-sparkle {
+    opacity: 0.5 !important;
+    transform: scale(var(--spark-scale, 1)) !important;
+  }
+
+  .spiral-rotor {
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Compact spiral above the content on tablet / mobile
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .spiral-stage {
+    position: relative;
+    top: auto;
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 1.35rem clamp(1rem, 4vw, 2rem) 0.1rem;
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .spiral-frame {
+    flex: none;
+    width: 100%;
+    height: clamp(230px, 54vw, 380px);
+  }
+
+  .spiral-frame::before {
+    width: min(68%, 360px);
+  }
+
+  .spiral-mount svg {
+    width: min(100%, 380px);
+    max-height: 100%;
+  }
+
+  .spiral-meta {
+    padding-top: 0.7rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .spiral-stage {
+    padding: 1rem 0.85rem 0;
+  }
+
+  .spiral-stage__top {
+    font-size: 0.6rem;
+  }
+
+  .spiral-frame {
+    height: clamp(215px, 62vw, 315px);
+  }
+
+  .spiral-mount svg {
+    width: min(100%, 300px);
+  }
+
+  .spiral-meta {
+    padding: 0.65rem 0.3rem 0;
+  }
+}

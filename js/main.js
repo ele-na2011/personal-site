@@ -93,6 +93,7 @@
      ------------------------------------------------------------------------ */
 
   let ticking = false;
+  let lastActiveId = null;
 
   function updateActiveSection() {
     if (!sections.length) return;
@@ -116,6 +117,11 @@
         link.removeAttribute('aria-current');
       }
     });
+
+    if (id !== lastActiveId) {
+      lastActiveId = id;
+      document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id } }));
+    }
   }
 
   function updateScrollState() {
@@ -138,6 +144,7 @@
     }
 
     updateActiveSection();
+    document.dispatchEvent(new CustomEvent('site:scroll', { detail: { progress } }));
   }
 
   function requestScrollUpdate() {
