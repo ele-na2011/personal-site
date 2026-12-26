@@ -95,19 +95,7 @@
   let ticking = false;
   let lastActiveId = null;
 
-  function updateActiveSection() {
-    if (!sections.length) return;
-    const offset = (header?.offsetHeight || 72) + window.innerHeight * 0.28;
-    let active = sections[0];
-
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= offset) active = section;
-    }
-
-    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    if (atBottom) active = sections[sections.length - 1];
-
-    const id = active.id;
+  function setActiveSection(id, announce) {
     navLinks.forEach((link) => {
       const isActive = link.getAttribute('href') === `#${id}`;
       link.classList.toggle('is-active', isActive);
@@ -120,9 +108,34 @@
 
     if (id !== lastActiveId) {
       lastActiveId = id;
-      document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id } }));
+      if (announce) {
+        document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id } }));
+      }
     }
   }
+
+  function updateActiveSection() {
+    if (!sections.length) return;
+    /* In helix mode js/helix.js owns the active section and announces it. */
+    if (root.classList.contains('helix-mode')) return;
+    const offset = (header?.offsetHeight || 64) + window.innerHeight * 0.28;
+    let active = sections[0];
+
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= offset) active = section;
+    }
+
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    if (atBottom) active = sections[sections.length - 1];
+
+    setActiveSection(active.id, true);
+  }
+
+  /* helix.js announces section changes while the card ring is active */
+  document.addEventListener('site:sectionchange', (event) => {
+    const id = event.detail && event.detail.id;
+    if (id) setActiveSection(id, false);
+  });
 
   function updateScrollState() {
     ticking = false;
@@ -193,8 +206,11 @@
         return;
       }
       aligned = true;
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = document.getElementById(id);
+      if (root.classList.contains('helix-mode') && window.elenaHelix?.goToSection?.(id, { instant: true })) {
+        /* helix.js handles the pinned card-ring scroll position */
+      } else if (target) {
         target.scrollIntoView({ block: 'start' });
       }
       root.classList.remove('has-initial-hash');
@@ -217,51 +233,28 @@
   initDeepLink();
 
   /* ------------------------------------------------------------------------
-     About — community roles carousel
-     ------------------------------------------------------------------------ */
-
-  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
-    const slides = [...carousel.querySelectorAll('[data-slide]')];
-    const previousButton = carousel.querySelector('[data-previous]');
-    const nextButton = carousel.querySelector('[data-next]');
-    const status = carousel.querySelector('[data-status]');
-    if (!slides.length || !previousButton || !nextButton || !status) return;
-
-    let activeIndex = slides.findIndex((slide) => slide.classList.contains('is-active'));
-    if (activeIndex < 0) activeIndex = 0;
-
-    const showSlide = (index) => {
-      activeIndex = (index + slides.length) % slides.length;
-      slides.forEach((slide, slideIndex) => {
-        const isActive = slideIndex === activeIndex;
-        slide.classList.toggle('is-active', isActive);
-        slide.setAttribute('aria-hidden', String(!isActive));
-        slide.toggleAttribute('inert', !isActive);
-      });
-      status.textContent = `${activeIndex + 1} / ${slides.length}`;
-    };
-
-    previousButton.addEventListener('click', () => showSlide(activeIndex - 1));
-    nextButton.addEventListener('click', () => showSlide(activeIndex + 1));
-    showSlide(activeIndex);
-  });
-
-  /* ------------------------------------------------------------------------
      Keep hash navigation tidy when clicking the current section
      ------------------------------------------------------------------------ */
 
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (event) => {
       const hash = link.getAttribute('href');
       if (!hash || hash === '#') return;
+
+      /* in helix mode, section links drive the pinned stage instead of native
+         fragment scrolling to an absolutely positioned card */
+      if (root.classList.contains('helix-mode') && hash.length > 1) {
+        const id = decodeURIComponent(hash.slice(1));
+        if (window.elenaHelix?.goToSection?.(id)) {
+          event.preventDefault();
+          return;
+        }
+      }
+
       const target = document.getElementById(decodeURIComponent(hash.slice(1)));
       if (!target) return;
-      if (history.replaceState) {
-        // Native anchor scrolling handles the movement; update the hash for
-        // browsers that do not push it for same-page targets.
-        if (location.hash === hash) {
-          history.replaceState(null, '', hash);
-        }
+      if (history.replaceState && location.hash === hash) {
+        history.replaceState(null, '', hash);
       }
     });
   });

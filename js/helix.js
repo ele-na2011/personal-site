@@ -56,6 +56,22 @@ const CONFIG = {
   damping: 6.5,          // higher = snappier scroll follow (frame-rate independent)
   maxDpr: 2,
 
+  /* --- section cards on the staff (tune the ring here) --- */
+  cards: {
+    sideOffset: 0.94,      // side-card centre offset (card widths) at 1 step from front
+    backOffset: 0.52,      // back-card centre offset (card widths) at 2 steps from front
+    sideRotate: 58,        // deg, rotateY on side cards
+    backRotate: 64,        // deg, rotateY on back cards
+    sideScale: 0.84,       // visual scale at 1 step from front
+    backScale: 0.58,       // visual scale at 2 steps from front
+    sideOpacity: 0.5,      // opacity at 1 step from front
+    backOpacity: 0.16,     // opacity at 2 steps from front
+    lift: 8,               // px subtle vertical lift on side/back cards
+    dragSpan: 0.36,        // stage widths dragged to turn one card
+    swipeThreshold: 0.22,  // drag phase needed to commit a swipe
+    edgeFade: 0.1,         // fade the outermost sliver as the 5-card ring wraps
+  },
+
   /* --- palette fallbacks (live values are read from the CSS custom properties) --- */
   fallbackColors: {
     staffFront: '#C9B3C3',
@@ -74,6 +90,32 @@ const SCROLLTRIGGER_URL = new URL('../vendor/gsap/ScrollTrigger.min.js', import.
 const root = document.documentElement;
 const mount = document.getElementById('spiralMount');
 const stage = mount ? mount.closest('.spiral-stage') : null;
+const stageEl = document.getElementById('helixStage');
+const cardsLayer = document.getElementById('helixCards');
+const cardEls = cardsLayer ? [...cardsLayer.querySelectorAll('[data-card]')] : [];
+const cardIds = cardEls.map((card) => card.dataset.card || card.id);
+const sectionIds = ['home', ...cardIds];
+const statusEl = document.getElementById('helixStatus');
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function smoothstep(t) {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+function lerp(from, to, t) {
+  return from + (to - from) * t;
+}
+
+/* nearest signed step around a ring of `count` cards, in [-count/2, count/2) */
+function wrapDelta(delta, count) {
+  let value = ((delta % count) + count) % count;
+  if (value > count / 2) value -= count;
+  return value;
+}
 
 let activeHelix = null;
 
@@ -87,6 +129,14 @@ function clearPending() {
 
 function markFallback() {
   clearPending();
+  root.classList.remove('helix-mode');
+  document.getElementById('helixStage')?.classList.remove('is-home', 'is-cards');
+  cardEls.forEach((card) => {
+    card.removeAttribute('style');
+    card.removeAttribute('inert');
+    card.removeAttribute('aria-hidden');
+    card.classList.remove('is-front');
+  });
   root.dataset.helix = 'fallback';
 }
 
@@ -291,6 +341,10 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   let resizeObserver = null;
   let intersectionObserver = null;
   let themeObserver = null;
+  let cardW = 0;
+  let activeIndex = -1;
+  let lastFrontIndex = -2;
+  let dragState = null;
 
   THREE.ColorManagement.enabled = false;
 
@@ -498,6 +552,190 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   }
 
   /* ------------------------------------------------------------------------
+     Section cards — a ring of real cards turned by the scroll position
+     ------------------------------------------------------------------------ */
+
+  function resetCards() {
+    cardEls.forEach((card) => {
+      card.style.removeProperty('opacity');
+      card.style.removeProperty('transform');
+      card.style.removeProperty('visibility');
+      card.style.removeProperty('z-index');
+      card.removeAttribute('inert');
+      card.removeAttribute('aria-hidden');
+      card.classList.remove('is-front');
+    });
+    lastFrontIndex = -2;
+  }
+
+  function updateCards(progress) {
+    if (!cardEls.length) return;
+    const count = cardEls.length;
+    const stepCount = sectionIds.length - 1;
+    const s = clamp(progress, 0, 1) * stepCount;
+    const index = clamp(Math.round(s), 0, stepCount);
+    const ringPhase = s - 1; /* card 0 sits at the front when s = 1 */
+    const cfg = CONFIG.cards;
+    const width = cardW || cardEls[0].offsetWidth || 360;
+    const frontIndex = ((Math.round(ringPhase) % count) + count) % count;
+
+    for (let i = 0; i < count; i += 1) {
+      const card = cardEls[i];
+      const delta = wrapDelta(ringPhase - i, count);
+      const distance = Math.abs(delta);
+      const sign = delta < 0 ? -1 : 1;
+
+      let x = 0;
+      let rotate = 0;
+      let scale = 1;
+      let opacity = 1;
+
+      if (distance <= 1) {
+        const t = smoothstep(distance);
+        x = sign * lerp(0, cfg.sideOffset, t) * width;
+        rotate = sign * lerp(0, cfg.sideRotate, t);
+        scale = lerp(1, cfg.sideScale, t);
+        opacity = lerp(1, cfg.sideOpacity, t);
+      } else if (distance <= 2) {
+        const t = smoothstep(distance - 1);
+        x = sign * lerp(cfg.sideOffset, cfg.backOffset, t) * width;
+        rotate = sign * lerp(cfg.sideRotate, cfg.backRotate, t);
+        scale = lerp(cfg.sideScale, cfg.backScale, t);
+        opacity = lerp(cfg.sideOpacity, cfg.backOpacity * (1 - cfg.edgeFade), t);
+      } else {
+        const t = clamp((distance - 2) / 0.5, 0, 1);
+        x = sign * cfg.backOffset * width;
+        rotate = sign * cfg.backRotate;
+        scale = cfg.backScale;
+        opacity = lerp(cfg.backOpacity * (1 - cfg.edgeFade), 0, t);
+      }
+
+      const y = -cfg.lift * clamp(distance, 0, 1);
+      card.style.transform =
+        `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) ` +
+        `rotateY(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      card.style.opacity = opacity.toFixed(3);
+      card.style.visibility = distance < 2.5 ? 'visible' : 'hidden';
+      card.style.zIndex = String(Math.round((2.5 - distance) * 100));
+    }
+
+    if (index !== activeIndex) {
+      activeIndex = index;
+      const id = sectionIds[index];
+      stageEl?.classList.toggle('is-home', index === 0);
+      stageEl?.classList.toggle('is-cards', index > 0);
+      if (statusEl) statusEl.textContent = index === 0 ? 'home' : `section: ${id}`;
+      document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id } }));
+    }
+
+    const frontInteractive = activeIndex > 0 ? frontIndex : -1;
+    if (frontInteractive !== lastFrontIndex) {
+      lastFrontIndex = frontInteractive;
+      cardEls.forEach((card, i) => {
+        const isFront = i === frontInteractive;
+        card.classList.toggle('is-front', isFront);
+        if (isFront) {
+          card.removeAttribute('inert');
+          card.removeAttribute('aria-hidden');
+        } else {
+          card.setAttribute('inert', '');
+          card.setAttribute('aria-hidden', 'true');
+        }
+      });
+    }
+  }
+
+  function goToSection(id, options = {}) {
+    const index = sectionIds.indexOf(id);
+    if (index < 0) return false;
+    const stepCount = sectionIds.length - 1;
+    const progress = stepCount ? index / stepCount : 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const top = Math.round(progress * maxScroll);
+
+    if (options.instant) {
+      const previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, top);
+      root.style.scrollBehavior = previous;
+      if (firstFrameDone) {
+        current = progress;
+        target = progress;
+        draw();
+      }
+    } else {
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    if (!options.keepHash) {
+      try {
+        history.replaceState(null, '', `#${id}`);
+      } catch (error) {
+        /* file: or sandboxed contexts may forbid history updates */
+      }
+    }
+    return true;
+  }
+
+  function stepSection(direction) {
+    if (activeIndex < 0) return;
+    const next = clamp(activeIndex + direction, 0, sectionIds.length - 1);
+    if (next === activeIndex) return;
+    goToSection(sectionIds[next]);
+  }
+
+  function onKeydown(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const target = event.target;
+    if (
+      target &&
+      target.closest &&
+      target.closest('input, textarea, select, [contenteditable="true"], dialog')
+    ) {
+      return;
+    }
+    if (activeIndex < 0) return;
+    event.preventDefault();
+    stepSection(event.key === 'ArrowRight' ? 1 : -1);
+  }
+
+  function onPointerDown(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.isPrimary === false) return;
+    const target = event.target;
+    if (
+      target &&
+      target.closest &&
+      target.closest('a, button, input, textarea, select, label, summary, details, dialog')
+    ) {
+      return;
+    }
+    if (
+      event.pointerType === 'mouse' &&
+      target &&
+      target.closest &&
+      target.closest('.helix-card__scroll')
+    ) {
+      return;
+    }
+    dragState = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  function onPointerUp(event) {
+    if (!dragState || event.pointerId !== dragState.id) return;
+    const dx = event.clientX - dragState.x;
+    const dy = event.clientY - dragState.y;
+    dragState = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+    stepSection(dx < 0 ? 1 : -1);
+  }
+
+  function onPointerCancel() {
+    dragState = null;
+  }
+
+  /* ------------------------------------------------------------------------
      Sizing + scroll mapping
      ------------------------------------------------------------------------ */
 
@@ -512,6 +750,7 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     lastW = w;
     lastH = h;
     lastDpr = dpr;
+    cardW = cardEls[0]?.offsetWidth || cardW;
 
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
@@ -545,6 +784,7 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     const phi = CONFIG.startRotation + current * ROTATION_SPAN;
     rotor.rotation.y = phi;
     rotor.position.y = startY + (endY - startY) * current;
+    updateCards(current);
 
     for (const item of spriteItems) {
       const w = Math.sin(item.angle - phi) * 0.5 + 0.5; // 0 = back, 1 = front
@@ -631,8 +871,11 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
      ------------------------------------------------------------------------ */
 
   function restoreFallback() {
+    root.classList.remove('helix-mode');
     stage?.classList.remove('is-helix');
+    stageEl?.classList.remove('is-home', 'is-cards');
     mount.classList.remove('is-helix');
+    resetCards();
     if (descEl && descEl.parentNode) descEl.remove();
     if (canvas.parentNode) canvas.remove();
     if (fallbackSvg) {
@@ -646,6 +889,7 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   function dispose(restore = true) {
     if (disposed) return;
     disposed = true;
+    dragState = null;
     if (firstRaf) window.cancelAnimationFrame(firstRaf);
     firstRaf = 0;
     detachTicker();
@@ -654,8 +898,12 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     intersectionObserver?.disconnect();
     themeObserver?.disconnect();
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('resize', onWindowResize);
     window.removeEventListener('load', onWindowLoad);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    stageEl?.removeEventListener('pointerdown', onPointerDown);
     canvas.removeEventListener('webglcontextlost', onContextLost);
 
     geometries.forEach((geometry) => geometry.dispose());
@@ -706,7 +954,15 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
         dpr: renderer.getPixelRatio(),
         draws: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
+        activeIndex,
+        activeSection: activeIndex >= 0 ? sectionIds[activeIndex] : null,
+        sectionIds,
+        cardWidth: cardW,
+        frontCard: cardEls[Math.max(0, lastFrontIndex)]?.id || null,
       };
+    },
+    goToSection(id, options) {
+      return goToSection(id, options || {});
     },
     dispose() {
       dispose(true);
@@ -717,6 +973,17 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
      Wire up
      ------------------------------------------------------------------------ */
 
+  /* enter helix mode before measuring so the pinned stage has its height */
+  fallbackSvg?.setAttribute('hidden', '');
+  root.classList.add('helix-mode');
+  stageEl?.classList.add('is-home');
+  stage?.classList.add('is-helix');
+  mount.classList.add('is-helix');
+  mount.appendChild(canvas);
+
+  refreshPalette(false);
+  resize();
+
   scrollTrigger = ScrollTrigger.create({
     trigger: document.documentElement,
     start: 'top top',
@@ -726,14 +993,7 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   });
   target = scrollTrigger.progress || 0;
   current = target;
-
-  refreshPalette(false);
-  resize();
-
-  fallbackSvg?.setAttribute('hidden', '');
-  stage?.classList.add('is-helix');
-  mount.classList.add('is-helix');
-  mount.appendChild(canvas);
+  updateCards(current);
 
   descEl = document.createElement('p');
   descEl.id = 'helixDescription';
@@ -746,8 +1006,12 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   document.addEventListener('visibilitychange', onVisibilityChange);
+  document.addEventListener('keydown', onKeydown);
   window.addEventListener('resize', onWindowResize, { passive: true });
   window.addEventListener('load', onWindowLoad, { once: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerCancel, { passive: true });
+  stageEl?.addEventListener('pointerdown', onPointerDown, { passive: true });
   document.fonts?.ready.then(() => {
     if (!disposed) ScrollTrigger.refresh();
   });
@@ -787,6 +1051,10 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
       descEl?.removeAttribute('hidden');
       root.classList.remove('helix-pending');
       root.dataset.helix = 'ready';
+      const hashId = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
+      if (sectionIds.includes(hashId)) {
+        goToSection(hashId, { instant: true, keepHash: true });
+      }
       document.dispatchEvent(new CustomEvent('site:helixready', { detail: { config: CONFIG } }));
       ensureTicker();
     } catch (error) {

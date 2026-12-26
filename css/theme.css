@@ -1,5 +1,7 @@
 /* ==========================================================================
    elena yang — theme tokens, fonts, base styles and twilight sky
+   One palette (five colors + opacity), one 1.25 type scale, one 4/8px
+   spacing scale, zero radius, one easing curve and one duration.
    ========================================================================== */
 
 @font-face {
@@ -34,72 +36,95 @@
   --color-blush: #F7D5D0;
   --color-coral: #D98880;
 
-  /* typography */
+  /* type: 1rem body, 1.25 scale both ways */
   --font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-body: "DM Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* structure */
-  --header-h: 72px;
-  --content-pad: clamp(1rem, 3.4vw, 3.5rem);
-  --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 30px;
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.9531rem;
+  --step-4: 2.4414rem;
+  --step-5: 3.0518rem;
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.32;
+  --leading-body: 1.65;
+
+  /* spacing: 4 / 8px rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* one radius, one easing, one duration */
+  --radius: 0;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 240ms;
+
+  --header-h: 4rem;
+  --content-pad: clamp(1.25rem, 4vw, 2.5rem);
+  --measure: 66ch;
+  --stage-h: calc(100vh - var(--header-h));
+  --stage-h: calc(100svh - var(--header-h));
 
   /* dark theme (default) */
   color-scheme: dark;
   --bg: var(--color-night);
-  --surface: rgba(43, 30, 51, 0.82);
-  --surface-strong: #35253f;
-  --surface-soft: rgba(154, 122, 148, 0.12);
   --text: var(--color-blush);
   --text-muted: var(--color-lilac);
-  --line: rgba(201, 179, 195, 0.26);
-  --line-strong: rgba(201, 179, 195, 0.46);
-  --accent: var(--color-coral);
+  --line: rgba(201, 179, 195, 0.22);
+  --line-strong: rgba(201, 179, 195, 0.42);
   --accent-ink: var(--color-coral);
-  --accent-soft: rgba(217, 136, 128, 0.14);
-  --on-accent: var(--color-night);
   --link: var(--color-coral);
   --link-hover: var(--color-blush);
   --focus: var(--color-blush);
   --staff: var(--color-lilac);
   --note: var(--color-blush);
-  --input-bg: rgba(23, 15, 29, 0.56);
-  --header-bg: rgba(34, 23, 42, 0.78);
-  --menu-bg: rgba(34, 23, 42, 0.98);
-  --dialog-backdrop: rgba(12, 7, 18, 0.74);
-  --shadow: rgba(9, 5, 14, 0.36);
-  --shadow-soft: rgba(9, 5, 14, 0.22);
-  --sky-dusk: 0;
-  --sky-glow: 0;
+  --card-bg: var(--color-night);
+  --card-line: rgba(201, 179, 195, 0.32);
+  --input-line: rgba(201, 179, 195, 0.45);
+  --button-bg: var(--color-coral);
+  --button-text: var(--color-night);
+  --button-hover-bg: var(--color-blush);
+  --button-hover-text: var(--color-night);
+  --backdrop: rgba(23, 15, 29, 0.78);
+  --header-bg: var(--color-night);
+  --skip-bg: var(--color-blush);
+  --skip-text: var(--color-night);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: var(--color-blush);
-  --surface: rgba(255, 244, 242, 0.84);
-  --surface-strong: #fdeeeb;
-  --surface-soft: rgba(154, 122, 148, 0.14);
   --text: var(--color-night);
-  --text-muted: #5a3e58;
-  --line: rgba(43, 30, 51, 0.2);
-  --line-strong: rgba(43, 30, 51, 0.38);
-  --accent: var(--color-coral);
-  --accent-ink: #8a3d46;
-  --accent-soft: rgba(217, 136, 128, 0.22);
-  --on-accent: var(--color-night);
-  --link: #7a3341;
-  --link-hover: var(--color-night);
-  --focus: #7a3341;
-  --staff: #7d5a75;
+  --text-muted: rgba(43, 30, 51, 0.72);
+  --line: rgba(43, 30, 51, 0.18);
+  --line-strong: rgba(43, 30, 51, 0.36);
+  --accent-ink: var(--color-night);
+  --link: var(--color-night);
+  --link-hover: rgba(43, 30, 51, 0.72);
+  --focus: var(--color-night);
+  --staff: var(--color-night);
   --note: var(--color-night);
-  --input-bg: rgba(255, 248, 246, 0.82);
-  --header-bg: rgba(247, 213, 208, 0.86);
-  --menu-bg: rgba(251, 233, 229, 0.99);
-  --dialog-backdrop: rgba(43, 30, 51, 0.56);
-  --shadow: rgba(43, 30, 51, 0.2);
-  --shadow-soft: rgba(43, 30, 51, 0.12);
+  --card-bg: var(--color-blush);
+  --card-line: rgba(43, 30, 51, 0.34);
+  --input-line: rgba(43, 30, 51, 0.45);
+  --button-bg: var(--color-coral);
+  --button-text: var(--color-night);
+  --button-hover-bg: var(--color-night);
+  --button-hover-text: var(--color-blush);
+  --backdrop: rgba(43, 30, 51, 0.62);
+  --header-bg: var(--color-blush);
+  --skip-bg: var(--color-night);
+  --skip-text: var(--color-blush);
 }
 
 *,
@@ -113,6 +138,7 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background-color: var(--bg);
+  overflow-x: clip;
 }
 
 html.has-initial-hash {
@@ -123,15 +149,15 @@ body {
   margin: 0;
   min-height: 100vh;
   padding-top: var(--header-h);
-  overflow-x: hidden;
+  overflow-x: clip;
   background: transparent;
   color: var(--text);
   font-family: var(--font-body);
-  font-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
-  line-height: 1.65;
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: color 0.35s ease;
+  transition: color var(--dur) var(--ease);
 }
 
 body.nav-open,
@@ -150,17 +176,36 @@ h3,
 h4,
 h5,
 h6 {
-  margin: 0 0 0.5em;
+  margin: 0;
   color: var(--text);
   font-family: var(--font-display);
   font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
+h1 {
+  font-size: clamp(var(--step-4), 7vw, var(--step-5));
+  line-height: var(--leading-tight);
+}
+
+h2 {
+  font-size: var(--step-3);
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: var(--step-2);
+  line-height: 1.2;
+}
+
+h4 {
+  font-size: var(--step-1);
+  line-height: var(--leading-snug);
+}
+
 p {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   text-wrap: pretty;
 }
 
@@ -170,12 +215,16 @@ p:last-child {
 
 ul,
 ol {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
   padding-left: 1.25rem;
 }
 
 li {
-  margin-bottom: 0.45rem;
+  margin-bottom: var(--space-2);
+}
+
+li:last-child {
+  margin-bottom: 0;
 }
 
 strong,
@@ -193,9 +242,9 @@ a {
   color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
   text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
 }
 
 a:hover {
@@ -206,7 +255,6 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 img,
@@ -247,25 +295,21 @@ button {
 
 .skip-link {
   position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 200;
-  padding: 0.7rem 1rem;
-  border-radius: 999px;
-  background: var(--color-blush);
-  color: var(--color-night);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 300;
+  padding: var(--space-2) var(--space-4);
+  background: var(--skip-bg);
+  color: var(--skip-text);
+  font-size: var(--step--1);
   text-decoration: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  transform: translateY(-160%);
-  transition: transform 0.2s ease;
+  transform: translateY(-200%);
+  transition: transform var(--dur) var(--ease);
 }
 
 .skip-link:focus {
   transform: translateY(0);
-  color: var(--color-night);
-  outline-color: var(--color-coral);
+  color: var(--skip-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -278,9 +322,16 @@ button {
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 80% 55% at 18% 0%, #382545 0%, transparent 62%),
-    linear-gradient(180deg, #211528 0%, #2b1e33 46%, #2d1e35 100%);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 16% 0%, rgba(154, 122, 148, 0.32) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 50% at 88% 100%, rgba(217, 136, 128, 0.14) 0%, transparent 66%);
+}
+
+:root[data-theme="light"] .sky {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 16% 0%, rgba(201, 179, 195, 0.5) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 50% at 88% 100%, rgba(217, 136, 128, 0.22) 0%, transparent 66%);
 }
 
 .sky__stars,
@@ -306,43 +357,45 @@ button {
   background-repeat: no-repeat;
 }
 
+:root[data-theme="light"] .sky__stars {
+  opacity: 0.28;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, var(--color-lilac), transparent 60%),
+    radial-gradient(1px 1px at 28% 9%, var(--color-mauve), transparent 60%),
+    radial-gradient(1.6px 1.6px at 42% 24%, var(--color-lilac), transparent 60%),
+    radial-gradient(1px 1px at 57% 12%, var(--color-mauve), transparent 60%),
+    radial-gradient(1.8px 1.8px at 71% 27%, var(--color-lilac), transparent 60%),
+    radial-gradient(1px 1px at 84% 14%, var(--color-mauve), transparent 60%),
+    radial-gradient(1.3px 1.3px at 92% 34%, var(--color-lilac), transparent 60%),
+    radial-gradient(1px 1px at 7% 43%, var(--color-mauve), transparent 60%),
+    radial-gradient(1.2px 1.2px at 35% 48%, var(--color-lilac), transparent 60%),
+    radial-gradient(1px 1px at 64% 44%, var(--color-mauve), transparent 60%);
+}
+
 .sky__dusk {
   opacity: var(--sky-dusk, 0);
-  background:
-    radial-gradient(ellipse 90% 70% at 82% 64%, rgba(154, 122, 148, 0.56) 0%, rgba(154, 122, 148, 0.18) 45%, transparent 72%),
-    linear-gradient(180deg, transparent 6%, rgba(154, 122, 148, 0.28) 52%, rgba(201, 179, 195, 0.16) 100%);
+  background-image:
+    radial-gradient(ellipse 90% 70% at 82% 64%, rgba(154, 122, 148, 0.5) 0%, rgba(154, 122, 148, 0.16) 45%, transparent 72%),
+    linear-gradient(180deg, transparent 6%, rgba(154, 122, 148, 0.24) 52%, rgba(201, 179, 195, 0.14) 100%);
+}
+
+:root[data-theme="light"] .sky__dusk {
+  background-image:
+    radial-gradient(ellipse 90% 70% at 82% 64%, rgba(154, 122, 148, 0.28) 0%, rgba(154, 122, 148, 0.08) 45%, transparent 72%),
+    linear-gradient(180deg, transparent 6%, rgba(201, 179, 195, 0.34) 52%, rgba(201, 179, 195, 0.24) 100%);
 }
 
 .sky__glow {
   opacity: var(--sky-glow, 0);
-  background:
-    radial-gradient(ellipse 76% 56% at 72% 86%, rgba(217, 136, 128, 0.5) 0%, rgba(217, 136, 128, 0.18) 42%, transparent 70%),
-    radial-gradient(ellipse 64% 46% at 16% 100%, rgba(201, 179, 195, 0.28) 0%, transparent 72%),
-    linear-gradient(180deg, transparent 22%, rgba(154, 122, 148, 0.22) 62%, rgba(43, 30, 51, 0.2) 100%);
-}
-
-:root[data-theme="light"] .sky {
-  background:
-    radial-gradient(ellipse 80% 55% at 18% 0%, #fbe6e2 0%, transparent 62%),
-    linear-gradient(180deg, #f9dfda 0%, #f7d5d0 46%, #f3cbc6 100%);
-}
-
-:root[data-theme="light"] .sky__stars {
-  opacity: 0.22;
-  filter: invert(1);
-}
-
-:root[data-theme="light"] .sky__dusk {
-  background:
-    radial-gradient(ellipse 90% 70% at 82% 64%, rgba(154, 122, 148, 0.34) 0%, rgba(154, 122, 148, 0.10) 45%, transparent 72%),
-    linear-gradient(180deg, transparent 6%, rgba(154, 122, 148, 0.20) 52%, rgba(201, 179, 195, 0.30) 100%);
+  background-image:
+    radial-gradient(ellipse 76% 56% at 72% 86%, rgba(217, 136, 128, 0.42) 0%, rgba(217, 136, 128, 0.14) 42%, transparent 70%),
+    radial-gradient(ellipse 64% 46% at 16% 100%, rgba(201, 179, 195, 0.24) 0%, transparent 72%);
 }
 
 :root[data-theme="light"] .sky__glow {
-  background:
-    radial-gradient(ellipse 76% 56% at 72% 86%, rgba(217, 136, 128, 0.44) 0%, rgba(217, 136, 128, 0.16) 42%, transparent 70%),
-    radial-gradient(ellipse 64% 46% at 16% 100%, rgba(154, 122, 148, 0.24) 0%, transparent 72%),
-    linear-gradient(180deg, transparent 22%, rgba(201, 179, 195, 0.26) 62%, transparent 100%);
+  background-image:
+    radial-gradient(ellipse 76% 56% at 72% 86%, rgba(217, 136, 128, 0.36) 0%, rgba(217, 136, 128, 0.12) 42%, transparent 70%),
+    radial-gradient(ellipse 64% 46% at 16% 100%, rgba(201, 179, 195, 0.32) 0%, transparent 72%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -356,7 +409,6 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 
   .sky__dusk {
