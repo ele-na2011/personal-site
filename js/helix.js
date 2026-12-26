@@ -18,21 +18,13 @@ const CONFIG = {
   tubeRadius: 0.021,     // visible thickness of each staff line
   tubeSegments: 440,     // segments along each helical line
   barRadius: 0.016,      // thickness of the bar lines crossing the staff
-  barTurns: [0.125, 0.285, 0.45, 0.61, 0.78, 0.935], // bar line positions along the coil (0..1)
 
-  /* --- decorative notes (swap for section-anchored clusters in the next pass) --- */
-  notes: [
-    { t: 0.068, line: 0, kind: 'clef', size: 1.06 },
-    { t: 0.158, line: 1, kind: 'eighth', size: 0.84 },
-    { t: 0.252, line: -1, kind: 'quarter', size: 0.84 },
-    { t: 0.362, line: 2, kind: 'beamed', size: 0.92 },
-    { t: 0.47, line: -2, kind: 'half', size: 0.84 },
-    { t: 0.572, line: 1, kind: 'quarter', size: 0.84 },
-    { t: 0.668, line: -1, kind: 'eighth', size: 0.84 },
-    { t: 0.762, line: 2, kind: 'beamed', size: 0.92 },
-    { t: 0.858, line: -2, kind: 'quarter', size: 0.84 },
-    { t: 0.935, line: 1, kind: 'half', size: 0.84 },
-  ],
+  /* --- procedural score (deterministic; same seed always lays the same notes) --- */
+  NOTE_DENSITY: 1,       // multiplies how many notes run along the staff
+  NOTE_VARIETY: 1,       // 0 = quarters, bar lines and a clef; 1 = full mix
+  noteSeed: 2011,
+  beatsPerBar: 4,
+  baseBeats: 72,         // notes along the coil before density and device scaling
 
   /* --- materials + depth cue --- */
   fov: 34,               // camera field of view (deg)
@@ -56,12 +48,16 @@ const CONFIG = {
   damping: 6.5,          // higher = snappier scroll follow (frame-rate independent)
   maxDpr: 2,
 
-  /* --- section cards on the staff (tune the ring here) --- */
+  /* --- section cards winding up the column (tune the staircase here) --- */
+  CARD_PITCH: 0.72,      // vertical gap between consecutive cards, world units
+  ANGLE_STEP: 22,        // degrees of turn between consecutive cards
+  RADIUS: 2.55,          // card path radius; the staff sits inside this
+  VISIBLE_RANGE: 2.25,   // cards farther than this (in steps) fade out
   cards: {
     sideOffset: 0.94,      // side-card centre offset (card widths) at 1 step from front
     backOffset: 0.52,      // back-card centre offset (card widths) at 2 steps from front
-    sideRotate: 58,        // deg, rotateY on side cards
-    backRotate: 64,        // deg, rotateY on back cards
+    sideRotate: 28,        // deg, rotateY on side cards
+    backRotate: 36,        // deg, rotateY on back cards
     sideScale: 0.84,       // visual scale at 1 step from front
     backScale: 0.58,       // visual scale at 2 steps from front
     sideOpacity: 0.5,      // opacity at 1 step from front
@@ -78,6 +74,7 @@ const CONFIG = {
     staffBack: '#9A7A94',
     noteFront: '#F7D5D0',
     noteBack: '#9A7A94',
+    noteCoral: '#D98880',
     column: '#9A7A94',
   },
 };
@@ -180,7 +177,33 @@ function loadScript(url) {
    Note textures (drawn once on a canvas, reused by tinted sprites)
    -------------------------------------------------------------------------- */
 
-function makeNoteTexture(THREE, kind) {
+function mulberry32(seed) {
+  let state = seed >>> 0;
+  return function rand() {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* phones and low-power devices draw fewer notes; the pattern itself stays seeded */
+function noteBudget() {
+  let scale = 1;
+  if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) scale *= 0.46;
+  const memory = navigator.deviceMemory;
+  const cores = navigator.hardwareConcurrency;
+  if ((memory && memory <= 4) || (cores && cores <= 4)) scale *= 0.62;
+  const connection = navigator.connection;
+  if (connection && connection.saveData) scale *= 0.55;
+  return clamp(scale, 0.28, 1);
+}
+
+function makeNoteTexture(THREE, spec) {
+  const kind = spec.kind;
+  const accidental = spec.accidental || '';
+  const ledgers = spec.ledgers || 0;
   const SIZE = 256;
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
@@ -193,8 +216,8 @@ function makeNoteTexture(THREE, kind) {
   ctx.strokeStyle = '#ffffff';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
-  ctx.shadowBlur = 12;
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
+  ctx.shadowBlur = 10;
 
   const head = (x, y, rx, ry, open) => {
     ctx.save();
@@ -207,15 +230,15 @@ function makeNoteTexture(THREE, kind) {
       ctx.globalCompositeOperation = 'destination-out';
       ctx.shadowBlur = 0;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx * 0.66, ry * 0.5, 0, 0, TAU);
+      ctx.ellipse(0, 0, rx * 0.62, ry * 0.46, 0, 0, TAU);
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 10;
     }
     ctx.restore();
   };
 
-  const stem = (x, top, bottom, width = 9) => {
+  const stem = (x, top, bottom, width = 8) => {
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(x, bottom);
@@ -223,40 +246,85 @@ function makeNoteTexture(THREE, kind) {
     ctx.stroke();
   };
 
+  const ledgerLines = (x, y) => {
+    if (!ledgers) return;
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 6;
+    const gap = 28;
+    const above = spec.ledgerSign >= 0;
+    for (let i = 0; i < ledgers; i += 1) {
+      const ly = y + (above ? -gap * i : gap * i);
+      ctx.beginPath();
+      ctx.moveTo(x - 46, ly);
+      ctx.lineTo(x + 34, ly);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const accidentalMark = (x, y) => {
+    if (!accidental) return;
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.font = '78px "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(accidental === 'flat' ? '\u266D' : '\u266F', x, y);
+    ctx.restore();
+  };
+
   const single = (open, flagged) => {
-    head(88, 176, 34, 24, open);
-    stem(118, 44, 168);
+    const hx = 132;
+    const hy = 150;
+    accidentalMark(58, hy);
+    ledgerLines(hx, hy + 4);
+    head(hx, hy, 32, 22, open);
+    stem(160, 36, 142);
     if (flagged) {
       ctx.beginPath();
-      ctx.moveTo(118, 44);
-      ctx.bezierCurveTo(140, 54, 160, 72, 151, 110);
-      ctx.bezierCurveTo(147, 86, 136, 68, 118, 62);
+      ctx.moveTo(160, 36);
+      ctx.bezierCurveTo(184, 48, 204, 68, 194, 108);
+      ctx.bezierCurveTo(190, 82, 178, 62, 160, 54);
       ctx.closePath();
       ctx.fill();
     }
   };
 
   if (kind === 'clef') {
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
-    ctx.shadowBlur = 16;
-    ctx.font = '196px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
+    ctx.shadowBlur = 14;
+    ctx.font = '188px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('\u{1D11E}', 128, 134);
+    ctx.fillText('\u{1D11E}', 128, 136);
+  } else if (kind === 'rest') {
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(92, 108);
+    ctx.lineTo(164, 108);
+    ctx.moveTo(108, 128);
+    ctx.bezierCurveTo(148, 128, 156, 168, 112, 176);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(124, 92, 14, 0, TAU);
+    ctx.fill();
   } else if (kind === 'eighth') {
     single(false, true);
   } else if (kind === 'half') {
     single(true, false);
   } else if (kind === 'beamed') {
-    head(64, 186, 30, 21, false);
-    head(174, 168, 30, 21, false);
-    stem(92, 58, 177);
-    stem(202, 38, 158);
+    accidentalMark(40, 168);
+    ledgerLines(86, 176);
+    head(86, 172, 28, 20, false);
+    head(186, 156, 28, 20, false);
+    stem(112, 48, 164);
+    stem(212, 32, 148);
     ctx.beginPath();
-    ctx.moveTo(92, 56);
-    ctx.lineTo(202, 36);
-    ctx.lineTo(202, 57);
-    ctx.lineTo(92, 77);
+    ctx.moveTo(112, 46);
+    ctx.lineTo(212, 30);
+    ctx.lineTo(212, 48);
+    ctx.lineTo(112, 64);
     ctx.closePath();
     ctx.fill();
   } else {
@@ -269,6 +337,66 @@ function makeNoteTexture(THREE, kind) {
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = false;
   return texture;
+}
+
+/* A walking melody on the five staff lines (and the odd ledger), plus rests,
+   beams, accidentals and a bar line every beatsPerBar. */
+function buildScore() {
+  const budget = noteBudget();
+  const variety = clamp(CONFIG.NOTE_VARIETY, 0, 1);
+  const beats = Math.max(16, Math.round(CONFIG.baseBeats * CONFIG.NOTE_DENSITY * budget));
+  const rand = mulberry32(CONFIG.noteSeed);
+  const notes = [{ t: 0.025, step: 0, kind: 'clef', accidental: '', ledgers: 0, ledgerSign: 1, size: 1.15 }];
+  const bars = [];
+  let step = 0;
+  const t0 = 0.055;
+  const t1 = 0.975;
+  let beat = 0;
+  let guard = 0;
+
+  while (beat < beats && guard < beats * 3) {
+    guard += 1;
+    const t = t0 + ((t1 - t0) * beat) / beats;
+    if (beat > 0 && beat % CONFIG.beatsPerBar === 0) bars.push(t);
+
+    const roll = rand();
+    const pick = roll * (0.42 + 0.58 * variety);
+    let kind = 'quarter';
+    let advance = 1;
+    if (pick >= 0.26 && pick < 0.46) kind = 'eighth';
+    else if (pick >= 0.46 && pick < 0.64) {
+      kind = 'beamed';
+      advance = 2;
+    } else if (pick >= 0.64 && pick < 0.78) {
+      kind = 'half';
+      advance = 2;
+    } else if (pick >= 0.78 && pick < 0.9) kind = 'rest';
+
+    const deltas = [-1, -0.5, -0.5, 0, 0.5, 0.5, 1, 1.5];
+    if (kind !== 'rest') {
+      step = clamp(step + deltas[Math.floor(rand() * deltas.length)], -3, 3);
+    }
+
+    const outside = Math.abs(step) - 2;
+    const ledgers = outside > 0 ? Math.ceil(outside) : 0;
+    let accidental = '';
+    if (kind !== 'rest' && kind !== 'half' && variety > 0.15 && rand() < 0.16 * variety) {
+      accidental = rand() < 0.55 ? 'sharp' : 'flat';
+    }
+
+    notes.push({
+      t: clamp(t, 0, 1),
+      step,
+      kind,
+      accidental,
+      ledgers,
+      ledgerSign: step >= 0 ? 1 : -1,
+      size: kind === 'beamed' ? 1.02 : kind === 'half' ? 0.96 : 0.9,
+    });
+    beat += advance;
+  }
+
+  return { notes, bars, budget, count: notes.length };
 }
 
 function makeColumnTexture(THREE) {
@@ -312,9 +440,35 @@ function makeColumnTexture(THREE) {
 function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
   const STAFF_LINES = CONFIG.staffLines;
   const HALF_STAFF = ((STAFF_LINES - 1) / 2) * CONFIG.staffSpacing;
-  const TOTAL_Y = CONFIG.pitch * CONFIG.turns;
-  const CONTENT_HALF = TOTAL_Y / 2 + HALF_STAFF + CONFIG.tipReach;
-  const ROTATION_SPAN = TAU * CONFIG.rotationTurns;
+  const cardCount = Math.max(1, cardEls.length);
+  const angleStep = (CONFIG.ANGLE_STEP * Math.PI) / 180;
+  const staffRadius = CONFIG.RADIUS * 0.66;
+  const helixLead = 0.75;
+
+  /* card index -> height. Index 0 is the lowest card. */
+  function cardY(index) {
+    return (index - (cardCount - 1) / 2) * CONFIG.CARD_PITCH;
+  }
+
+  /* t along the staff (0..1) shares the same spiral as the cards */
+  function staffIndexAt(t) {
+    return lerp(-helixLead, cardCount - 1 + helixLead, t);
+  }
+
+  function indexToStaffT(index) {
+    const span = cardCount - 1 + helixLead * 2;
+    return clamp((index + helixLead) / span, 0, 1);
+  }
+
+  function staffAngleAt(t) {
+    return staffIndexAt(t) * angleStep;
+  }
+
+  function staffYAt(t, step = 0) {
+    return cardY(staffIndexAt(t)) + step * CONFIG.staffSpacing;
+  }
+
+  root.style.setProperty('--helix-steps', String(Math.max(sectionIds.length, 2)));
 
   const fallbackSvg = mount.querySelector('svg');
   const geometries = [];
@@ -418,11 +572,11 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
       this.offsetY = offsetY;
     }
     getPoint(t, targetVec = new THREE.Vector3()) {
-      const angle = t * TAU * CONFIG.turns;
+      const angle = staffAngleAt(t);
       return targetVec.set(
-        Math.cos(angle) * CONFIG.radius,
-        (t - 0.5) * TOTAL_Y + this.offsetY,
-        Math.sin(angle) * CONFIG.radius
+        Math.cos(angle) * staffRadius,
+        staffYAt(t, 0) + this.offsetY,
+        Math.sin(angle) * staffRadius
       );
     }
   }
@@ -442,13 +596,15 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     rotor.add(mesh);
   }
 
-  /* bar lines crossing the ribbon */
+  const score = buildScore();
+
+  /* bar lines crossing the ribbon at regular measure marks */
   const barHalf = HALF_STAFF + 0.065;
-  CONFIG.barTurns.forEach((t) => {
-    const angle = t * TAU * CONFIG.turns;
-    const x = Math.cos(angle) * (CONFIG.radius + 0.012);
-    const z = Math.sin(angle) * (CONFIG.radius + 0.012);
-    const y = (t - 0.5) * TOTAL_Y;
+  score.bars.forEach((t) => {
+    const angle = staffAngleAt(t);
+    const x = Math.cos(angle) * (staffRadius + 0.012);
+    const z = Math.sin(angle) * (staffRadius + 0.012);
+    const y = staffYAt(t, 0);
     const curve = new THREE.LineCurve3(
       new THREE.Vector3(x, y - barHalf, z),
       new THREE.Vector3(x, y + barHalf, z)
@@ -474,49 +630,120 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     fog: false,
   });
   const column = new THREE.Mesh(columnGeometry, columnMaterial);
-  column.position.set(0, 0, -CONFIG.radius - CONFIG.columnDepth);
+  column.position.set(0, 0, -staffRadius - CONFIG.columnDepth);
   column.renderOrder = 0;
   scene.add(column);
 
-  /* notes + clef as camera-facing sprites */
-  const textures = new Map();
-  const spriteItems = CONFIG.notes.map((note) => {
-    if (!textures.has(note.kind)) {
-      const texture = makeNoteTexture(THREE, note.kind);
-      if (texture) {
-        textures.set(note.kind, texture);
-        noteTextures.push(texture);
-      }
+  /* notes as instanced planes sitting on the staff, one mesh per glyph */
+  const noteUniforms = {
+    uFront: { value: new THREE.Color(CONFIG.fallbackColors.noteFront) },
+    uBack: { value: new THREE.Color(CONFIG.fallbackColors.noteBack) },
+    uCoral: { value: new THREE.Color(CONFIG.fallbackColors.noteCoral) },
+    uNear: { value: 8 },
+    uFar: { value: 16 },
+    uMinAlpha: { value: CONFIG.noteMinOpacity },
+    uActiveT: { value: -1 },
+    uBackScale: { value: CONFIG.noteBackScale },
+  };
+  const noteVertex = `
+    attribute mat4 instanceMatrix;
+    attribute float aT;
+    attribute vec2 uv;
+    uniform float uNear;
+    uniform float uFar;
+    uniform float uBackScale;
+    varying float vFront;
+    varying float vT;
+    varying vec2 vUv;
+    void main() {
+      vec4 center = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float front = 1.0 - smoothstep(uNear, uFar, -center.z);
+      float s = mix(uBackScale, 1.0, front);
+      vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position * vec3(s, s, 1.0), 1.0);
+      vFront = front;
+      vT = aT;
+      vUv = uv;
+      gl_Position = projectionMatrix * mvPosition;
     }
-    const map = textures.get(note.kind);
-    if (!map) return null;
+  `;
+  const noteFragment = `
+    uniform vec3 uFront;
+    uniform vec3 uBack;
+    uniform vec3 uCoral;
+    uniform float uMinAlpha;
+    uniform float uActiveT;
+    uniform sampler2D map;
+    varying float vFront;
+    varying float vT;
+    varying vec2 vUv;
+    void main() {
+      vec4 texel = texture2D(map, vUv);
+      if (texel.a < 0.05) discard;
+      float front = vFront * vFront * (3.0 - 2.0 * vFront);
+      vec3 color = mix(uBack, uFront, front);
+      float band = 1.0 - smoothstep(0.04, 0.1, abs(vT - uActiveT));
+      color = mix(color, uCoral, band * front);
+      gl_FragColor = vec4(color, texel.a * mix(uMinAlpha, 0.95, front));
+    }
+  `;
 
-    const angle = note.t * TAU * CONFIG.turns;
-    const y = (note.t - 0.5) * TOTAL_Y + note.line * CONFIG.staffSpacing;
-    const r = CONFIG.radius + 0.05;
-    const material = new THREE.SpriteMaterial({
-      map,
-      color: new THREE.Color(CONFIG.fallbackColors.noteFront),
+  const noteGroups = new Map();
+  score.notes.forEach((note) => {
+    const key = `${note.kind}|${note.accidental}|${note.ledgers}|${note.ledgerSign}`;
+    if (!noteGroups.has(key)) noteGroups.set(key, []);
+    noteGroups.get(key).push(note);
+  });
+
+  const noteDummy = new THREE.Object3D();
+  noteGroups.forEach((group) => {
+    const texture = makeNoteTexture(THREE, group[0]);
+    if (!texture) return;
+    noteTextures.push(texture);
+    const geometry = new THREE.PlaneGeometry(0.5, 0.5);
+    geometries.push(geometry);
+    const ts = new Float32Array(group.length);
+    group.forEach((note, index) => {
+      ts[index] = note.t;
+    });
+    geometry.setAttribute('aT', new THREE.InstancedBufferAttribute(ts, 1));
+
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uFront: noteUniforms.uFront,
+        uBack: noteUniforms.uBack,
+        uCoral: noteUniforms.uCoral,
+        uNear: noteUniforms.uNear,
+        uFar: noteUniforms.uFar,
+        uMinAlpha: noteUniforms.uMinAlpha,
+        uActiveT: noteUniforms.uActiveT,
+        uBackScale: noteUniforms.uBackScale,
+        map: { value: texture },
+      },
+      vertexShader: noteVertex,
+      fragmentShader: noteFragment,
       transparent: true,
-      opacity: 1,
       depthTest: false,
       depthWrite: false,
-      fog: false,
+      side: THREE.DoubleSide,
     });
     noteMaterials.push(material);
 
-    const sprite = new THREE.Sprite(material);
-    sprite.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
-    sprite.scale.set(note.size, note.size, 1);
-    sprite.renderOrder = 2;
-    rotor.add(sprite);
-
-    return { sprite, material, angle, size: note.size };
-  }).filter(Boolean);
-
-  const noteFrontColor = new THREE.Color(CONFIG.fallbackColors.noteFront);
-  const noteBackColor = new THREE.Color(CONFIG.fallbackColors.noteBack);
-  const noteColor = new THREE.Color();
+    const mesh = new THREE.InstancedMesh(geometry, material, group.length);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2;
+    group.forEach((note, index) => {
+      const angle = staffAngleAt(note.t);
+      const y = staffYAt(note.t, note.step);
+      const r = staffRadius + 0.055;
+      noteDummy.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+      noteDummy.rotation.set(0, Math.PI / 2 - angle, note.kind === 'clef' ? 0 : -0.04);
+      noteDummy.scale.set(note.size, note.size, 1);
+      noteDummy.updateMatrix();
+      mesh.setMatrixAt(index, noteDummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    rotor.add(mesh);
+  });
 
   /* --- palette stays in sync with the CSS variables + theme toggle --- */
   function readPalette() {
@@ -531,6 +758,7 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
       staffBack: read('--color-mauve', CONFIG.fallbackColors.staffBack),
       noteFront: read('--note', light ? '#2b1e33' : CONFIG.fallbackColors.noteFront),
       noteBack: read('--color-mauve', CONFIG.fallbackColors.noteBack),
+      noteCoral: read('--color-coral', CONFIG.fallbackColors.noteCoral),
       column: read('--color-mauve', CONFIG.fallbackColors.column),
       light,
     };
@@ -541,8 +769,9 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     const palette = readPalette();
     staffUniforms.uFront.value.set(palette.staffFront);
     staffUniforms.uBack.value.set(palette.staffBack);
-    noteFrontColor.set(palette.noteFront);
-    noteBackColor.set(palette.noteBack);
+    noteUniforms.uFront.value.set(palette.noteFront);
+    noteUniforms.uBack.value.set(palette.noteBack);
+    noteUniforms.uCoral.value.set(palette.noteCoral);
     columnMaterial.color.set(palette.column);
     columnMaterial.opacity = palette.light ? CONFIG.columnOpacityLight : CONFIG.columnOpacityDark;
     if (markDirty) {
@@ -610,7 +839,8 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
         opacity = lerp(cfg.backOpacity * (1 - cfg.edgeFade), 0, t);
       }
 
-      const y = -cfg.lift * clamp(distance, 0, 1);
+       const verticalPx = (i - s) * CONFIG.CARD_PITCH * 46;
+       const y = verticalPx - cfg.lift * clamp(distance, 0, 1);
       card.style.transform =
         `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) ` +
         `rotateY(${rotate.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -743,7 +973,8 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     if (disposed) return false;
     const w = mount.clientWidth;
     const h = mount.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+    const dprCap = score.budget < 0.65 ? Math.min(CONFIG.maxDpr, 1.25) : CONFIG.maxDpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     if (!w || !h) return false;
     if (w === lastW && h === lastH && dpr === lastDpr) return false;
 
@@ -766,13 +997,10 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
     camera.updateProjectionMatrix();
 
     visibleHalf = tanHalfFov * distance;
-    staffUniforms.uNear.value = distance - CONFIG.radius - 0.3;
-    staffUniforms.uFar.value = distance + CONFIG.radius + 0.3;
-
-    /* travel from showing the base of the coil at scroll top to its top at
-       the end of the page, whatever the viewport aspect ratio is */
-    startY = CONFIG.edgePad - visibleHalf + CONTENT_HALF;
-    endY = visibleHalf - CONFIG.edgePad - CONTENT_HALF;
+    staffUniforms.uNear.value = distance - CONFIG.RADIUS - 0.35;
+    staffUniforms.uFar.value = distance + CONFIG.RADIUS + 0.35;
+    noteUniforms.uNear.value = staffUniforms.uNear.value;
+    noteUniforms.uFar.value = staffUniforms.uFar.value;
 
     needsDraw = true;
     ensureTicker();
@@ -781,20 +1009,13 @@ function createHelix(THREE, gsap, ScrollTrigger, reduceMotion) {
 
   function draw() {
     if (disposed) return;
-    const phi = CONFIG.startRotation + current * ROTATION_SPAN;
-    rotor.rotation.y = phi;
-    rotor.position.y = startY + (endY - startY) * current;
-    updateCards(current);
+    const focal = current * Math.max(1, sectionIds.length - 1) - 1;
+    rotor.rotation.y = focal * angleStep - Math.PI / 2;
+    rotor.position.y = -cardY(focal);
+    rotor.updateMatrixWorld(true);
+    updateCards(current, focal);
 
-    for (const item of spriteItems) {
-      const w = Math.sin(item.angle - phi) * 0.5 + 0.5; // 0 = back, 1 = front
-      const front = w * w * (3 - 2 * w);
-      const scale = item.size * (CONFIG.noteBackScale + (1 - CONFIG.noteBackScale) * front);
-      item.sprite.scale.set(scale, scale, 1);
-      item.material.opacity = CONFIG.noteMinOpacity + (1 - CONFIG.noteMinOpacity) * front;
-      noteColor.copy(noteBackColor).lerp(noteFrontColor, front);
-      item.material.color.copy(noteColor);
-    }
+    noteUniforms.uActiveT.value = activeIndex <= 0 ? -1 : indexToStaffT(activeIndex - 1);
 
     renderer.render(scene, camera);
   }
