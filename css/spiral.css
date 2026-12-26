@@ -372,16 +372,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .spiral-svg.is-playing .spiral-line,
-  .spiral-svg.is-playing .spiral-el,
-  .spiral-svg.is-playing .spiral-sparkle {
+  .spiral-svg.is-playing .spiral-el {
     animation: none !important;
     opacity: 1 !important;
-    stroke-dasharray: none !important;
-    stroke-dashoffset: 0 !important;
-    transform: none !important;
   }
 
+  .spiral-svg.is-playing .spiral-line {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* keep the SVG positional transforms on notes/rests; only drop motion */
   .spiral-svg.is-playing .spiral-sparkle {
+    animation: none !important;
     opacity: 0.5 !important;
     transform: scale(var(--spark-scale, 1)) !important;
   }
