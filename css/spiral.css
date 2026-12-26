@@ -17,7 +17,6 @@
   min-height: 0;
   padding: 1.35rem clamp(1.25rem, 2.4vw, 2.25rem) 1.25rem;
   overflow: hidden;
-  border-right: 1px solid var(--line);
 }
 
 .spiral-stage__top {
@@ -107,7 +106,6 @@
   justify-content: space-between;
   gap: 0.6rem 0.9rem;
   padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
 }
 
 .spiral-now {
@@ -135,9 +133,9 @@
   gap: 0.42rem;
   min-height: 34px;
   padding: 0.35rem 0.72rem;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: var(--surface-soft);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.64rem;
@@ -145,16 +143,15 @@
   line-height: 1;
   text-transform: uppercase;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .sound-toggle:hover {
-  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text);
 }
 
 .sound-toggle[aria-pressed="true"] {
-  border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-ink);
 }
@@ -409,7 +406,6 @@
     margin: 0 auto;
     padding: 1.35rem clamp(1rem, 4vw, 2rem) 0.1rem;
     overflow: visible;
-    border-right: 0;
   }
 
   .spiral-frame {

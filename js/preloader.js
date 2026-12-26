@@ -3,7 +3,8 @@
    - runs once per browser session (sessionStorage: elena-intro-seen)
    - skip with ?skipintro, any click/key, or the skip button
    - types the ASCII twilight mark line by line while a [####------] bar fills
-   - waits for window load + fonts, keeps a minimum on-screen time, then fades
+   - waits for window load + fonts + the helix's first frame, keeps a minimum
+     on-screen time, then fades
    - prefers-reduced-motion: full art and bar at once, short static hold
    ========================================================================== */
 
@@ -119,7 +120,10 @@
   }
 
   function isReady(elapsed) {
-    return (pageLoaded && fontsReady) || elapsed >= MAX_WAIT_MS;
+    /* when the 3d helix is pending, hold at ~88% until its first frame renders
+       (or the 6s failsafe removes .helix-pending and the svg fallback stays) */
+    const helixPending = root.classList.contains('helix-pending');
+    return (pageLoaded && fontsReady && !helixPending) || elapsed >= MAX_WAIT_MS;
   }
 
   /* ------------------------------------------------------------------------

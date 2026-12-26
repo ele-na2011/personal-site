@@ -9,7 +9,6 @@
   --pre-ink: var(--color-blush);
   --pre-muted: var(--color-lilac);
   --pre-accent: var(--color-coral);
-  --pre-line: rgba(201, 179, 195, 0.28);
 
   position: fixed;
   inset: 0;
@@ -140,9 +139,9 @@
   gap: 0.45rem;
   min-height: 38px;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--pre-line);
+  border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: rgba(201, 179, 195, 0.08);
   color: var(--pre-muted);
   font-family: var(--font-mono);
   font-size: clamp(0.58rem, 1.5vw, 0.68rem);
@@ -150,12 +149,11 @@
   line-height: 1;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .preloader__skip:hover {
-  border-color: var(--pre-accent);
-  background: rgba(217, 136, 128, 0.1);
+  background: rgba(217, 136, 128, 0.16);
   color: var(--pre-ink);
 }
 
@@ -169,7 +167,6 @@
   --pre-ink: var(--color-night);
   --pre-muted: #5a3e58;
   --pre-accent: #8a3d46;
-  --pre-line: rgba(43, 30, 51, 0.24);
   background:
     radial-gradient(ellipse 70% 55% at 78% 86%, rgba(217, 136, 128, 0.3) 0%, transparent 68%),
     radial-gradient(ellipse 62% 50% at 16% 10%, rgba(154, 122, 148, 0.24) 0%, transparent 72%),
@@ -188,6 +185,14 @@
 
 :root[data-theme="light"] .preloader__art {
   text-shadow: none;
+}
+
+:root[data-theme="light"] .preloader__skip {
+  background: rgba(43, 30, 51, 0.07);
+}
+
+:root[data-theme="light"] .preloader__skip:hover {
+  background: rgba(217, 136, 128, 0.24);
 }
 
 :root[data-theme="light"] .preloader__skip:hover {

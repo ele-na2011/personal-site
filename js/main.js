@@ -265,4 +265,83 @@
       }
     });
   });
+
+  /* ------------------------------------------------------------------------
+     Pointer spotlight: a soft glow trails a hovering mouse / trackpad.
+     Compositor-only transform, no work on touch, reduced motion or while idle.
+     ------------------------------------------------------------------------ */
+
+  const spotlight = document.getElementById('spotlight');
+  const finePointer = window.matchMedia
+    ? window.matchMedia('(hover: hover) and (pointer: fine)')
+    : { matches: false };
+
+  if (spotlight) {
+    const spot = { x: 0, y: 0, tx: 0, ty: 0, raf: 0, started: false };
+    let spotRunning = false;
+
+    const spotEnabled = () => finePointer.matches && !reduceMotion.matches;
+
+    const placeSpotlight = () => {
+      spotlight.style.transform =
+        `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    };
+
+    const stepSpotlight = () => {
+      const dx = spot.tx - spot.x;
+      const dy = spot.ty - spot.y;
+      spot.x += dx * 0.16;
+      spot.y += dy * 0.16;
+
+      if (Math.abs(dx) + Math.abs(dy) < 0.35) {
+        spot.x = spot.tx;
+        spot.y = spot.ty;
+        spotRunning = false;
+        spot.raf = 0;
+      } else {
+        spot.raf = window.requestAnimationFrame(stepSpotlight);
+      }
+      placeSpotlight();
+    };
+
+    const moveSpotlight = (event) => {
+      if (!spotEnabled() || (event.pointerType && event.pointerType !== 'mouse')) return;
+      spot.tx = event.clientX;
+      spot.ty = event.clientY;
+      if (!spot.started) {
+        spot.started = true;
+        spot.x = spot.tx;
+        spot.y = spot.ty;
+      }
+      spotlight.classList.add('is-on');
+      if (!spotRunning) {
+        spotRunning = true;
+        placeSpotlight();
+        spot.raf = window.requestAnimationFrame(stepSpotlight);
+      }
+    };
+
+    const hideSpotlight = () => {
+      spotlight.classList.remove('is-on');
+    };
+
+    const syncSpotlight = () => {
+      if (spotEnabled()) return;
+      if (spot.raf) window.cancelAnimationFrame(spot.raf);
+      spot.raf = 0;
+      spotRunning = false;
+      spot.started = false;
+      hideSpotlight();
+    };
+
+    window.addEventListener('pointermove', moveSpotlight, { passive: true });
+    window.addEventListener('pointerdown', moveSpotlight, { passive: true });
+    document.addEventListener('mouseout', (event) => {
+      if (!event.relatedTarget) hideSpotlight();
+    });
+    window.addEventListener('blur', hideSpotlight);
+    finePointer.addEventListener?.('change', syncSpotlight);
+    reduceMotion.addEventListener?.('change', syncSpotlight);
+    syncSpotlight();
+  }
 })();
