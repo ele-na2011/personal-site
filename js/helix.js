@@ -11,8 +11,8 @@
 const CONFIG = {
   /* --- helix shape (world units) --- */
   radius: 2.15,          // column radius the staff winds around
-  pitch: 4.6,            // vertical rise per full turn
-  turns: 2.75,           // how many times the staff wraps the column
+  pitch: 2.2,            // vertical rise per full turn
+  turns: 4.5,            // how many times the staff wraps the column
   staffLines: 5,         // parallel lines in the staff
   staffSpacing: 0.105,   // vertical gap between staff lines
   tubeRadius: 0.021,     // visible thickness of each staff line
