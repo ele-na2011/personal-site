@@ -20,11 +20,11 @@ const CONFIG = {
   barRadius: 0.016,      // thickness of the bar lines crossing the staff
 
   /* --- procedural score (deterministic; same seed always lays the same notes) --- */
-  NOTE_DENSITY: 1,       // multiplies how many notes run along the staff
-  NOTE_VARIETY: 1,       // 0 = quarters, bar lines and a clef; 1 = full mix
+  NOTE_DENSITY: 1.6,       // multiplies how many notes run along the staff
+  NOTE_VARIETY: 1,         // 0 = quarters, bar lines and a clef; 1 = full mix
   noteSeed: 2011,
   beatsPerBar: 4,
-  baseBeats: 72,         // notes along the coil before density and device scaling
+  baseBeats: 120,         // notes along the coil before density and device scaling
 
   /* --- materials + depth cue --- */
   fov: 34,               // camera field of view (deg)
