@@ -183,45 +183,38 @@
 }
 
 /* --------------------------------------------------------------------------
-   Helix stage — fallback (plain editorial flow) first
+   Hero + helix — fallback (plain editorial flow) first
    -------------------------------------------------------------------------- */
 
-.helix {
+.hero {
   position: relative;
 }
 
-.helix__stage {
+.hero__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-6) var(--content-pad) 0;
+  padding: var(--space-6) var(--content-pad) var(--space-7);
 }
 
-.helix__head {
+.hero__head {
   text-align: center;
 }
 
-.helix__head h1 em {
+.hero__head h1 em {
   font-style: italic;
   font-weight: 500;
 }
 
-.spiral-stage {
+.helix-backdrop {
+  display: grid;
+  place-items: center;
   width: 100%;
   max-width: 56rem;
   height: clamp(16rem, 44svh, 26rem);
-  display: grid;
-  place-items: center;
-}
-
-.spiral-frame {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
   min-height: 0;
+  margin: 0 auto;
 }
 
 .spiral-mount {
@@ -262,7 +255,7 @@
   text-align: center;
 }
 
-.helix__foot {
+.hero__foot {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -329,6 +322,10 @@
    Section cards — fallback: plain single-column sections
    -------------------------------------------------------------------------- */
 
+.helix-section {
+  position: relative;
+}
+
 .helix-cards {
   display: block;
   width: 100%;
@@ -340,6 +337,7 @@
 .helix-card {
   display: block;
   padding: var(--space-7) 0;
+  scroll-margin-top: var(--header-h);
 }
 
 .helix-card + .helix-card {
@@ -350,108 +348,190 @@
   display: block;
 }
 
+/* Fallback / reduced-motion: each section keeps its own palette tone from
+   js/helix.js (--tone-a/b/c, data-light), as a plain single-column flow. */
+html:not(.helix-mode) .hero {
+  background: radial-gradient(120% 95% at 50% 50%, var(--tone-c, var(--color-night)) 0%, var(--tone-b, var(--color-night)) 100%);
+}
+
+html:not(.helix-mode) .helix-cards {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+html:not(.helix-mode) .helix-card[data-tone] {
+  position: relative;
+  z-index: 0;
+  background: transparent;
+}
+
+/* full-bleed tone behind each fallback section while its text keeps the
+   single-column measure */
+html:not(.helix-mode) .helix-card[data-tone]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  margin-left: -50vw;
+  background: linear-gradient(180deg, var(--tone-a, transparent) 0%, var(--tone-b, transparent) 100%);
+}
+
+html:not(.helix-mode) .helix-card[data-light="true"] {
+  --text: var(--color-night);
+  --text-muted: rgba(43, 30, 51, 0.95);
+  --line: rgba(43, 30, 51, 0.22);
+  --line-strong: rgba(43, 30, 51, 0.42);
+  --link: var(--color-night);
+  --link-hover: var(--color-night);
+  --focus: var(--color-night);
+  --accent-ink: var(--color-night);
+  --input-line: rgba(43, 30, 51, 0.45);
+  color: var(--color-night);
+}
+
+/* the mid-dark devlog tone is too light for coral links: use blush accent
+   ink there so fallback text keeps AA on the lightest part of the gradient */
+html:not(.helix-mode) .helix-card[data-tone="devlog"] {
+  --text-muted: var(--color-blush);
+  --link: var(--color-blush);
+  --link-hover: var(--color-lilac);
+  --accent-ink: var(--color-blush);
+  --focus: var(--color-blush);
+  --line: rgba(247, 213, 208, 0.24);
+  --line-strong: rgba(247, 213, 208, 0.5);
+  --input-line: rgba(247, 213, 208, 0.5);
+}
+
 /* hide the fallback flow while the WebGL build is still deciding, so the
-   switch to the pinned card ring never flashes or shifts visible content */
+   switch to the projected card helix never flashes or shifts visible content */
 html.helix-pending main {
   visibility: hidden;
 }
 
 /* --------------------------------------------------------------------------
-   Helix mode — sticky full-viewport stage, centered column, orbiting cards
+   Helix mode — fixed full-viewport canvas behind the hero, then a scroll
+   runway that turns the shared helix and raises each card into focus
    -------------------------------------------------------------------------- */
 
-html.helix-mode .helix {
-  height: calc(var(--stage-h) * 6);
+html.helix-mode .hero {
+  display: flex;
+  height: calc(100vh - var(--header-h));
+  min-height: 26rem;
 }
 
-html.helix-mode .helix__stage {
-  position: sticky;
-  top: var(--header-h);
-  display: block;
-  height: var(--stage-h);
-  padding: 0;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
-}
-
-html.helix-mode .helix__head,
-html.helix-mode .helix__foot {
-  position: absolute;
-  left: var(--content-pad);
-  right: var(--content-pad);
-  z-index: 4;
-  opacity: 1;
-  visibility: visible;
-  transition: opacity var(--dur) var(--ease), visibility var(--dur) var(--ease);
-}
-
-html.helix-mode .helix__head {
-  top: clamp(var(--space-4), 4.5vh, var(--space-7));
-}
-
-html.helix-mode .helix__foot {
-  bottom: clamp(var(--space-4), 3.5vh, var(--space-6));
-}
-
-html.helix-mode .helix__stage.is-cards .helix__head,
-html.helix-mode .helix__stage.is-cards .helix__foot {
-  opacity: 0;
-  visibility: hidden;
+html.helix-mode .hero__inner {
+  position: relative;
+  z-index: auto;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  height: 100%;
+  padding: clamp(1.25rem, 4vh, 2.5rem) var(--content-pad) clamp(1.5rem, 5vh, 3rem);
   pointer-events: none;
 }
 
-html.helix-mode .spiral-stage {
-  position: absolute;
+html.helix-mode .hero__head,
+html.helix-mode .hero__foot {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+html.helix-mode .helix-backdrop {
+  position: fixed;
   inset: 0;
   z-index: 1;
+  display: block;
   width: auto;
   max-width: none;
   height: auto;
-  padding: 0;
+  margin: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
 }
 
-html.helix-mode .helix__stage.is-home .spiral-stage {
-  top: clamp(5rem, 15vh, 9rem);
-  bottom: clamp(9.5rem, 24vh, 13rem);
-  left: 0;
-  right: 0;
+html.helix-mode .spiral-mount {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The scroll runway: one viewport to hand over from the hero, then one
+   scroll step per card. Its exact height comes from --helix-step/-steps,
+   set by js/helix.js from the same numbers used for the timeline. */
+html.helix-mode .helix-section {
+  z-index: 2;
+  height: calc(100vh + var(--helix-steps, 4) * var(--helix-step, 560px));
+  pointer-events: none;
 }
 
 html.helix-mode .helix-cards {
-  position: absolute;
+  /* defaults only: js/helix.js sets both from the projected front-card size */
+  --card-w: 440px;
+  --card-h: 352px;
+
+  position: fixed;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
+  width: auto;
+  height: auto;
   max-width: none;
   margin: 0;
   padding: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
   pointer-events: none;
-  opacity: 1;
-  transition: opacity var(--dur) var(--ease), visibility var(--dur) var(--ease);
 }
 
-html.helix-mode .helix__stage.is-home .helix-cards {
-  opacity: 0;
-  visibility: hidden;
-}
-
-html.helix-mode .helix-card {
-  --card-w: min(84vw, 33rem);
-  --card-h: min(72%, 36rem);
-
+/* The camera moves, not the helix: cards sit at fixed world transforms
+   inside .helix-world, and only the world container is re-projected. */
+html.helix-mode .helix-world {
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+html.helix-mode .helix-card {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: var(--card-w);
   height: var(--card-h);
-  margin: 0;
+  margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
   padding: 0;
-  border: 1px solid var(--card-line);
-  background: var(--card-bg);
+  border: 1px solid var(--helix-card-line, var(--card-line));
+  background: var(--helix-card-surface, var(--card-bg));
+  color: var(--color-blush);
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+  transform-style: flat;
+  backface-visibility: visible;
   will-change: transform, opacity;
+
+  /* dark plaque surface on every section tone, so card text stays AA */
+  --text: var(--color-blush);
+  --text-muted: var(--color-lilac);
+  --line: rgba(201, 179, 195, 0.24);
+  --line-strong: rgba(201, 179, 195, 0.46);
+  --link: var(--color-coral);
+  --link-hover: var(--color-blush);
+  --focus: var(--color-blush);
+  --accent-ink: var(--color-coral);
+  --input-line: rgba(201, 179, 195, 0.45);
+  --card-line: rgba(201, 179, 195, 0.32);
 }
 
 html.helix-mode .helix-card + .helix-card {
@@ -474,9 +554,9 @@ html.helix-mode .helix-card:focus-visible {
 html.helix-mode .helix-card__scroll {
   width: 100%;
   height: 100%;
-  padding: clamp(var(--space-5), 2.4vw, var(--space-6));
+  padding: clamp(1.15rem, 2vw, 1.75rem);
   overflow-y: auto;
-  overscroll-behavior: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -1099,12 +1179,12 @@ html.helix-mode .helix-card:not(.is-front) {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 480px) {
-  .helix__stage {
-    padding-top: var(--space-5);
-  }
-
   .lede {
     font-size: var(--step-1);
+  }
+
+  .hero__inner {
+    padding-top: var(--space-5);
   }
 }
 
@@ -1113,10 +1193,7 @@ html.helix-mode .helix-card:not(.is-front) {
   .nav-toggle span,
   .sound-toggle,
   .log-open,
-  .button,
-  .helix__head,
-  .helix__foot,
-  .helix-cards {
+  .button {
     transition: none;
   }
 }

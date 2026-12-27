@@ -25,6 +25,28 @@ html.helix-pending .spiral-mount {
   outline: none;
 }
 
+/* ?debug=1 HUD: camera angle / height and the active card id */
+.helix-debug {
+  position: fixed;
+  top: calc(var(--header-h) + 0.75rem);
+  left: 50%;
+  z-index: 120;
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(201, 179, 195, 0.35);
+  background: rgba(43, 30, 51, 0.88);
+  color: #f7d5d0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 /* A very faint twilight wash that trails the pointer on hover-capable screens. */
 .spotlight {
   position: fixed;

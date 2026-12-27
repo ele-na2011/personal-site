@@ -139,33 +139,37 @@
     </header>
 
     <main id="main-content" tabindex="-1">
-      <div class="helix" id="home" data-section="home">
-        <div class="helix__stage" id="helixStage">
-          <div class="helix__head">
+      <section class="hero" id="home" data-section="home" aria-labelledby="home-title">
+        <div class="hero__inner">
+          <div class="hero__head">
             <h1 id="home-title">hi, i'm <em>elena</em></h1>
           </div>
 
-          <div class="spiral-stage" aria-label="The twilight score">
-            <div class="spiral-frame">
-              <div class="spiral-mount" id="spiralMount"></div>
+          <div class="helix-backdrop" id="helixBackdrop">
+            <div class="spiral-mount" id="spiralMount">
               <noscript>
                 <p class="spiral-noscript">the interactive staff spiral needs javascript. use the menu above to move through the page.</p>
               </noscript>
             </div>
           </div>
 
-          <div class="helix__foot">
+          <div class="hero__foot">
             <p class="lede hero__lede">welcome to my website! here i post updates about life, ideas, projects, and more! stay tuned for very tuff updates trust (no spam i promise)</p>
             <div class="hero__controls">
               <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" title="Play a soft tone when a section is chosen">
-                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="sound-waves" d="M16 9.2c1 .9 1.5 2 1.5 2.8s-.5 1.9-1.5 2.8M18.6 6.8c1.7 1.6 2.4 3.4 2.4 5.2s-.7 3.6-2.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                            <span class="sound-toggle__label">sound off</span>
-                            </button>
-              <p class="helix__hint" aria-hidden="true">scroll or drag to turn the staff</p>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="sound-waves" d="M16 9.2c1 .9 1.5 2 1.5 2.8s-.5 1.9-1.5 2.8M18.6 6.8c1.7 1.6 2.4 3.4 2.4 5.2s-.7 3.6-2.4 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span class="sound-toggle__label">sound off</span>
+              </button>
+              <p class="helix__hint" aria-hidden="true">scroll to climb the staff</p>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="helix-cards" id="helixCards" aria-label="Sections">
+      <section class="helix-section" id="helix" aria-label="The twilight helix">
+        <h2 class="visually-hidden">Sections along the helix</h2>
+        <div class="helix-cards" id="helixCards" aria-label="Sections">
+
         <article class="helix-card" id="about" data-card="about" data-section="about" aria-labelledby="about-title" tabindex="-1">
           <div class="helix-card__scroll">
             <h2 class="section-title" id="about-title">all about me</h2>
@@ -655,11 +659,12 @@
                       </footer>
           </div>
         </article>
-          </div>
-
-          <p class="visually-hidden" id="helixStatus" role="status" aria-live="polite"></p>
         </div>
-      </div>
+        <p class="visually-hidden" id="helixStatus" role="status" aria-live="polite"></p>
+        <noscript>
+          <p class="spiral-noscript">the interactive helix needs javascript. all sections are still readable below.</p>
+        </noscript>
+      </section>
     </main>
 
     <dialog class="log-dialog" id="logDialog" aria-labelledby="logDialogTitle">
