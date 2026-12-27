@@ -1,7 +1,7 @@
 /* ==========================================================================
    elena yang — content-driven cards + overlay
    - renders one helix card per project and one template card for inspiration
-     from window.siteContent (js/content.js), inserted before the contact card
+     from window.siteContent (js/content.js) into #helixCards
    - clicking a card (or its "read more" button) opens the full entry in the
      shared <dialog id="cardOverlay"> overlay; Esc, the close button or a
      backdrop click closes it and returns focus to the card that opened it
@@ -166,7 +166,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render cards into #helixCards (before the contact card)
+     Render cards into #helixCards
      ------------------------------------------------------------------------ */
 
   projects.forEach((project) => entries.set(`project-${project.id}`, { type: 'project', data: project }));
@@ -177,13 +177,7 @@
     (inspo ? inspirationCard(inspo) : '');
 
   if (markup) {
-    const fragment = toFragment(markup);
-    const contact = document.getElementById('contact');
-    if (contact && contact.parentNode === layer) {
-      layer.insertBefore(fragment, contact);
-    } else {
-      layer.appendChild(fragment);
-    }
+    layer.appendChild(toFragment(markup));
   }
 
   /* ------------------------------------------------------------------------

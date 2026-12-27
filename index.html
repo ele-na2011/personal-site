@@ -30,7 +30,7 @@
     <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-        <script>
+    <script>
       (function () {
         var root = document.documentElement;
         root.classList.add('js');
@@ -165,187 +165,90 @@
         </div>
       </section>
 
-      <section class="helix-section" id="helix" aria-label="The twilight helix">
-        <h2 class="visually-hidden">Sections along the helix</h2>
-        <div class="helix-cards" id="helixCards" aria-label="Sections">
+      <!-- About Me — full-bleed, centered light wash (edit the copy inside) -->
+      <section class="about-section" id="about" data-section="about" aria-labelledby="about-title">
+        <div class="about-section__inner">
+          <h2 class="about-section__title" id="about-title">who am i</h2>
+          <ul class="about-who">
+            <li>15 year old student in french immersion ib prep @ <a href="https://www.hdsb.ca/wos">white oaks secondary school</a></li>
+            <li>aspiring [undefined] engineer</li>
+            <li>musician - violinist @ <a href="https://www.osyo.ca">oakville youth symphony orchestra</a></li>
+            <li>member of oakville youth action committee</li>
+            <li>a workaholic</li>
+            <li>professional doomscroller &amp; larper</li>
+            <li>kpop fan - <i>carat, stay, dive, briize, engene, allyz, ever</i></li>
+            <li>passionate about bubble tea, jelly, ice cream, candy, and potatoes</li>
+          </ul>
+        </div>
+      </section>
 
-        <article class="helix-card" id="about" data-card="about" data-section="about" aria-labelledby="about-title" tabindex="-1">
-          <div class="helix-card__scroll">
-            <h2 class="section-title" id="about-title">all about me</h2>
-            <p class="lede">haha i love glazing myself :))</p>
-            <figure class="card-figure">
-                            <img src="2bmyl2anbgc01.jpg" width="660" height="495" alt="Elena Yang" class="image" loading="lazy" decoding="async">
-                          </figure>
-            <div class="card-subsection">
-            <h3 class="card-subtitle" id="who-title">who am i</h3>
-            <ul class="plain-list">
-                            <li>15 year old student in french immersion ib prep @ <a href="https://www.hdsb.ca/wos">white oaks secondary school</a></li>
-                            <li>aspiring [undefined] engineer</li>
-                            <li>musician - violinist @ <a href="https://www.osyo.ca">oakville youth symphony orchestra</a></li>
-                            <li>member of oakville youth action committee</li>
-                            <li>a workaholic</li>
-                            <li>professional doomscroller &amp; larper</li>
-                            <li>kpop fan - <i>carat, stay, dive, briize, engene, allyz, ever</i></li>
-                            <li>passionate about bubble tea, jelly, ice cream, candy, and potatoes</li>
-                          </ul>
-            <figure class="card-figure">
-                          <img src="duck.jpg" width="736" height="735" alt="duck" class="image" loading="lazy" decoding="async">
-                        </figure>
-            </div>
-            <div class="card-subsection">
-            <h3 class="card-subtitle" id="currently-title">currently....</h3>
-            <dl class="currently-list">
-                            <div><dt>watching:</dt><dd><i>liao zhai</i></dd></div>
-                            <div><dt>reading:</dt><dd><i>zero to one</i></dd></div>
-                            <div><dt>playing:</dt><dd><i>puffer party</i></dd></div>
-                            <div><dt>larping:</dt><dd><i>locking in</i></dd></div>
-                            <div><dt>building:</dt><dd><i>a tuff software (not leaking)</i></dd></div>
-                          </dl>
-            </div>
-            <div class="card-subsection" aria-labelledby="roles-title">
-                          <h3 id="roles-title">roles within the community</h3>
-                          <ul class="role-list">
-                          <li>
-                            <h4>oakville youth action committee</h4>
-                            <p>member of the <a href="https://www.oakville.ca/parks-recreation-culture/programs-activities/youth-services/oakville-youth-action-committee/">oakville youth action committee</a></p>
-                          </li>
-                          <li>
-                            <h4>oakville symphony youth orchestra</h4>
-                            <p>first violin @ <a href="https://osyo.ca/">oakville symphony youth orchestra</a></p>
-                          </li>
-                          <li>
-                            <h4>woss robotics</h4>
-                            <p>outreach &amp; lead business executive @ <a href="https://wossrobotics.ca">woss robotics</a></p>
-                          </li>
-                          <li>
-                            <h4>woss deca</h4>
-                            <p>vbc/smg &amp; marketing teams training executive @ <a href="https://www.instagram.com/wossdeca/?hl=en">woss deca</a></p>
-                          </li>
-                          <li>
-                            <h4>deca competitions</h4>
-                            <p>deca btdm &amp; vbc fashion competitor</p>
-                          </li>
-                          <li>
-                            <h4>woss electrathon</h4>
-                            <p>build member of woss electrathon</p>
-                          </li>
-                          <li>
-                            <h4>frc 1360</h4>
-                            <p>build and design rookie @ <a href="https://1360.ca/">frc 1360</a></p>
-                          </li>
-                        </ul>
-                        </div>
-            
-                        <div class="card-subsection" aria-labelledby="larp-title">
-                          <h3 id="larp-title">larp larp larp sahur</h3>
-                          <ul class="plain-list">
-                            <li>achieved perfect score in grade 9 math (not happening again btw)</li>
-                            <li>qualified to icdc 2026 in <a href="https://www.decadirect.org/articles/announcing-the-2025-2026-virtual-business-challenge-round-2-icdc-qualifiers">deca vbc fashion</a></li>
-                            <li>ranked 1st in deca btdm at 2025 area 2 regionals</li>
-                            <li>top 3% of contestants in caribou math contest worldwide</li>
-                            <li>top 25% of contestants in gauss math contest</li>
-                            <li>first class honors with distinction on violin exam</li>
-                            <li>500+ connections on linkedin....?</li>
-                          </ul>
-                        </div>
-            
-                        <div class="card-subsection" aria-labelledby="personal-achievements-title">
-                          <h3 id="personal-achievements-title">personal achievements</h3>
-                          <p class="aside-note"><i>(in my personal opinion)</i></p>
-                          <ul class="plain-list">
-                            <li>achieves 8 hours of sleep</li>
-                            <li>keeps up with 5 kpop groups at a time</li>
-                            <li>is capable of stopping myself from buying extra albums</li>
-                            <li>can finish 40 episode c-dramas in a single week</li>
-                            <li>multitasking master</li>
-                            <li>reached flow state while vibecoding</li>
-                            <li>still has classical music elite ball knowledge after kpop brainwashing</li>
-                          </ul>
-                        </div>
-            
-                        <div class="card-subsection" aria-labelledby="personality-title">
-                          <h3 id="personality-title">personality traits</h3>
-                          <p>MBTI: <strong>INTP</strong></p>
-                          <p>adjectives to describe me: financially responsible, workaholic, creative (maybe even radical at times), nonchalant</p>
-                          <p>hobbies: kpop, c-dramas, and food</p>
-                        </div>
-            
-                        <div class="card-subsection" aria-labelledby="objectives-title">
-                          <h3 id="objectives-title">personal objectives</h3>
-                          <ol class="plain-list">
-                            <li>pass the ib program with a score of at least 40/45</li>
-                            <li>complete ap physics 1 with a score of at least 4</li>
-                            <li>score above 80 on gr 7 violin</li>
-                            <li>move up in orchestra chairs (completed!)</li>
-                            <li>save for vip tickets to seventeen 2028</li>
-                            <li>become accomplished and cracked</li>
-                            <li>gain at least 2 more icdc quals in deca</li>
-                          </ol>
-                        </div>
-            
-                        <div class="card-subsection" aria-labelledby="resume-title">
-                          <h3 id="resume-title">my resume</h3>
-                          <p>here is my amazing ats-passing very tailored resume... <strong>click <a href="Elena_Yang_Resume.pdf">here<span class="visually-hidden"> &mdash; download elena&#x27;s resume (PDF)</span></a></strong></p>
-                          <p><i>please hire me i need money to support my bubble tea addiction</i></p>
-                        </div>
-          </div>
-        </article>
-        <!-- individual project cards + the inspiration template card are
-             rendered from js/content.js by js/cards.js, in front of contact -->
-        <article class="helix-card" id="contact" data-card="contact" data-section="contact" aria-labelledby="contact-title" tabindex="-1">
-          <div class="helix-card__scroll">
-            <h2 class="section-title" id="contact-title">leave me a message!</h2>
-            <section class="guestbook" aria-labelledby="guestbook-title">
-                        <div class="guestbook-head">
-                          <h3 id="guestbook-title">write a note</h3>
-                          <p>leave your own digital footprint (i won't blackmail i promise)</p>
-                        </div>
-            
-                        <div id="guestbookMessages" class="guestbook-messages" role="region" aria-label="Guestbook notes" aria-live="polite" tabindex="0">
-                          <p>loading messages...</p>
-                        </div>
-            
-                        <form id="guestbookForm" class="guestbook-form" novalidate>
-                          <div class="field field--name">
-                            <label for="guestbookName">name</label>
-                            <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name">
-                          </div>
-                          <div class="field field--message">
-                            <label for="guestbookMessage">message</label>
-                            <textarea id="guestbookMessage" name="message" rows="4" maxlength="280" required></textarea>
-                          </div>
-                          <label class="guestbook-website" aria-hidden="true">
-                            website
-                            <input name="website" type="text" tabindex="-1" autocomplete="off">
-                          </label>
-                          <div class="form-footer">
-                            <button class="button button--primary" type="submit">post message</button>
-                            <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
-                          </div>
-                        </form>
-                        <noscript><p class="noscript-note">the guestbook needs javascript to load and post notes.</p></noscript>
-                      </section>
-            <footer class="footer-bottom">
-                        <p>&copy; 2026 Elena Yang. All rights reserved.</p>
-                        <ul class="social-links" aria-label="Elsewhere">
-                          <li><a href="https://www.linkedin.com/in/elena-yang-8b864b420" target="_blank" rel="noopener noreferrer">linkedin</a></li>
-                          <li><a href="https://www.instagram.com/ele.naaa.y/" target="_blank" rel="noopener noreferrer">instagram</a></li>
-                          <li><a href="https://github.com/ele-na2011" target="_blank" rel="noopener noreferrer">github</a></li>
-                          <li><a href="https://open.spotify.com/user/31h2o2dfj5xzb2yewfbd2yvqqmdq?si=186e0ae6f700463e" target="_blank" rel="noopener noreferrer">spotify</a></li>
-                          <li><a href="https://stardance.hackclub.com/@ele-na/projects" target="_blank" rel="noopener noreferrer">stardance</a></li>
-                          <li><a href="https://bingebase.com/users/elenaqifeiyang" target="_blank" rel="noopener noreferrer">bingebase</a></li>
-                          <li><a href="https://elenayang2011.substack.com/" target="_blank" rel="noopener noreferrer">substack</a></li>
-                          <li><a href="https://pin.it/3pT1wcuAT" target="_blank" rel="noopener noreferrer">pinterest</a></li>
-                        </ul>
-                        <p>Email: <a href="mailto:elenaqifeiyang@gmail.com">elenaqifeiyang@gmail.com</a></p>
-                      </footer>
-          </div>
-        </article>
+      <section class="helix-section" id="helix" aria-label="The twilight helix">
+        <h2 class="visually-hidden">Projects and inspirations along the helix</h2>
+        <div class="helix-cards" id="helixCards" aria-label="Projects and inspirations">
+          <!-- project cards + the inspiration template card are rendered from
+               js/content.js by js/cards.js -->
         </div>
         <p class="visually-hidden" id="helixStatus" role="status" aria-live="polite"></p>
         <noscript>
           <p class="spiral-noscript">the interactive helix needs javascript. all sections are still readable below.</p>
         </noscript>
+      </section>
+
+      <section class="message-section" id="contact" data-section="contact" aria-labelledby="contact-title">
+        <div class="message-section__inner">
+          <h2 class="section-title" id="contact-title">leave me a message!</h2>
+          <section class="guestbook" aria-labelledby="guestbook-title">
+            <div class="guestbook-head">
+              <h3 id="guestbook-title">write a note</h3>
+              <p>leave your own digital footprint (i won't blackmail i promise)</p>
+            </div>
+
+            <div id="guestbookMessages" class="guestbook-messages" role="region" aria-label="Guestbook notes" aria-live="polite" tabindex="0">
+              <p>loading messages...</p>
+            </div>
+
+            <form id="guestbookForm" class="guestbook-form" novalidate>
+              <div class="field field--name">
+                <label for="guestbookName">name</label>
+                <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name">
+              </div>
+              <div class="field field--message">
+                <label for="guestbookMessage">message</label>
+                <textarea id="guestbookMessage" name="message" rows="4" maxlength="280" required></textarea>
+              </div>
+              <label class="guestbook-website" aria-hidden="true">
+                website
+                <input name="website" type="text" tabindex="-1" autocomplete="off">
+              </label>
+              <div class="form-footer">
+                <button class="button button--primary" type="submit">post message</button>
+                <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <noscript><p class="noscript-note">the guestbook needs javascript to load and post notes.</p></noscript>
+          </section>
+
+          <section class="contact-resume" aria-labelledby="resume-title">
+            <h3 class="contact-resume__title" id="resume-title">my resume</h3>
+            <p>here is my amazing ats-passing very tailored resume... <strong>click <a href="Elena_Yang_Resume.pdf">here<span class="visually-hidden"> &mdash; download elena&#x27;s resume (PDF)</span></a></strong></p>
+            <p><i>please hire me i need money to support my bubble tea addiction</i></p>
+          </section>
+
+          <footer class="footer-bottom">
+            <p>&copy; 2026 Elena Yang. All rights reserved.</p>
+            <ul class="social-links" aria-label="Elsewhere">
+              <li><a href="https://www.linkedin.com/in/elena-yang-8b864b420" target="_blank" rel="noopener noreferrer">linkedin</a></li>
+              <li><a href="https://www.instagram.com/ele.naaa.y/" target="_blank" rel="noopener noreferrer">instagram</a></li>
+              <li><a href="https://github.com/ele-na2011" target="_blank" rel="noopener noreferrer">github</a></li>
+              <li><a href="https://open.spotify.com/user/31h2o2dfj5xzb2yewfbd2yvqqmdq?si=186e0ae6f700463e" target="_blank" rel="noopener noreferrer">spotify</a></li>
+              <li><a href="https://stardance.hackclub.com/@ele-na/projects" target="_blank" rel="noopener noreferrer">stardance</a></li>
+              <li><a href="https://bingebase.com/users/elenaqifeiyang" target="_blank" rel="noopener noreferrer">bingebase</a></li>
+              <li><a href="https://elenayang2011.substack.com/" target="_blank" rel="noopener noreferrer">substack</a></li>
+              <li><a href="https://pin.it/3pT1wcuAT" target="_blank" rel="noopener noreferrer">pinterest</a></li>
+            </ul>
+            <p>Email: <a href="mailto:elenaqifeiyang@gmail.com">elenaqifeiyang@gmail.com</a></p>
+          </footer>
+        </div>
       </section>
     </main>
 

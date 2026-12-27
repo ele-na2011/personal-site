@@ -9,9 +9,9 @@ this is an updated version of a website that's all about me!
 + a three.js twilight helix ("the twilight score"): a static column of woven staff ribbons, procedural notes and treble clefs with cards that scroll drives an orbiting, climbing camera past (depth-faded front/back, per-section background tones, card editor overlay). prefers-reduced-motion, missing WebGL or a failed library load keep the hand-coded SVG staff spiral fallback with the same cards in a single-column flow
 + an ASCII-art intro preloader once per session that types line by line with a `[####------]` progress bar, waits for load/fonts, and fades into the hero (click, any key, or `?skipintro` skips it; reduced-motion gets a short static version)
 + light/dark mode toggle (dark by default, remembered in localStorage)
-+ about section with a community-roles carousel
++ full-bleed, center-aligned About Me bridge between the hero and the helix, with a continuous scroll-linked wash from night to mauve/lilac and back
 + six content-driven project cards (from `js/content.js`) that expand into a reading overlay, plus a small editable inspiration template card
-+ guestbook notes and a message form
++ full-bleed "leave me a message" section with guestbook notes, a message form and the resume link
 + optimized for different screens, with lazy-loaded WebP images and a no-javascript fallback
 + previous pages (`about.html`, `projects.html`, `blog.html`, `inspo.html`) redirect to their section on the home page
 
@@ -23,6 +23,12 @@ and the inspiration template as one card; clicking any of them opens the reading
 overlay. The inspiration list is deliberately a small two-entry template, ready
 to rewrite or expand later: edit `inspiration.entries` in `js/content.js`
 (`{ title, note, image?, imageAlt?, href?, hrefLabel? }`).
+
+The About Me copy lives directly in `index.html` (`#about`, currently the
+"who am i" list inside the full-bleed wash). The Message section (`#contact`)
+holds the guestbook, the resume link and the footer. Both are full-bleed flow
+sections around the helix runway; only the project and inspiration cards are
+projected onto the helix.
 
 ## future features
 + more graphics + actual project demos (they live on their own sites for now)
@@ -42,14 +48,14 @@ The ASCII intro plays once per browser session. Add `?skipintro` to the URL to s
 ```
 index.html              the single page (all sections + original copy)
 css/theme.css           tokens, @font-face, base styles, twilight sky
-css/site.css            layout, header/nav, sections, carousel, entry cards, overlay, guestbook
+css/site.css            layout, header/nav, full-bleed sections, entry cards, overlay, guestbook
 css/spiral.css          sticky spiral stage + generated staff artwork styles
 css/helix.css           3d helix canvas state + debug HUD styles
 css/preloader.css       first-visit ASCII intro overlay
 js/preloader.js         ASCII typing + progress bar intro, skip + reduced motion
 js/content.js           projects + inspiration template data (edit copy here)
 js/cards.js             renders the project/inspiration cards and reading overlay
-js/main.js              nav, theme toggle, scroll progress, sky, roles carousel, spotlight
+js/main.js              nav, theme toggle, scroll progress, sky, deep links, spotlight
 js/helix.js             three.js camera-driven helix, scroll mapping, fallback handling
 js/spiral.js            generates the SVG spiral fallback, sound toggle
 vendor/three/           vendored three.js 0.160.0 (MIT)
@@ -75,11 +81,19 @@ climbing path around the column. Tuning constants are at the top of the file:
 | `CONFIG.ribbonLoopsPerStep`, `padTurns`, `extraRibbons` | ribbon winding between cards, padding at both ends, woven side ribbons |
 | `CONFIG.fov`, `maxDpr`, depth constants | camera framing, device-pixel-ratio cap, depth fade / blur |
 | `CONFIG.stepVh`, `stepMin`, `stepMax`, `damping` | scroll distance per card step and camera follow smoothing |
+| `CONFIG.canvasFadeVh`, `entryTwistDeg` | scroll span of the helix fade around About / Message and the camera twist easing into the first project card |
 
 `TOTAL_HEIGHT`, `TOTAL_ORBIT_TURNS` and `TURNS` are derived from the number of
 card elements (`#helixCards [data-card]`). Cards are rendered from
 `js/content.js` by `js/cards.js` before `js/helix.js` boots. Add `?debug=1` to
 show the camera path, helix curve and HUD; `?still=1` disables idle drift.
+
+The page scroll timeline runs hero -> full-bleed About (`#about`) -> helix
+runway -> full-bleed Message (`#contact`). One damped scroll value drives the
+section tone (CSS backdrop + WebGL clear/fog), the helix canvas fade, the card
+opacity and the camera entry twist, so the hand-offs stay overlapping and
+continuous. The full-bleed sections are ordinary flow sections, not pinned or
+hijacked, so fallback and reduced motion keep the same order.
 Three.js is vendored under `vendor/three/`; if WebGL is unavailable or
 `prefers-reduced-motion` is on, the SVG spiral from `js/spiral.js` stays in
 place and the page degrades to the single-column layout with the same cards.

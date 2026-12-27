@@ -89,6 +89,8 @@ const CONFIG = {
   stepMax: 520,             // px ceiling for the per-step scroll distance
   damping: 8,               // exponential camera follow rate (frame-rate independent)
   idleDriftSpeed: 0.00022,  // radians/s-ish; ~28s per drift cycle
+  canvasFadeVh: 0.55,       // scroll span (fraction of vh) for the helix fade in/out
+  entryTwistDeg: 12,        // camera rotation easing into the first project card
   cardMaxWidth: 440,        // px width of the front card on desktop
   cardWidthFrac: 0.4,       // fraction of desktop viewport width
   cardMobileFrac: 0.84,     // fraction of viewport width under 900px
@@ -124,12 +126,15 @@ const cardsLayer = document.getElementById('helixCards');
 const helixSection = document.getElementById('helix');
 const statusEl = document.getElementById('helixStatus');
 const heroEl = document.getElementById('home');
+const aboutEl = document.getElementById('about');
+const contactEl = document.getElementById('contact');
 const cardEls = cardsLayer ? [...cardsLayer.querySelectorAll('[data-card]')] : [];
 const cardIds = cardEls.map((card) => card.dataset.card || card.id);
 /* the nav section each card belongs to: individual project cards carry
    data-section="projects", inspiration cards data-section="inspiration". */
 const cardSections = cardEls.map((card, index) => card.dataset.section || cardIds[index]);
-const sectionIds = ['home', ...new Set(cardSections)];
+/* full-bleed bridge sections sit in the page flow around the helix runway */
+const sectionIds = ['home', 'about', ...new Set(cardSections), 'contact'];
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -328,7 +333,7 @@ function inkForTone(tone, palette) {
 /* Fallback (no WebGL / reduced motion): paint every section's background
    from the same palette blends, with dark text on the light sections. */
 function paintFallbackTones() {
-  if (!heroEl && !cardEls.length) return;
+  if (!heroEl && !cardEls.length && !aboutEl && !contactEl) return;
   const palette = readPalette();
   const tones = buildTones(palette);
   const paint = (el, tone, key) => {
@@ -340,10 +345,12 @@ function paintFallbackTones() {
     el.dataset.tone = key;
   };
   paint(heroEl, tones.home, 'home');
+  paint(aboutEl, tones.about, 'about');
   cardEls.forEach((el, index) => {
     const key = toneKeyForCard(el, index);
     paint(el, tones[key], key);
   });
+  paint(contactEl, tones.contact, 'contact');
 }
 
 /* --------------------------------------------------------------------------
@@ -889,6 +896,11 @@ function createHelix(THREE, reduceMotion) {
   let stepPx = 500;
   let helixTop = 0;
   let helixScrollStart = 0;
+  let aboutTop = 0;
+  let aboutHeight = 0;
+  let contactTop = 0;
+  let contactHeight = 0;
+  let navOffset = 0;
   let pxPerUnit = 100;
   let perspectivePx = 1000;
   let cameraDistance = 14;
@@ -912,9 +924,12 @@ function createHelix(THREE, reduceMotion) {
     s: 0,
     progress: 0,
     cardsAlpha: 0,
+    sceneAlpha: 1,
+    entryTwist: 0,
     camAngle: 0,
     camHeight: 0,
     activeIndex: -1,
+    activeSection: 'home',
   };
 
   THREE.ColorManagement.enabled = false;
@@ -1477,17 +1492,66 @@ function createHelix(THREE, reduceMotion) {
     uniform.value.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
   }
 
+  /* One scroll timeline for the whole page: hero wash -> About -> helix
+     (projects -> inspiration) -> Message. Every stage reads these anchors so
+     the tone, the canvas fade and the camera can never drift apart. */
+  function lastCardY() {
+    return helixScrollStart + maxU * stepPx;
+  }
+
+  function helixFadeStart() {
+    return Math.max(aboutTop, helixTop - CONFIG.canvasFadeVh * vh);
+  }
+
+  function contactExitEnd() {
+    return Math.max(lastCardY() + 1, contactTop);
+  }
+
+  function homeAboutF(y) {
+    return smoothstep(clamp((y / Math.max(1, aboutTop) - 0.3) / 0.7, 0, 1));
+  }
+
+  function aboutToHelixF(y) {
+    const start = helixFadeStart();
+    return smoothstep(clamp((y - start) / Math.max(1, helixTop - start), 0, 1));
+  }
+
+  function helixToContactF(y) {
+    const start = lastCardY();
+    return smoothstep(clamp((y - start) / Math.max(1, contactExitEnd() - start), 0, 1));
+  }
+
+  function sceneAlphaAt(y) {
+    if (y <= 0) return 1;
+    if (y < aboutTop) return 1 - homeAboutF(y);
+    const fadeStart = helixFadeStart();
+    if (y < fadeStart) return 0;
+    if (y < helixTop) return aboutToHelixF(y);
+    const exitStart = lastCardY();
+    if (y < exitStart) return 1;
+    return 1 - helixToContactF(y);
+  }
+
   function toneAt(y) {
-    const raw = (y - helixScrollStart) / stepPx;
-    if (raw <= 0) {
-      const heroF = smoothstep(clamp(y / Math.max(1, helixScrollStart), 0, 1));
-      const b = smoothstep(clamp((heroF - 0.15) / 0.75, 0, 1));
-      return lerpTone(tones.home, toneCards[0], b);
+    const firstTone = toneCards[0];
+    const lastTone = toneCards[count - 1];
+    if (y < aboutTop) {
+      if (y <= 0) return tones.home;
+      return lerpTone(tones.home, tones.about, homeAboutF(y));
     }
-    if (raw >= maxU || count <= 1) return toneCards[count - 1];
-    const i = Math.min(maxU - 1, Math.floor(raw));
-    const f = smoothstep(raw - i);
-    return lerpTone(toneCards[i], toneCards[i + 1], f);
+    const fadeStart = helixFadeStart();
+    if (y < fadeStart) return tones.about;
+    if (y < helixTop) return lerpTone(tones.about, firstTone, aboutToHelixF(y));
+    const exitStart = lastCardY();
+    if (y < exitStart) {
+      const raw = (y - helixScrollStart) / stepPx;
+      if (raw <= 0) return firstTone;
+      if (raw >= maxU || count <= 1) return lastTone;
+      const i = Math.min(maxU - 1, Math.floor(raw));
+      const f = smoothstep(raw - i);
+      return lerpTone(toneCards[i], toneCards[i + 1], f);
+    }
+    return lerpTone(lastTone, tones.contact, helixToContactF(y));
   }
 
   function applyTone(y) {
@@ -1611,7 +1675,6 @@ function createHelix(THREE, reduceMotion) {
     });
 
     const showCards = groupAlpha > 0.2;
-    const nextActive = showCards ? nearest : -1;
     const interactive =
       showCards && groupAlpha > 0.55 && nearestDist < CONFIG.CARD_INTERACT_STEPS ? nearest : -1;
 
@@ -1635,32 +1698,51 @@ function createHelix(THREE, reduceMotion) {
       if (front.style.pointerEvents !== 'auto') front.style.pointerEvents = 'auto';
     }
 
-    if (nextActive !== activeIndex) {
-      activeIndex = nextActive;
-      /* the active nav section is the card's group (e.g. every project card
-         announces "projects"); the active card itself is tracked separately */
-      const section = activeIndex >= 0 ? cardSections[activeIndex] : 'home';
-      if (section !== activeSection) {
-        activeSection = section;
-        if (statusEl) statusEl.textContent = section === 'home' ? 'home' : `section: ${section}`;
-        document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id: section } }));
-        /* keep the URL hash in step with the camera (replace, never push) */
+    /* Which section is active? The full-bleed About / Message sections take
+       over at their top edge; inside the helix runway the camera's nearest
+       card picks both the individual card and its group. */
+    const navY = currentY + navOffset;
+    let nextActive = -1;
+    let section = 'home';
+    if (navY >= contactTop) {
+      section = 'contact';
+    } else if (navY >= helixTop) {
+      nextActive = nearest;
+      section = nextActive >= 0 ? cardSections[nextActive] : (cardSections[0] || 'projects');
+    } else if (navY >= aboutTop) {
+      section = 'about';
+    }
+
+    const sectionChanged = section !== activeSection;
+    const cardChanged = nextActive !== activeIndex;
+    activeIndex = nextActive;
+    state.activeIndex = nextActive;
+
+    if (sectionChanged) {
+      activeSection = section;
+      state.activeSection = section;
+      if (statusEl) statusEl.textContent = section === 'home' ? 'home' : `section: ${section}`;
+      document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id: section } }));
+    }
+
+    if (sectionChanged || (cardChanged && activeIndex >= 0)) {
+      /* keep the URL hash in step (replace, never push). A card deep link
+         (#project-no-school) stays put while that card is the active one;
+         moving on returns the URL to the section group. */
+      let currentHash = location.hash.length > 1 ? location.hash.slice(1) : '';
+      try {
+        currentHash = decodeURIComponent(currentHash);
+      } catch (error) {
+        /* keep raw fragment */
+      }
+      const cardId = activeIndex >= 0 ? cardIds[activeIndex] : '';
+      const keepCardHash = cardId && currentHash === cardId;
+      const want = keepCardHash ? currentHash : section;
+      if (currentHash !== want) {
         try {
-          if (location.hash !== `#${section}`) history.replaceState(null, '', `#${section}`);
+          history.replaceState(null, '', `#${want}`);
         } catch (error) {
           /* file: or sandboxed contexts may forbid history updates */
-        }
-      } else {
-        /* moving between cards in one section keeps the URL on that section
-           (or on the card itself while it is the active deep-linked card) */
-        const cardId = activeIndex >= 0 ? cardIds[activeIndex] : '';
-        const currentHash = location.hash.length > 1 ? location.hash.slice(1) : '';
-        if (currentHash && currentHash !== section && currentHash !== cardId) {
-          try {
-            history.replaceState(null, '', `#${section}`);
-          } catch (error) {
-            /* file: or sandboxed contexts may forbid history updates */
-          }
         }
       }
     }
@@ -1683,7 +1765,12 @@ function createHelix(THREE, reduceMotion) {
         : ((IDLE_DRIFT_DEG * Math.PI) / 180) * Math.sin((time || 0) * CONFIG.idleDriftSpeed);
     camProgress = progress;
     camHeight = height;
-    camBaseAngle = FOCAL_ANGLE + progress * totalOrbitTurns * TAU;
+    /* ease the camera into the focal point of the first project card as the
+       helix returns out of the About wash */
+    const twistAmount = currentY < helixTop ? 1 - aboutToHelixF(currentY) : 0;
+    const entryTwist = -((CONFIG.entryTwistDeg * Math.PI) / 180) * twistAmount;
+    state.entryTwist = entryTwist;
+    camBaseAngle = FOCAL_ANGLE + progress * totalOrbitTurns * TAU + entryTwist;
     camAngle = camBaseAngle + camIdle;
 
     camPos.set(cameraDistance * Math.sin(camAngle), height, cameraDistance * Math.cos(camAngle));
@@ -1709,8 +1796,8 @@ function createHelix(THREE, reduceMotion) {
   function updateDebugHud() {
     if (!debugPanel || !debugMode) return;
     const deg = (((camAngle * 180) / Math.PI) % 360 + 360) % 360;
-    const activeCard = activeIndex >= 0 ? cardIds[activeIndex] : 'home';
-    const group = activeSection && activeSection !== activeCard ? ` (${activeSection})` : '';
+    const activeCard = activeIndex >= 0 ? cardIds[activeIndex] : activeSection || 'home';
+    const group = activeIndex >= 0 && activeSection && activeSection !== activeCard ? ` (${activeSection})` : '';
     const text =
       `camera ${deg.toFixed(1)}° · height ${camHeight.toFixed(2)} / ${totalHeight.toFixed(2)} · ` +
       `progress ${camProgress.toFixed(3)} · active ${activeCard}${group}`;
@@ -1731,7 +1818,20 @@ function createHelix(THREE, reduceMotion) {
   function draw(time) {
     if (disposed) return;
     updateCamera(time);
-    state.cardsAlpha = smoothstep((currentY - (helixTop - 0.55 * vh)) / (0.55 * vh));
+
+    /* the helix canvas + cards fade out under the hero->About wash, return as
+       the first project card rotates into place, and leave again for Message */
+    const fade = Math.max(1, CONFIG.canvasFadeVh * vh);
+    const alphaIn = smoothstep(clamp((currentY - (helixTop - fade)) / fade, 0, 1));
+    const alphaOut = 1 - helixToContactF(currentY);
+    state.cardsAlpha = clamp(alphaIn * alphaOut, 0, 1);
+
+    const sceneAlpha = sceneAlphaAt(currentY);
+    state.sceneAlpha = sceneAlpha;
+    if (canvas.style.opacity !== sceneAlpha.toFixed(3)) {
+      canvas.style.opacity = sceneAlpha.toFixed(3);
+    }
+
     applyTone(currentY);
     updateCards(state.s, state.cardsAlpha);
     renderer.render(scene, camera);
@@ -1755,9 +1855,18 @@ function createHelix(THREE, reduceMotion) {
     root.style.setProperty('--helix-step', `${stepPx}px`);
     root.style.setProperty('--helix-steps', String(maxU));
 
-    /* re-measure the runway start after layout settles */
-    helixTop = helixSection ? helixSection.offsetTop : h;
+    /* re-measure every scroll anchor after layout settles. About and Message
+       are full-bleed flow sections around the helix runway. */
+    const scrollY = window.scrollY || 0;
+    const docTop = (el) => (el ? el.getBoundingClientRect().top + scrollY : 0);
+    aboutTop = aboutEl ? docTop(aboutEl) : 0;
+    aboutHeight = aboutEl ? aboutEl.offsetHeight : 0;
+    helixTop = helixSection ? docTop(helixSection) : h;
     helixScrollStart = helixTop;
+    contactTop = contactEl ? docTop(contactEl) : helixTop + h + maxU * stepPx;
+    contactHeight = contactEl ? contactEl.offsetHeight : 0;
+    const headerEl = document.querySelector('[data-header]');
+    navOffset = (headerEl ? headerEl.offsetHeight : 0) + 0.28 * h;
 
     const dprCap = budget < 0.65 ? Math.min(CONFIG.maxDpr, 1.25) : CONFIG.maxDpr;
     const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
@@ -1884,6 +1993,9 @@ function createHelix(THREE, reduceMotion) {
   function targetForId(id) {
     if (!id) return null;
     if (id === 'home') return 0;
+    /* full-bleed flow sections: align their top with the viewport */
+    if (id === 'about') return aboutTop;
+    if (id === 'contact') return contactTop;
     /* a card id (e.g. "project-sidequest") lands on that card; a nav section
        (e.g. "projects") lands on the first card in that group */
     let cardIndex = cardIds.indexOf(id);
@@ -2053,8 +2165,16 @@ function createHelix(THREE, reduceMotion) {
         stepPx,
         helixTop,
         helixScrollStart,
+        aboutTop,
+        aboutHeight,
+        contactTop,
+        contactHeight,
+        lastCardY: lastCardY(),
+        navOffset,
         maxU,
         cardsAlpha: state.cardsAlpha,
+        sceneAlpha: state.sceneAlpha,
+        entryTwist: state.entryTwist,
         activeIndex,
         activeSection,
         activeCard: activeIndex >= 0 ? cardIds[activeIndex] : null,
@@ -2103,6 +2223,13 @@ function createHelix(THREE, reduceMotion) {
 
   layout();
   currentY = targetY;
+
+  /* land on a deep-linked card/section before the very first draw so the
+     camera and URL hash start there instead of flashing at the browser's raw
+     fragment position */
+  if (INITIAL_HASH_ID && targetForId(INITIAL_HASH_ID) !== null) {
+    goToSection(INITIAL_HASH_ID, { instant: true, keepHash: true });
+  }
   draw(performance.now());
 
   const descEl = document.createElement('p');

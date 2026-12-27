@@ -392,6 +392,166 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
   color: var(--color-night);
 }
 
+/* --------------------------------------------------------------------------
+   Full-bleed About Me + Leave Me a Message
+   Center-aligned light washes (mauve/lilac and blush/coral) with night ink.
+   In helix mode the fixed backdrop paints the tone behind them; in fallback
+   each section paints its own full-bleed gradient.
+   -------------------------------------------------------------------------- */
+
+.about-section,
+.message-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(5rem, 13vh, 8rem) var(--content-pad);
+  --text: var(--color-night);
+  --text-muted: rgba(43, 30, 51, 0.9);
+  --line: rgba(43, 30, 51, 0.24);
+  --line-strong: rgba(43, 30, 51, 0.46);
+  --link: var(--color-night);
+  --link-hover: var(--color-night);
+  --focus: var(--color-night);
+  --accent-ink: var(--color-night);
+  --input-line: rgba(43, 30, 51, 0.5);
+  color: var(--color-night);
+}
+
+/* while the shared tone is dark (mid-wash), keep the text readable */
+:root[data-tone="dark"] .about-section,
+:root[data-tone="dark"] .message-section {
+  --text: var(--color-blush);
+  --text-muted: var(--color-lilac);
+  --line: rgba(201, 179, 195, 0.24);
+  --line-strong: rgba(201, 179, 195, 0.46);
+  --link: var(--color-coral);
+  --link-hover: var(--color-blush);
+  --focus: var(--color-blush);
+  --accent-ink: var(--color-coral);
+  --input-line: rgba(201, 179, 195, 0.45);
+  color: var(--color-blush);
+}
+
+html:not(.helix-mode) .about-section {
+  background: linear-gradient(180deg, var(--tone-a, var(--color-mauve)) 0%, var(--tone-b, var(--color-lilac)) 100%);
+}
+
+html:not(.helix-mode) .message-section {
+  background: linear-gradient(180deg, var(--tone-a, var(--color-blush)) 0%, var(--tone-b, var(--color-coral)) 100%);
+}
+
+html.helix-mode .about-section,
+html.helix-mode .message-section {
+  z-index: 3;
+}
+
+.about-section__inner {
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-section__title {
+  margin: 0 0 clamp(var(--space-5), 4vh, var(--space-7));
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.about-who {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-2), 3.3vw, var(--step-4));
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.about-who li {
+  margin: 0 0 clamp(0.55rem, 1.5vh, 1rem);
+}
+
+.about-who li:last-child {
+  margin-bottom: 0;
+}
+
+.about-who a {
+  color: var(--link);
+}
+
+.message-section__inner {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.message-section .section-title {
+  margin: 0 0 clamp(var(--space-6), 6vh, var(--space-8));
+  font-size: clamp(var(--step-3), 4.6vw, var(--step-5));
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.message-section .guestbook {
+  margin-top: 0;
+  text-align: left;
+}
+
+.message-section .guestbook-head {
+  text-align: center;
+}
+
+.message-section .guestbook-head h3 {
+  color: var(--text);
+}
+
+.message-section .guestbook-head p {
+  color: var(--text-muted);
+}
+
+.contact-resume {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.contact-resume__title {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+}
+
+.contact-resume p {
+  color: var(--text);
+}
+
+.contact-resume p:last-child {
+  color: var(--text-muted);
+}
+
+/* clear send button on the blush/coral wash */
+.message-section .button--primary {
+  background: var(--color-night);
+  color: var(--color-blush);
+}
+
+.message-section .button--primary:hover {
+  background: var(--color-coral);
+  color: var(--color-night);
+}
+
 /* hide the fallback flow while the WebGL build is still deciding, so the
    switch to the projected card helix never flashes or shifts visible content */
 html.helix-pending main {
