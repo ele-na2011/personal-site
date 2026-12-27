@@ -392,19 +392,6 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
   color: var(--color-night);
 }
 
-/* the mid-dark devlog tone is too light for coral links: use blush accent
-   ink there so fallback text keeps AA on the lightest part of the gradient */
-html:not(.helix-mode) .helix-card[data-tone="devlog"] {
-  --text-muted: var(--color-blush);
-  --link: var(--color-blush);
-  --link-hover: var(--color-lilac);
-  --accent-ink: var(--color-blush);
-  --focus: var(--color-blush);
-  --line: rgba(247, 213, 208, 0.24);
-  --line-strong: rgba(247, 213, 208, 0.5);
-  --input-line: rgba(247, 213, 208, 0.5);
-}
-
 /* hide the fallback flow while the WebGL build is still deciding, so the
    switch to the projected card helix never flashes or shifts visible content */
 html.helix-pending main {
@@ -680,305 +667,414 @@ html.helix-mode .helix-card:not(.is-front) {
 }
 
 /* --------------------------------------------------------------------------
-   Projects — flat disclosure list
+   Entry cards — compact project / inspiration cards rendered by js/cards.js
    -------------------------------------------------------------------------- */
 
-.project-group {
-  margin-top: var(--space-6);
-}
-
-.project-group > p {
-  margin-bottom: var(--space-4);
-}
-
-.project-list {
-  border-top: 1px solid var(--line);
-}
-
-.project-card {
-  border-bottom: 1px solid var(--line);
-}
-
-.project-card summary {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  padding: var(--space-4) 0 var(--space-4) 1.25rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.project-card summary::-webkit-details-marker {
-  display: none;
-}
-
-.project-card summary::before {
-  content: "+";
-  position: absolute;
-  top: var(--space-4);
-  left: 0;
-  color: var(--accent-ink);
-  font-family: var(--font-mono);
-  font-size: var(--step-0);
-  line-height: 1.4;
-}
-
-.project-card[open] summary::before {
-  content: "\2212";
-}
-
-.project-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.project-year {
-  color: var(--text-muted);
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-}
-
-.project-teaser {
-  grid-column: 1 / -1;
-  color: var(--text-muted);
-  font-size: var(--step-0);
-}
-
-.project-body {
-  padding: 0 0 var(--space-5) 1.25rem;
-}
-
-.project-article h4 {
-  margin: var(--space-4) 0 var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.project-article h4:first-child {
-  margin-top: 0;
-}
-
-.project-article p {
-  margin-bottom: var(--space-3);
-}
-
-.project-article ul {
-  margin: 0 0 var(--space-4);
-  padding-left: 1.25rem;
-}
-
-.project-links {
+.entry-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-4) 0 0;
+  flex-direction: column;
+  min-height: 100%;
 }
 
-/* --------------------------------------------------------------------------
-   Devlog — flat entries, opens only when read more is clicked
-   -------------------------------------------------------------------------- */
-
-.log-list {
-  margin-top: var(--space-6);
-}
-
-.log-entry + .log-entry {
-  border-top: 1px solid var(--line);
-}
-
-.log-entry {
-  padding: var(--space-5) 0;
-}
-
-.log-meta {
+.entry-card__meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-3);
   margin: 0 0 var(--space-2);
   color: var(--text-muted);
-  font-size: var(--step--1);
-}
-
-.log-tag {
-  color: var(--accent-ink);
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
-.log-title {
+.entry-card__kicker {
+  color: var(--accent-ink);
+}
+
+.entry-card__year {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entry-card__title {
   margin: 0 0 var(--space-2);
+  color: var(--text);
   font-family: var(--font-display);
-  font-size: var(--step-2);
+  font-size: clamp(1.5rem, 2.2vw, 2.05rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-.log-excerpt {
+.entry-card__teaser {
   margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-style: italic;
+  line-height: 1.25;
 }
 
-.log-open {
-  display: inline;
+.entry-card__preview {
+  display: -webkit-box;
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.entry-card__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
   padding: 0;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.entry-card__list li {
+  margin: 0;
+}
+
+.entry-card__list strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.entry-card__action {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+}
+
+.entry-card__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+
+.entry-card__open:hover {
+  color: var(--text);
+}
+
+.entry-card__open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* the whole entry card opens the overlay */
+html:not(.helix-mode) .helix-card--entry,
+html.helix-mode .helix-card--entry.is-front {
+  cursor: pointer;
+}
+
+html.helix-mode .helix-card--entry {
+  transition: border-color var(--dur) var(--ease);
+}
+
+html.helix-mode .helix-card--entry.is-front:hover {
+  border-color: var(--color-coral);
+}
+
+/* tighter type when the front card is small (phones) */
+@media (max-width: 720px) {
+  html.helix-mode .entry-card__meta {
+    font-size: 0.62rem;
+  }
+
+  html.helix-mode .entry-card__title {
+    font-size: 1.35rem;
+  }
+
+  html.helix-mode .entry-card__teaser {
+    margin-bottom: var(--space-2);
+    font-size: 0.98rem;
+  }
+
+  html.helix-mode .entry-card__preview {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 2;
+  }
+
+  html.helix-mode .entry-card__list {
+    gap: 0.15rem;
+    margin-bottom: var(--space-2);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  html.helix-mode .entry-card__list strong {
+    font-size: 0.95rem;
+  }
+
+  html.helix-mode .entry-card__open {
+    font-size: 0.66rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Card overlay — full project / inspiration write-up in a native <dialog>
+   -------------------------------------------------------------------------- */
+
+.card-overlay {
+  --text: var(--color-blush);
+  --text-muted: var(--color-lilac);
+  --link: var(--color-coral);
+  --link-hover: var(--color-blush);
+  --focus: var(--color-blush);
+  --accent-ink: var(--color-coral);
+  --line: rgba(201, 179, 195, 0.24);
+  --line-strong: rgba(201, 179, 195, 0.46);
+
+  width: min(calc(100vw - 2rem), 46rem);
+  max-height: min(86svh, 48rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--color-night);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.card-overlay::backdrop {
+  background: rgba(43, 30, 51, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.card-overlay[open] {
+  animation: card-overlay-in var(--dur) var(--ease);
+}
+
+.card-overlay[open]::backdrop {
+  animation: card-overlay-fade var(--dur) var(--ease);
+}
+
+@keyframes card-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes card-overlay-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.card-overlay__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(min(86svh, 48rem) - 2px);
+  padding: clamp(var(--space-5), 3vw, var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.card-overlay__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.card-overlay__kicker {
+  margin: 0 0 var(--space-1);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.card-overlay__title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(var(--step-3), 4vw, var(--step-4));
+  line-height: 1.05;
+}
+
+.card-overlay__close {
+  flex: none;
+  padding: 0.25rem 0;
   border: 0;
   background: none;
   color: var(--link);
   font: inherit;
-  line-height: inherit;
+  font-size: var(--step--1);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   cursor: pointer;
   transition: color var(--dur) var(--ease);
 }
 
-.log-open:hover {
+.card-overlay__close:hover {
   color: var(--link-hover);
 }
 
-.log-body {
-  display: none;
+.card-overlay__close:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }
 
-.log-entry.is-open .log-body {
-  display: block;
-  margin-top: var(--space-4);
-}
-
-/* --------------------------------------------------------------------------
-   Devlog reading dialog
-   -------------------------------------------------------------------------- */
-
-.log-dialog {
-  width: min(calc(100vw - 2rem), 44rem);
-  max-height: min(86svh, 46rem);
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 0;
-  background: var(--card-bg);
+.card-overlay__body {
   color: var(--text);
-  overflow: hidden;
 }
 
-.log-dialog::backdrop {
-  background: var(--backdrop);
+.card-overlay__lede {
+  margin: 0 0 var(--space-5);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.25;
 }
 
-.log-dialog__panel {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(86svh - 2px);
-  padding: clamp(var(--space-5), 3vw, var(--space-6));
-  overflow-y: auto;
+.card-overlay__section + .card-overlay__section {
+  margin-top: var(--space-5);
 }
 
-.log-dialog__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-3);
+.card-overlay__section h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.log-dialog__head > div {
+.card-overlay__body p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-blush);
+}
+
+.card-overlay__body ul {
+  margin: 0 0 var(--space-3);
+  padding-left: 1.25rem;
+  color: var(--color-blush);
+}
+
+.card-overlay__body li {
+  margin-bottom: var(--space-1);
+}
+
+.card-overlay__body a {
+  color: var(--link);
+}
+
+.card-overlay__body a:hover {
+  color: var(--link-hover);
+}
+
+.card-overlay__links {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
 }
 
-.log-dialog__meta {
-  margin: 0;
+.card-overlay__links a {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-underline-offset: 0.3em;
+}
+
+.card-overlay__empty {
   color: var(--text-muted);
-  font-size: var(--step--1);
+  font-style: italic;
 }
 
-.log-dialog__close {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  font-size: var(--step--1);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  cursor: pointer;
+.card-overlay__empty code {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
 }
 
-.log-dialog__close:hover {
-  color: var(--link-hover);
-}
-
-.log-dialog h2 {
-  margin: 0 0 var(--space-4);
-  font-size: var(--step-3);
-}
-
-.log-dialog__body p {
-  margin-bottom: var(--space-4);
-}
-
-.log-dialog__body p:last-child {
-  margin-bottom: 0;
-}
-
-/* --------------------------------------------------------------------------
-   Inspirations — plain grouped list with small fixed-size thumbnails
-   -------------------------------------------------------------------------- */
-
-.inspiration-group {
-  margin-top: var(--space-6);
-}
-
-.inspiration-list {
+/* inspiration entries inside the overlay */
+.inspo-entries {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.inspiration-item {
+.inspo-entry {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
   margin: 0;
 }
 
-.inspiration-thumb {
+.inspo-entry--text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.inspo-entry__thumb {
   display: block;
-  width: 3.5rem;
-  height: 4.5rem;
+  width: 4.5rem;
+  height: 5.75rem;
+  border: 1px solid var(--line);
   object-fit: cover;
   object-position: center;
 }
 
-.inspiration-copy h4 {
+.inspo-entry__copy h3 {
   margin: 0 0 var(--space-1);
+  color: var(--text);
   font-family: var(--font-display);
-  font-size: var(--step-1);
+  font-size: var(--step-2);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
-.inspiration-copy p {
-  margin: 0;
+.inspo-entry__copy p {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
 }
 
-.inspiration-item--text {
-  grid-template-columns: minmax(0, 1fr);
+.inspo-entry__link a {
+  color: var(--link);
 }
 
 /* --------------------------------------------------------------------------
@@ -1192,8 +1288,14 @@ html.helix-mode .helix-card:not(.is-front) {
   .site-header,
   .nav-toggle span,
   .sound-toggle,
-  .log-open,
-  .button {
+  .button,
+  .entry-card__open,
+  .card-overlay__close {
     transition: none;
+  }
+
+  .card-overlay[open],
+  .card-overlay[open]::backdrop {
+    animation: none;
   }
 }

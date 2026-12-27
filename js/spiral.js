@@ -27,20 +27,18 @@
      index (-2 = innermost … +2 = outermost), coral accent and note style */
   const NOTES = [
     { id: 'home', label: 'measure 00 · home', title: 'home', t: 0.128, line: 2, coral: false, flag: true },
-    { id: 'about', label: 'measure 01 · about', title: 'about', t: 0.285, line: 4, coral: true, flag: false },
-    { id: 'projects', label: 'measure 02 · projects', title: 'projects', t: 0.405, line: 1, coral: false, flag: true },
-    { id: 'devlog', label: 'measure 03 · devlog', title: 'devlog', t: 0.575, line: 3, coral: true, flag: true },
-    { id: 'inspiration', label: 'measure 04 · inspiration', title: 'inspiration', t: 0.715, line: 0, coral: false, flag: false },
-    { id: 'contact', label: 'measure 05 · contact', title: 'contact', t: 0.875, line: 4, coral: true, flag: true },
+    { id: 'about', label: 'measure 01 · about', title: 'about', t: 0.3, line: 4, coral: true, flag: false },
+    { id: 'projects', label: 'measure 02 · projects', title: 'projects', t: 0.475, line: 1, coral: false, flag: true },
+    { id: 'inspiration', label: 'measure 03 · inspiration', title: 'inspiration', t: 0.66, line: 0, coral: true, flag: false },
+    { id: 'contact', label: 'measure 04 · contact', title: 'contact', t: 0.85, line: 4, coral: false, flag: true },
   ];
 
   const SECTION_COPY = {
     home: '00 · home',
     about: '01 · about',
     projects: '02 · projects',
-    devlog: '03 · devlog',
-    inspiration: '04 · inspiration',
-    contact: '05 · contact',
+    inspiration: '03 · inspiration',
+    contact: '04 · contact',
   };
 
   /* soft G major pentatonic-ish tones, one per section */
@@ -48,9 +46,8 @@
     home: 392.0,
     about: 440.0,
     projects: 493.88,
-    devlog: 587.33,
-    inspiration: 659.25,
-    contact: 783.99,
+    inspiration: 587.33,
+    contact: 659.25,
   };
 
   /* ------------------------------------------------------------------------
@@ -109,7 +106,7 @@
 
   svgEl('title', { id: 'spiralTitle' }, svg).textContent = 'The twilight score';
   svgEl('desc', { id: 'spiralDesc' }, svg).textContent =
-    'A five-line musical staff curled into a spiral with a treble clef, rests, bar lines and six notes. Each note is a link to a section of the page.';
+    'A five-line musical staff curled into a spiral with a treble clef, rests, bar lines and five notes. Each note is a link to a section of the page.';
 
   /* faint orbit guides behind the score */
   const guides = svgEl('g', { class: 'spiral-guides', 'aria-hidden': 'true' }, svg);

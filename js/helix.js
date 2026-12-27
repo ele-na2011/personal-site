@@ -84,9 +84,9 @@ const CONFIG = {
   columnOpacityLight: 0.16,
 
   /* --- scroll mapping --- */
-  stepVh: 0.62,             // scroll distance per card step (fraction of vh)
-  stepMin: 400,             // px floor for the per-step scroll distance
-  stepMax: 640,             // px ceiling for the per-step scroll distance
+  stepVh: 0.46,             // scroll distance per card step (fraction of vh)
+  stepMin: 340,             // px floor for the per-step scroll distance
+  stepMax: 520,             // px ceiling for the per-step scroll distance
   damping: 8,               // exponential camera follow rate (frame-rate independent)
   idleDriftSpeed: 0.00022,  // radians/s-ish; ~28s per drift cycle
   cardMaxWidth: 440,        // px width of the front card on desktop
@@ -107,6 +107,15 @@ const TAU = Math.PI * 2;
 const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
 const DEBUG = /[?&]debug=1\b/.test(window.location.search);
 const STILL = /[?&]still=1\b/.test(window.location.search);
+/* remembered before the first draw can replace the URL hash with the active
+   section, so deep links like #projects or #project-no-school still land */
+const INITIAL_HASH_ID = (() => {
+  try {
+    return window.location.hash.length > 1 ? decodeURIComponent(window.location.hash.slice(1)) : '';
+  } catch (error) {
+    return '';
+  }
+})();
 
 const root = document.documentElement;
 const mount = document.getElementById('spiralMount');
@@ -117,7 +126,10 @@ const statusEl = document.getElementById('helixStatus');
 const heroEl = document.getElementById('home');
 const cardEls = cardsLayer ? [...cardsLayer.querySelectorAll('[data-card]')] : [];
 const cardIds = cardEls.map((card) => card.dataset.card || card.id);
-const sectionIds = ['home', ...cardIds];
+/* the nav section each card belongs to: individual project cards carry
+   data-section="projects", inspiration cards data-section="inspiration". */
+const cardSections = cardEls.map((card, index) => card.dataset.section || cardIds[index]);
+const sectionIds = ['home', ...new Set(cardSections)];
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -224,12 +236,6 @@ function buildTones(p) {
       c: mixRgb(night, mauve, 0.42),
       radial: 1,
     },
-    devlog: {
-      a: mixRgb(night, mauve, 0.38),
-      b: mixRgb(night, mauve, 0.55),
-      c: mixRgb(night, mauve, 0.46),
-      radial: 0,
-    },
     inspiration: {
       a: mixRgb(mauve, lilac, 0.30),
       b: lilac,
@@ -245,14 +251,14 @@ function buildTones(p) {
   };
 }
 
-const TONE_FALLBACK_KEYS = ['home', 'about', 'projects', 'devlog', 'inspiration', 'contact'];
-
-function toneKeyForCard(id, index) {
-  const key = String(id || '').toLowerCase();
+function toneKeyForCard(el, index) {
+  /* group section first (projects / inspiration), then the single card id */
+  const section = String(el.dataset.section || '').toLowerCase();
+  const id = String(el.dataset.card || el.id || '').toLowerCase();
+  const key = section || id;
   if (key === 'home') return 'home';
   if (key === 'about') return 'about';
   if (key === 'projects' || key.startsWith('project') || key.startsWith('work')) return 'projects';
-  if (key === 'devlog') return 'devlog';
   if (key === 'inspiration' || key === 'inspo' || key.startsWith('inspo')) return 'inspiration';
   if (key === 'contact' || key === 'message' || key === 'guestbook') return 'contact';
   return index % 2 === 0 ? 'home' : 'inspiration';
@@ -335,8 +341,7 @@ function paintFallbackTones() {
   };
   paint(heroEl, tones.home, 'home');
   cardEls.forEach((el, index) => {
-    const id = el.dataset.card || el.id;
-    const key = toneKeyForCard(id, index);
+    const key = toneKeyForCard(el, index);
     paint(el, tones[key], key);
   });
 }
@@ -384,6 +389,7 @@ function markFallback() {
   resetCards();
   root.dataset.helix = 'fallback';
   paintFallbackTones();
+  document.dispatchEvent(new CustomEvent('site:helixfallback'));
 }
 
 function reduceMotionQuery() {
@@ -772,7 +778,7 @@ function createHelix(THREE, reduceMotion) {
   const tiltAngle = Math.atan(CARD_PITCH / angleStep / RADIUS) * clamp(HELIX_TILT_MULTIPLIER, 0, 1);
   const palette = readPalette();
   const tones = buildTones(palette);
-  const toneCards = cardEls.map((el, index) => tones[toneKeyForCard(el.dataset.card || el.id, index)]);
+  const toneCards = cardEls.map((el, index) => tones[toneKeyForCard(el, index)]);
 
   /* --- item layout: fixed world positions along the helix --- */
   const items = cardEls.map((el, index) => {
@@ -1631,11 +1637,31 @@ function createHelix(THREE, reduceMotion) {
 
     if (nextActive !== activeIndex) {
       activeIndex = nextActive;
-      const id = activeIndex >= 0 ? cardIds[activeIndex] : 'home';
-      if (id !== activeSection) {
-        activeSection = id;
-        if (statusEl) statusEl.textContent = id === 'home' ? 'home' : `section: ${id}`;
-        document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id } }));
+      /* the active nav section is the card's group (e.g. every project card
+         announces "projects"); the active card itself is tracked separately */
+      const section = activeIndex >= 0 ? cardSections[activeIndex] : 'home';
+      if (section !== activeSection) {
+        activeSection = section;
+        if (statusEl) statusEl.textContent = section === 'home' ? 'home' : `section: ${section}`;
+        document.dispatchEvent(new CustomEvent('site:sectionchange', { detail: { id: section } }));
+        /* keep the URL hash in step with the camera (replace, never push) */
+        try {
+          if (location.hash !== `#${section}`) history.replaceState(null, '', `#${section}`);
+        } catch (error) {
+          /* file: or sandboxed contexts may forbid history updates */
+        }
+      } else {
+        /* moving between cards in one section keeps the URL on that section
+           (or on the card itself while it is the active deep-linked card) */
+        const cardId = activeIndex >= 0 ? cardIds[activeIndex] : '';
+        const currentHash = location.hash.length > 1 ? location.hash.slice(1) : '';
+        if (currentHash && currentHash !== section && currentHash !== cardId) {
+          try {
+            history.replaceState(null, '', `#${section}`);
+          } catch (error) {
+            /* file: or sandboxed contexts may forbid history updates */
+          }
+        }
       }
     }
 
@@ -1683,9 +1709,11 @@ function createHelix(THREE, reduceMotion) {
   function updateDebugHud() {
     if (!debugPanel || !debugMode) return;
     const deg = (((camAngle * 180) / Math.PI) % 360 + 360) % 360;
+    const activeCard = activeIndex >= 0 ? cardIds[activeIndex] : 'home';
+    const group = activeSection && activeSection !== activeCard ? ` (${activeSection})` : '';
     const text =
       `camera ${deg.toFixed(1)}° · height ${camHeight.toFixed(2)} / ${totalHeight.toFixed(2)} · ` +
-      `progress ${camProgress.toFixed(3)} · active ${activeSection}`;
+      `progress ${camProgress.toFixed(3)} · active ${activeCard}${group}`;
     if (text !== lastHudText) {
       lastHudText = text;
       debugPanel.textContent = text;
@@ -1856,7 +1884,10 @@ function createHelix(THREE, reduceMotion) {
   function targetForId(id) {
     if (!id) return null;
     if (id === 'home') return 0;
-    const cardIndex = cardIds.indexOf(id);
+    /* a card id (e.g. "project-sidequest") lands on that card; a nav section
+       (e.g. "projects") lands on the first card in that group */
+    let cardIndex = cardIds.indexOf(id);
+    if (cardIndex < 0) cardIndex = cardSections.indexOf(id);
     if (cardIndex >= 0) return helixScrollStart + items[cardIndex].u * stepPx;
     return null;
   }
@@ -1927,6 +1958,7 @@ function createHelix(THREE, reduceMotion) {
     debugPanel = null;
     root.dataset.helix = 'fallback';
     paintFallbackTones();
+    document.dispatchEvent(new CustomEvent('site:helixfallback'));
   }
 
   function dispose(restore = true) {
@@ -2025,7 +2057,10 @@ function createHelix(THREE, reduceMotion) {
         cardsAlpha: state.cardsAlpha,
         activeIndex,
         activeSection,
+        activeCard: activeIndex >= 0 ? cardIds[activeIndex] : null,
         frontCard: activeIndex >= 0 ? cardEls[activeIndex]?.id || null : null,
+        cards: cardIds,
+        cardSections,
         sectionIds,
         pxPerUnit,
         perspectivePx,
@@ -2126,16 +2161,18 @@ function createHelix(THREE, reduceMotion) {
     try {
       layout();
       currentY = targetY;
+
+      /* jump to a deep-linked card before the first draw so the camera starts
+         there instead of drawing at the hero and overwriting the hash */
+      if (INITIAL_HASH_ID && targetForId(INITIAL_HASH_ID) !== null) {
+        goToSection(INITIAL_HASH_ID, { instant: true, keepHash: true });
+      }
+
       draw(performance.now());
       firstFrameDone = true;
       mount.querySelectorAll('svg').forEach((svg) => svg.remove());
       root.classList.remove('helix-pending');
       root.dataset.helix = 'ready';
-
-      const hashId = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : '';
-      if (hashId && targetForId(hashId) !== null) {
-        goToSection(hashId, { instant: true, keepHash: true });
-      }
       document.dispatchEvent(new CustomEvent('site:helixready', { detail: { config: api.config } }));
       startLoop();
     } catch (error) {

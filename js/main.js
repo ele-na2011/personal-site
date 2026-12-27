@@ -17,6 +17,8 @@
   const navLinks = [...document.querySelectorAll('[data-nav-link]')];
   const sections = [...document.querySelectorAll('[data-section]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  /* captured before the helix replaces the hash with the active section */
+  const initialHash = window.location.hash;
 
   /* ------------------------------------------------------------------------
      Mobile navigation
@@ -114,6 +116,19 @@
     }
   }
 
+  /* a section id can live on one element or be shared by a group of cards
+     (e.g. every project card carries data-section="projects") */
+  function resolveSectionTarget(id) {
+    if (!id) return null;
+    const byId = document.getElementById(id);
+    if (byId) return byId;
+    return sections.find((el) => el.dataset.section === id) || null;
+  }
+
+  function sectionKey(el) {
+    return (el && (el.dataset.section || el.id)) || '';
+  }
+
   function updateActiveSection() {
     if (!sections.length) return;
     /* In helix mode js/helix.js owns the active section and announces it. */
@@ -128,7 +143,7 @@
     const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     if (atBottom) active = sections[sections.length - 1];
 
-    setActiveSection(active.id, true);
+    setActiveSection(sectionKey(active), true);
   }
 
   /* helix.js announces section changes while the card ring is active */
@@ -185,7 +200,14 @@
      ------------------------------------------------------------------------ */
 
   function initDeepLink() {
-    if (!location.hash || location.hash.length < 2 || !root.classList.contains('has-initial-hash')) return;
+    if (!initialHash || initialHash.length < 2 || !root.classList.contains('has-initial-hash')) return;
+
+    let initialId = initialHash.slice(1);
+    try {
+      initialId = decodeURIComponent(initialId);
+    } catch (error) {
+      /* keep raw fragment if it is not valid percent-encoding */
+    }
 
     let cancelled = false;
     let aligned = false;
@@ -205,10 +227,19 @@
         root.classList.remove('has-initial-hash');
         return;
       }
+
+      /* the 3D helix takes over deep links once its first frame is up; until
+         then (or if it falls back) leave the page alone so we never scroll
+         the fixed stage into a random position */
+      const helixTakingOver =
+        root.classList.contains('helix-mode') ||
+        root.classList.contains('helix-pending') ||
+        root.dataset.helix === 'ready';
+      if (helixTakingOver && !window.elenaHelix?.ready) return;
+
       aligned = true;
-      const id = decodeURIComponent(location.hash.slice(1));
-      const target = document.getElementById(id);
-      if (root.classList.contains('helix-mode') && window.elenaHelix?.goToSection?.(id, { instant: true })) {
+      const target = resolveSectionTarget(initialId);
+      if (root.classList.contains('helix-mode') && window.elenaHelix?.goToSection?.(initialId, { instant: true })) {
         /* helix.js handles the pinned card-ring scroll position */
       } else if (target) {
         target.scrollIntoView({ block: 'start' });
@@ -219,6 +250,10 @@
 
     const schedule = () => window.requestAnimationFrame(align);
 
+    /* resume once the helix either draws its first frame or gives up */
+    document.addEventListener('site:helixready', align);
+    document.addEventListener('site:helixfallback', align);
+
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(schedule);
     }
@@ -227,7 +262,7 @@
     } else {
       window.addEventListener('load', schedule, { once: true });
     }
-    window.setTimeout(align, 2500);
+    window.setTimeout(schedule, 2500);
   }
 
   initDeepLink();
@@ -236,27 +271,46 @@
      Keep hash navigation tidy when clicking the current section
      ------------------------------------------------------------------------ */
 
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      const hash = link.getAttribute('href');
-      if (!hash || hash === '#') return;
+  /* delegated so links added after this script (SVG spiral notes, generated
+     cards, overlay links) are handled too */
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!hash || hash === '#') return;
+    const id = decodeURIComponent(hash.slice(1));
 
-      /* in helix mode, section links drive the pinned stage instead of native
-         fragment scrolling to an absolutely positioned card */
-      if (root.classList.contains('helix-mode') && hash.length > 1) {
-        const id = decodeURIComponent(hash.slice(1));
-        if (window.elenaHelix?.goToSection?.(id)) {
-          event.preventDefault();
-          return;
+    /* in helix mode, section links drive the pinned stage instead of native
+       fragment scrolling to an absolutely positioned card */
+    if (root.classList.contains('helix-mode') && id) {
+      if (window.elenaHelix?.goToSection?.(id)) {
+        event.preventDefault();
+        return;
+      }
+    }
+
+    const target = resolveSectionTarget(id);
+    if (!target) return;
+
+    /* a grouped section (#projects = several cards) has no element of its own:
+       scroll to the first card in the group instead of letting the browser
+       ignore the fragment */
+    if (document.getElementById(id) !== target) {
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      if (history.replaceState) {
+        try {
+          history.replaceState(null, '', hash);
+        } catch (error) {
+          /* ignore history restrictions */
         }
       }
+      return;
+    }
 
-      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-      if (!target) return;
-      if (history.replaceState && location.hash === hash) {
-        history.replaceState(null, '', hash);
-      }
-    });
+    if (history.replaceState && location.hash === hash) {
+      history.replaceState(null, '', hash);
+    }
   });
 
   /* ------------------------------------------------------------------------
