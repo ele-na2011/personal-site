@@ -20,56 +20,64 @@
    ========================================================================== */
 
 window.siteContent = {
+  intro: [{
+    id: 'intro',
+    title: "projects",
+    year: 'onwards!',
+    teaser: "a collection of things i've been working on",
+    preview: "some things i've made, some things i've tried, and a few ideas that made it out of my head"
+  }],
+
   projects: [
+
     {
       id: 'sidequest',
       title: 'sidequest',
       year: '2026',
-      teaser: 'nonprofit magazine specifically for teens & students',
+      teaser: 'making opportunities more accessible to canadian youth',
       preview:
-        'a hub for canadian youth: internships, scholarships, networking, and a magazine written by students.',
+        'a youth-led nonprofit magazine and network connecting canadian students with opportunities, resources, and each other.',
       sections: [
         {
-          heading: 'the problem',
+          heading: 'where it started',
           html:
-            '<p>there are a LOT of opportunities out there for motivated students, but somehow only a select fraction of teens have access. in the US, there are numerous media outlets that keep track of and post about internships, scholarships, and more, while canadians seem to have...nothing</p>',
+            'there are countless opportunities available to students, from internships and scholarships to competitions and networking events. however, finding them is often a challenge in itself. while the US has several established platforms dedicated to sharing these resources, canadian students have far fewer centralized spaces to turn to. i co-founded sidequest with the hope of changing that.',
         },
         {
-          heading: 'the solution',
+          heading: 'what we do',
           html:
-            '<p>a hub dedicated specifically for the youth of canada, complete with networking opportunities and chances to express their own opinions. available in the form of magazine, or online network</p>',
+            'sidequest is a youth-led nonprofit publication and online community dedicated to making opportunities more accessible to canadian students. alongside sharing internships, scholarships, and other resources, our magazine gives students a platform to explore their interests, share their perspectives, and connect with others.',
         },
         {
-          heading: 'progress',
+          heading: 'little milestones',
           html:
-            '<ul><li>07/30/2026 - assembled full executive team</li><li>08/01/2026 - first full executive meeting</li></ul>',
+            '07/30/2026 - assembled our executive team\n08/01/2026 - held our first full executive meeting\ngrew our publication to over 60 readers\nsecured an upcoming feature in halton news\nbegan preparing for a booth at a fellow nonprofit’s gala',
         },
         {
-          heading: 'what i&rsquo;m learning',
+          heading: 'behind the scenes',
           html:
-            '<p>running nonprofits are a lot of work, from organizing meetings to making sure 20 something executives all get along...</p>',
+            'building sidequest has taught me that bringing an idea to life involves much more than simply having a vision. from coordinating a team of over 20 executives to managing meetings, communication, and the many details behind a growing publication, there has been plenty to learn along the way. i am especially grateful to my co-founder hargun, whose dedication has made this possible.',
         },
       ],
       links: [],
     },
+
     {
       id: 'inkless',
       title: 'inkless (hack the valley 11)',
       year: '2026',
-      teaser: 'write on anything :))',
+      teaser: 'a drawing tablet, minus the tablet',
       preview:
-        'a computer-vision drawing app that tracks a green LED to save what you write on any surface to a doc.',
+        'a computer vision-based drawing app that turns an LED and a camera into a way to write on almost any surface.',
       sections: [
         {
-          heading: 'the problem',
+          heading: 'where it started',
           html:
-            '<p>i&#x27;ve always wanted a drawing tablet, but they&#x27;re expensive. so my team and i came up with inkless, a computer vision-based drawing app that tracks a green LED to track your hand movements in order to save your writing on any surface to a doc, which you can export to your google drive.</p>',
+            'i have always wanted a drawing tablet, but they can be expensive. at hack the valley 11, my team and i decided to explore a more accessible alternative. inkless uses computer vision to track a green LED as you write on a surface, translating those movements into digital writing that can be saved to a document and exported to google drive. what began as a fairly simple idea turned into a project that was both challenging and genuinely fun to build. special thanks to alyah, keshia, and rinnah for making the experience such a memorable one :)',
         },
-        { heading: 'stack', html: '<p>python, yolov8, html/css/js</p>' },
         {
-          heading: 'progress',
-          html:
-            '<ul><li>10/16/2026 - environment setup done</li><li>10/17/2026 - ui designed, stack decided</li><li>10/18/2026 - yolov8 model trained, testing and debugging</li><li>10/18/2026 - final touches, devpost submission</li></ul>',
+          heading: 'made with',
+          html: 'python, yolov8, html/css/js',
         },
       ],
       links: [
@@ -78,23 +86,23 @@ window.siteContent = {
         { label: 'github repo', href: 'https://github.com/ele-na2011/i-want-a-drawing-tablet-but-im-broke' },
       ],
     },
+
     {
       id: 'daydream-village',
       title: 'daydream village (sunbeam toronto)',
       year: '2026',
-      teaser: 'collaborate with others to create the perfect little town',
+      teaser: 'a little town built around a perfect day',
       preview:
-        'a collaborative little town built in one day for sunbeam toronto\u2019s \u201cperfect day\u201d theme.',
+        'a collaborative online town where everyone can contribute a little something to someone else’s perfect day.',
       sections: [
         {
-          heading: 'theme and idea',
+          heading: 'the idea',
           html:
-            '<p>the theme was &#x27;perfect day&#x27;, and our team decided to create a little town where people collaborated across the internet to provide the perfect day through certain actions</p>',
+            'the theme for sunbeam toronto was "perfect day", which got us thinking about what that might look like if everyone could contribute to it. our team created a small online town where people could collaborate through different actions, each adding something to a shared experience. built in just one day, this project was a fun opportunity to experiment with interactive design and collaboration. thank you to alyah and shreemayi for making it possible.',
         },
         {
-          heading: 'progress',
-          html:
-            '<ul><li>08/23/2026 - coded the entire game in 1 day, with a team of 3</li></ul>',
+          heading: 'made with',
+          html: 'html, css, javascript',
         },
       ],
       links: [
@@ -102,23 +110,23 @@ window.siteContent = {
         { label: 'github repo', href: 'https://github.com/ele-na2011/perfect-day' },
       ],
     },
+
     {
       id: 'mythicalos',
       title: 'mythicalOS (stardance)',
       year: '2026',
-      teaser: 'mythical-themed web operating system',
+      teaser: 'a little magic for your desktop',
       preview:
-        'a mythical-themed web operating system with a desktop, taskbar, apps, and a hidden easter egg.',
+        'a mythical-themed web operating system inspired by childhood imagination, complete with a desktop, taskbar, and apps.',
       sections: [
         {
-          heading: 'what it is',
+          heading: 'a childhood daydream',
           html:
-            '<p>a mythical-themed web operating system, with a desktop, taskbar, numerous apps, as well as a hidden easter egg feature.</p>',
+            'this project was inspired by everything my younger self believed in: mystical waterfalls, imaginary worlds, and all the impossible things i would see in dramas (humans can fly, trust). i wanted to bring a little of that imagination into something interactive and useful. the result was mythicalOS, a web-based operating system that combines a fantasy-inspired interface with familiar desktop features.',
         },
         {
-          heading: 'progress',
-          html:
-            '<ul><li>06/25/2026 - started the project</li><li>06/30/2026 - ship #1, also known as elenaOS was published</li><li>08/20/2026 - rebrand to mythicalOS, with a new theme and new features</li><li>09/15/2026 - added new features and improvements</li></ul>',
+          heading: 'made with',
+          html: 'html, css, javascript',
         },
       ],
       links: [
@@ -126,52 +134,28 @@ window.siteContent = {
         { label: 'github repo', href: 'https://github.com/ele-na2011/mythicalOS' },
       ],
     },
-    {
-      id: 'no-school',
-      title: 'no.school (snowglobe/voyage)',
-      year: '2026-2027',
-      teaser: 'study/life organization dashboard',
-      preview:
-        'a study dashboard with shared to-do lists, a pomodoro timer, keyboard asmr, and rain sounds.',
-      sections: [
-        {
-          heading: 'what it is',
-          html:
-            '<p>a study dashboard that incorporates the best of everything i use, from to-do lists shared with friends to keyboard asmr and rain sounds, i made it with the intention of being everything i ever need for studying.</p>',
-        },
-        {
-          heading: 'progress',
-          html:
-            '<ul><li>08/30/2026 - initial commit</li><li>09/06/2026 - v1 pomodoro timer was shipped to hackclub snowglobe</li><li>12/17/2026 - added to-do list feature, started work to make it a study dashboard</li></ul>',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://noschool.xyz' },
-        { label: 'github repo', href: 'https://github.com/ele-na2011/pomodoro-timer/' },
-      ],
-    },
+
     {
       id: 'urban-forest',
       title: 'urban forest (hack the ridge 11)',
       year: '2026',
-      teaser: 'flag useless spots to help the planet',
+      teaser: 'giving forgotten spaces a second chance',
       preview:
-        'an interactive map for flagging abandoned spaces so communities can turn them into climate projects.',
+        'an interactive map for identifying unused spaces and exploring how they could become community climate projects.',
       sections: [
         {
-          heading: 'what it is',
+          heading: 'where it started',
           html:
-            '<p>an interactive web application that allows users to flag and report useless or abandoned spaces in their community, and allowing others to review, monitor, and eventually claim these spaces to create climate projects</p>',
+            'back in elementary school, i was part of our climate action team, where we worked on projects to improve our local environment. one of the challenges we kept running into was finding suitable spaces to bring our ideas to life. years later, that experience inspired urban forest, an interactive web application where users can flag abandoned or underused spaces in their communities. others can then review, monitor, and potentially claim these locations for climate-related projects.',
         },
         {
-          heading: 'progress',
+          heading: 'what i took away',
           html:
-            '<ul><li>12/06/2026 - hackathon, pitch, and submission</li></ul>',
+            'this was my third hackathon, but my first time leading a team whose members had less experience than i did. balancing development, troubleshooting, and helping others learn within a limited timeframe taught me a great deal about communication and patience. i also came away with a better understanding of how different hackathons approach judging and evaluation. thank you to robert, kayden, and pratyush for seeing the project through with me.',
         },
         {
-          heading: 'what i learned',
-          html:
-            '<p>this was my third hackathon ever, but it was my first time leading a full team less experienced than i was. this really taught me a lot about how to effectively lead and teach others, all with the impending time crunch. there was also a hard-learned lesson about how hackathons aren&#x27;t always fair and there are different standards to hackathons.</p>',
+          heading: 'made with',
+          html: 'next.js, react, css, vercel, openstreetmap',
         },
       ],
       links: [
@@ -179,6 +163,100 @@ window.siteContent = {
         { label: 'github repo', href: 'https://github.com/robert-tester11/urban-forest' },
       ],
     },
+
+    {
+      id: 'no-school',
+      title: 'no.school (snowglobe/voyage)',
+      year: '2026-2027',
+      teaser: 'a more thoughtful space for studying',
+      preview:
+        'a study dashboard bringing together shared to-do lists, a pomodoro timer, keyboard sounds, and ambient rain.',
+      sections: [
+        {
+          heading: 'the idea',
+          html:
+            'i have a habit of opening far too many tabs whenever i sit down to study. between keeping track of assignments, setting timers, and finding the right background sounds, staying organized can become a task of its own. no.school grew out of the idea of bringing everything i regularly use into one place. with shared to-do lists, a pomodoro timer, keyboard asmr, and rain sounds, it is my attempt at creating a study space that feels both practical and comfortable to use.',
+        },
+      ],
+      links: [
+        { label: 'demo', href: 'https://noschool.xyz' },
+        { label: 'github repo', href: 'https://github.com/ele-na2011/pomodoro-timer/' },
+      ],
+    },
+
+    {
+      id: 'deca',
+      title: 'woss deca',
+      year: '2026-2027',
+      teaser: 'sharing what i’ve learned through competition',
+      preview:
+        'teaching around 30 students each week about business, marketing, and the art of presenting an idea.',
+      sections: [
+        {
+          heading: 'a different side of deca',
+          html:
+            'after competing in two very different events, i developed a habit of reflecting on every presentation and exam: what went well, what could have been stronger, and what i would approach differently next time. through woss deca, i have had the opportunity to turn those reflections into lessons for other students. every wednesday, i teach marketing competitors the concepts and skills relevant to their oral events, while also independently managing our virtual events cluster. teaching has given me a new appreciation for how much thought goes into explaining something clearly, especially when everyone learns a little differently.',
+        },
+      ],
+      links: [
+        { label: 'insta @wossdeca', href: '' },
+      ],
+    },
+
+    {
+      id: 'vex',
+      title: 'vex robotics',
+      year: '2025-2027',
+      teaser: 'two seasons of building, documenting, and learning',
+      preview:
+        'from 8433V to 8433X, a look into my experiences with vex robotics, both on and off the field.',
+      sections: [
+        {
+          heading: '8433V | push back',
+          html:
+            'my first season of vex robotics was a little bit of everything. alongside contributing to the build and scouting efforts, i took the lead on our engineering notebook and helped document the decisions, challenges, and progress behind our robot. at provincials, i also led our team’s interview efforts. despite being new to vex and not holding the title of team captain, i found opportunities to take initiative and contribute wherever i could.',
+        },
+        {
+          heading: '8433X | override',
+          html:
+            'this season, my focus has shifted primarily toward the engineering notebook, where i continue documenting our design process and the work that goes into each iteration. as we begin attending competitions, i also hope to contribute to scouting efforts and apply what i learned from my first season.',
+        },
+        {
+          heading: "what i've learned",
+          html:
+            'robotics has taught me that there is much more to a successful team than the robot itself. from communicating design decisions to preparing for interviews and understanding other teams on the field, every part of the process matters. perhaps my biggest takeaway has been that leadership is not always about having a title, but about recognizing where you can contribute and taking the initiative to do so.',
+        },
+      ],
+      links: [],
+    },
+
+    {
+      id: 'robotics club',
+      title: 'robotics fundraising',
+      year: '2026-2027',
+      teaser: 'leading a team to raise over $11,000',
+      preview:
+        'from cold emails to community events, the story of how our team raised over $11,000 to support our robotics season.',
+      sections: [
+        {
+          heading: 'an unexpected beginning',
+          html:
+            'after an unsuccessful attempt at becoming team captain, i took on a leadership role within our robotics business team. fundraising was unfamiliar territory, especially since i had few connections to begin with. however, knowing how much a lack of funding could limit our season, i was determined to make a difference. i began reaching out to local businesses, developing sponsorship materials, and reconnecting with previous supporters. what started as a summer of cold emails gradually became a much larger effort, with our team raising over $11,000, including approximately $7,000–$8,000 through my own fundraising efforts.',
+        },
+        {
+          heading: 'beyond the inbox',
+          html:
+            'in may, i organized our participation in a local youth vendor market, bringing together volunteers to create and sell merchandise in support of our team. beyond fundraising, the event gave us an opportunity to connect with our community. we met former woss students, spoke with local residents, and learned about organizations such as rotary club and lions club that could potentially support our work. it reminded me that building relationships can be just as valuable as securing funding.',
+        },
+        {
+          heading: 'what i took away',
+          html:
+            'this experience changed the way i understood leadership. i initially hesitated to reach out to people i knew because i worried about asking too much of others. over time, i learned that fundraising is not simply about requesting support, but about communicating a purpose people can believe in. more importantly, i learned that making a meaningful contribution does not always require the position i originally envisioned for myself.',
+        },
+      ],
+      links: [],
+    },
+
   ],
 
   /* ------------------------------------------------------------------------
@@ -191,19 +269,19 @@ window.siteContent = {
      full list in the overlay. Add `group: 'reads'` etc. later if you want
      grouped subsections again.
      ------------------------------------------------------------------------ */
-  inspiration: {
+inspiration: {
     title: 'inspirations',
-    kicker: 'inspirations · template',
+    kicker: 'inspirations',
     lede: 'the full inspo list is being rewritten — here are a couple of entries for now.',
     entries: [
       {
-        title: 'placeholder inspiration',
-        note: 'swap this for a person, read, song, or show — one line on why it matters.',
+        title: 'tchaikovsky violin concerto no.35 in d major',
+        note: 'the piece i made this entire website on, it consistently reminds me of what i could achieve if i just tried a bit more.',
       },
       {
-        title: 'another placeholder',
-        note: 'copy this object for each new entry, or rewrite this file however you like.',
+        title: 'yoon jeonghan',
+        note: 'not even my bias, but he taught me a lot about mindset, thinking, and how to truly try my best.',
       },
     ],
   },
-};
+}

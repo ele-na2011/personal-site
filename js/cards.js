@@ -59,7 +59,7 @@
         <div class="helix-card__scroll">
           <div class="entry-card">
             <p class="entry-card__meta">
-              <span class="entry-card__kicker">project ${pad(index + 1)} / ${pad(total)}</span>
+              <span class="entry-card__kicker">project</span>
               <span class="entry-card__year">${escapeHtml(project.year || '')}</span>
             </p>
             <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(project.title)}</h2>
