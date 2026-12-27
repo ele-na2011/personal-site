@@ -214,7 +214,7 @@ window.siteContent = {
         {
           heading: '8433V | push back',
           html:
-            'my first season of vex robotics was a little bit of everything. alongside contributing to the build and scouting efforts, i took the lead on our engineering notebook and helped document the decisions, challenges, and progress behind our robot. at provincials, i also led our team’s interview efforts. despite being new to vex and not holding the title of team captain, i found opportunities to take initiative and contribute wherever i could.',
+            'my first season of vex robotics was a little bit of everything. alongside contributing to the build and scouting efforts, i took the lead on our engineering notebook and helped document the decisions, challenges, and progress behind our robot. at provincials, i also led our team’s interview efforts. despite being new to vex i found opportunities to take initiative and contribute wherever i could.',
         },
         {
           heading: '8433X | override',
@@ -241,7 +241,7 @@ window.siteContent = {
         {
           heading: 'an unexpected beginning',
           html:
-            'after an unsuccessful attempt at becoming team captain, i took on a leadership role within our robotics business team. fundraising was unfamiliar territory, especially since i had few connections to begin with. however, knowing how much a lack of funding could limit our season, i was determined to make a difference. i began reaching out to local businesses, developing sponsorship materials, and reconnecting with previous supporters. what started as a summer of cold emails gradually became a much larger effort, with our team raising over $11,000, including approximately $7,000–$8,000 through my own fundraising efforts.',
+            'when i took on a leadership role within our robotics business team, fundraising was unfamiliar territory, especially since i had few connections to begin with. however, knowing how much a lack of funding could limit our season, i was determined to make a difference. i began reaching out to local businesses, developing sponsorship materials, and reconnecting with previous supporters. what started as a summer of cold emails gradually became a much larger effort, with our team raising over $11,000, including approximately $7,000–$8,000 through my own fundraising efforts.',
         },
         {
           heading: 'beyond the inbox',
