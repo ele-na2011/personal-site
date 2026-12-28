@@ -1,9 +1,8 @@
 /* ==========================================================================
    elena yang — the twilight score
    Programmatically draws a five-line staff curled into a spiral (treble clef,
-   bar lines, rests, notes and sparkles). Notes link to page sections, the
-   whole score reacts gently to scroll, and an optional Web Audio tone plays
-   only after the visitor explicitly turns sound on.
+   bar lines, rests, notes and sparkles). Notes link to page sections and the
+   whole score reacts gently to scroll. (Background music lives in js/audio.js.)
    ========================================================================== */
 
 (function () {
@@ -39,15 +38,6 @@
     projects: '02 · projects',
     inspiration: '03 · inspiration',
     contact: '04 · contact',
-  };
-
-  /* soft G major pentatonic-ish tones, one per section */
-  const NOTE_HZ = {
-    home: 392.0,
-    about: 440.0,
-    projects: 493.88,
-    inspiration: 587.33,
-    contact: 659.25,
   };
 
   /* ------------------------------------------------------------------------
@@ -318,95 +308,4 @@
   reduceMotion.addEventListener?.('change', applyScrollReaction);
   readProgress();
   applyScrollReaction();
-
-  /* ------------------------------------------------------------------------
-     Optional soft sound — muted by default, Web Audio created on first turn-on
-     ------------------------------------------------------------------------ */
-
-  const soundToggle = document.getElementById('soundToggle');
-  const soundLabel = soundToggle ? soundToggle.querySelector('.sound-toggle__label') : null;
-  const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  let audioCtx = null;
-  let soundOn = false;
-
-  function ensureAudio() {
-    if (!AudioEngine) return null;
-    if (!audioCtx) {
-      try {
-        audioCtx = new AudioEngine();
-      } catch (error) {
-        return null;
-      }
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  }
-
-  function playTone(frequency) {
-    if (!soundOn) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.exponentialRampToValueAtTime(0.075, now + 0.045);
-    master.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
-    master.connect(ctx.destination);
-
-    const fundamental = ctx.createOscillator();
-    fundamental.type = 'sine';
-    fundamental.frequency.setValueAtTime(frequency, now);
-    fundamental.connect(master);
-    fundamental.start(now);
-    fundamental.stop(now + 1.65);
-
-    const shimmer = ctx.createGain();
-    shimmer.gain.setValueAtTime(0.0001, now);
-    shimmer.gain.exponentialRampToValueAtTime(0.018, now + 0.05);
-    shimmer.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-    shimmer.connect(ctx.destination);
-
-    const harmonic = ctx.createOscillator();
-    harmonic.type = 'triangle';
-    harmonic.frequency.setValueAtTime(frequency * 2, now);
-    harmonic.connect(shimmer);
-    harmonic.start(now);
-    harmonic.stop(now + 1.2);
-  }
-
-  function syncSoundControl() {
-    if (!soundToggle) return;
-    soundToggle.setAttribute('aria-pressed', String(soundOn));
-    if (soundLabel) soundLabel.textContent = soundOn ? 'sound on' : 'sound off';
-    soundToggle.title = soundOn
-      ? 'Mute the soft notes'
-      : 'Play a soft tone when a measure is chosen';
-  }
-
-  if (soundToggle) {
-    if (!AudioEngine) {
-      soundToggle.disabled = true;
-      soundToggle.title = 'Sound is not supported in this browser';
-      if (soundLabel) soundLabel.textContent = 'no sound';
-    } else {
-      syncSoundControl();
-      soundToggle.addEventListener('click', () => {
-        soundOn = !soundOn;
-        syncSoundControl();
-        if (soundOn) {
-          ensureAudio();
-          playTone(440);
-        }
-      });
-    }
-  }
-
-  noteNodes.forEach((node, id) => {
-    node.addEventListener('click', () => {
-      if (soundOn) playTone(NOTE_HZ[id] || 440);
-    });
-  });
 })();

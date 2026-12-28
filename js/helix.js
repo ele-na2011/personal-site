@@ -583,7 +583,18 @@ function makeNoteTexture(THREE, spec) {
     ctx.font = '78px "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(accidental === 'flat' ? '\u266D' : '\u266F', x, y);
+    const glyph = accidental === 'flat' ? '\u266D' : accidental === 'natural' ? '\u266E' : '\u266F';
+    ctx.fillText(glyph, x, y);
+    ctx.restore();
+  };
+
+  const dotMark = (x, y) => {
+    if (!spec.dotted) return;
+    ctx.save();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, TAU);
+    ctx.fill();
     ctx.restore();
   };
 
@@ -602,6 +613,7 @@ function makeNoteTexture(THREE, spec) {
       ctx.closePath();
       ctx.fill();
     }
+    dotMark(open ? 196 : 186, hy + (open ? 0 : 2));
   };
 
   if (kind === 'clef') {
@@ -659,6 +671,7 @@ function makeNoteTexture(THREE, spec) {
     ctx.lineTo(112, 64);
     ctx.closePath();
     ctx.fill();
+    dotMark(226, 158);
   } else {
     single(false, false);
   }
@@ -674,7 +687,7 @@ function makeNoteTexture(THREE, spec) {
 /* Long strip drawn like a real score: five staff lines, bar lines and clefs,
    with a faint paper body. Tinted by the ribbon shader so it lives in the
    palette and depth-fades with the rest of the helix. */
-function makeRibbonTexture(THREE, maxAnisotropy) {
+function makeRibbonTexture(THREE, maxAnisotropy, keySharps = 0) {
   const W = 2048;
   const H = 256;
   const canvas = document.createElement('canvas');
@@ -719,6 +732,16 @@ function makeRibbonTexture(THREE, maxAnisotropy) {
   ctx.font = '168px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
   ctx.fillText('\u{1D11E}', 74, mid + 6);
 
+  /* key signature: sharp glyphs on the score's two sharp lines (F# top, C# space) */
+  if (keySharps > 0) {
+    const sharpSlots = [mid - 2 * CONFIG.staffSpacing * pxPerWorld, mid - 0.5 * CONFIG.staffSpacing * pxPerWorld,
+      mid + 1.5 * CONFIG.staffSpacing * pxPerWorld, mid + 3 * CONFIG.staffSpacing * pxPerWorld];
+    ctx.font = '74px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "DejaVu Sans", serif';
+    for (let i = 0; i < Math.min(keySharps, sharpSlots.length); i += 1) {
+      ctx.fillText('\u266F', 132 + i * 30, sharpSlots[i] + 6);
+    }
+  }
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
@@ -733,7 +756,11 @@ function makeRibbonTexture(THREE, maxAnisotropy) {
 /* A walking melody along one ribbon. Notes are generated proportional to the
    ribbon's length; the main ribbon gets an opening treble clef and a final
    double bar line, every ribbon gets bar lines + mixed note values. */
-function buildRibbonScore(ribbon, budget, rand) {
+function buildRibbonScore(ribbon, budget, rand, score) {
+  if (ribbon.main && score) {
+    const fromScore = buildScoreRibbonNotes(ribbon, score);
+    if (fromScore.length) return fromScore;
+  }
   const span = ribbon.yMax - ribbon.yMin;
   const length = ribbon.totalTurns * TAU * ribbon.radius;
   const beats = Math.max(8, Math.round(length * CONFIG.beatsPerUnit * budget * ribbon.density));
@@ -796,6 +823,169 @@ function buildRibbonScore(ribbon, budget, rand) {
   return notes;
 }
 
+/* --------------------------------------------------------------------------
+   Score data (Tchaikovsky, Violin Concerto in D major, Op. 35)
+   assets/score.json is produced by tools/build_score.py from assets/score.pdf.
+   If it is missing (or marked placeholder), a clearly labelled D-major motif
+   with two sharps stands in, so nothing throws and the ribbon still reads.
+   -------------------------------------------------------------------------- */
+
+const SCORE_URL = (() => {
+  try {
+    return new URL('../assets/score.json', import.meta.url).href;
+  } catch (error) {
+    return 'assets/score.json';
+  }
+})();
+
+const PLACEHOLDER_SCORE = {
+  title: 'Tchaikovsky, Violin Concerto in D major, Op. 35',
+  credit: 'Tchaikovsky, Violin Concerto in D major, Op. 35',
+  placeholder: true,
+  placeholderNote: 'placeholder D-major motif (2 sharps) - no score.json was loaded',
+  clef: 'treble',
+  keySignature: { name: 'D major', sharps: 2, accidentals: ['F#', 'C#'] },
+  timeSignature: '4/4',
+  measures: [
+    { number: 1, notes: [
+      { pitch: 'D4', duration: 'quarter', beats: 1 }, { pitch: 'F#4', duration: 'quarter', beats: 1 },
+      { pitch: 'A4', duration: 'quarter', beats: 1 }, { pitch: 'D5', duration: 'quarter', beats: 1 },
+    ] },
+    { number: 2, notes: [
+      { pitch: 'D5', duration: 'half', beats: 2 }, { pitch: 'A4', duration: 'quarter', beats: 1 },
+      { pitch: 'F#4', duration: 'quarter', beats: 1 },
+    ] },
+    { number: 3, notes: [
+      { pitch: 'G4', duration: 'eighth', beats: 0.5 }, { pitch: 'A4', duration: 'eighth', beats: 0.5 },
+      { pitch: 'B4', duration: 'quarter', beats: 1 }, { pitch: 'A4', duration: 'quarter', beats: 1 },
+      { pitch: 'F#4', duration: 'quarter', beats: 1 },
+    ] },
+    { number: 4, notes: [
+      { pitch: 'E4', duration: 'quarter', beats: 1 }, { pitch: 'F#4', duration: 'quarter', beats: 1 },
+      { pitch: 'D4', duration: 'half', beats: 2 },
+    ] },
+  ],
+};
+
+async function loadScore() {
+  try {
+    const response = await fetch(SCORE_URL, { cache: 'force-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!data || !Array.isArray(data.measures) || !data.measures.length) throw new Error('empty score');
+    return data;
+  } catch (error) {
+    return PLACEHOLDER_SCORE;
+  }
+}
+
+const SCORE_LETTERS = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+
+function pitchDiatonic(pitch) {
+  const match = /^([A-G])(#|b)?(-?\d+)$/.exec(String(pitch || ''));
+  if (!match) return null;
+  return SCORE_LETTERS[match[1]] + (Number(match[3]) - 4) * 7;
+}
+
+/* Flatten the measures into an ordered, beat-timed phrase. A measure with no
+   notes (the 18-bar multi-rest) contributes a barline but no notes; grace
+   notes sit at their current beat without advancing it. Nothing is corrected:
+   every note is placed exactly as read (its `uncertain` flag is passed through). */
+function scoreTimeline(score) {
+  const measures = (score && Array.isArray(score.measures)) ? score.measures : [];
+  const events = [];
+  const bars = [];
+  let beat = 0;
+  let barIndex = 0;
+  measures.forEach((measure) => {
+    const list = Array.isArray(measure.notes) ? measure.notes : [];
+    if (!list.length) return;
+    barIndex += 1;
+    bars.push({ number: measure.number, startBeat: beat });
+    let local = 0;
+    list.forEach((ev) => {
+      const beats = Number(ev && ev.beats) > 0 ? Number(ev.beats) : 0.5;
+      const onset = beat + local;
+      events.push({
+        pitch: ev && ev.pitch ? String(ev.pitch) : null,
+        duration: ev && ev.duration ? String(ev.duration) : 'quarter',
+        beats,
+        onset,
+        barBeat: local,
+        accidental: ev && ev.accidental ? ev.accidental : '',
+        dotted: Boolean(ev && ev.dotted),
+        grace: Boolean(ev && ev.grace),
+        tie: Boolean(ev && ev.tie),
+        rest: Boolean(ev && ev.rest) || !(ev && ev.pitch),
+        uncertain: Boolean(ev && ev.uncertain),
+      });
+      if (!(ev && ev.grace)) local += beats;
+    });
+    beat += local;
+  });
+  return { events, bars, totalBeats: Math.max(1, beat) };
+}
+
+function noteKindForDuration(duration) {
+  if (duration === 'half' || duration === 'whole') return 'half';
+  if (duration === 'quarter' || duration === 'dotted-quarter') return 'quarter';
+  return 'eighth';
+}
+
+/* The main staff ribbon carries the score, in order, one pass per coil. Extra
+   ribbons keep the procedural pattern. */
+function buildScoreRibbonNotes(ribbon, score) {
+  const timeline = scoreTimeline(score);
+  const notes = [];
+  if (!timeline.events.length) return notes;
+  const span = ribbon.yMax - ribbon.yMin;
+  const padFrac = ribbon.padHeight / span;
+  const startF = Math.min(0.45, padFrac * 0.3);
+  const endF = 1 - padFrac * 0.18;
+  const passes = Math.max(4, Math.round(ribbon.totalTurns));
+  const passSpan = (endF - startF) / passes;
+  const totalBeats = timeline.totalBeats;
+
+  for (let pass = 0; pass < passes; pass += 1) {
+    const base = startF + pass * passSpan;
+    const at = (beat) => base + passSpan * (beat / totalBeats);
+    notes.push({ t: at(0), step: 0, kind: 'clef', accidental: '', ledgers: 0, ledgerSign: 1, size: 1.0 });
+    timeline.bars.forEach((bar, index) => {
+      if (index > 0) {
+        notes.push({ t: at(bar.startBeat), step: 0, kind: 'barline', accidental: '', ledgers: 0, ledgerSign: 1, size: 0.95 });
+      }
+    });
+    timeline.events.forEach((ev) => {
+      const t = at(ev.onset);
+      if (ev.rest) {
+        notes.push({ t, step: 0, kind: 'rest', accidental: '', ledgers: 0, ledgerSign: 1, size: 0.62 });
+        return;
+      }
+      const diatonic = pitchDiatonic(ev.pitch);
+      if (diatonic === null) return;
+      /* B4 = middle line = 0; a diatonic step is half a staff-line gap, so the
+         structured step (one per line gap) is stepReal / 2. */
+      const stepReal = diatonic - 6;
+      const ledgers = Math.max(0, Math.ceil((Math.abs(stepReal) - 4) / 2));
+      const kind = noteKindForDuration(ev.duration);
+      notes.push({
+        t,
+        step: stepReal / 2,
+        kind,
+        accidental: ev.accidental || '',
+        dotted: ev.dotted,
+        ledgers,
+        ledgerSign: stepReal >= 0 ? 1 : -1,
+        size: ev.grace ? 0.68 : kind === 'half' ? 0.96 : 0.86,
+        uncertain: ev.uncertain,
+      });
+    });
+  }
+  notes.push({ t: endF, step: 0, kind: 'finalBar', accidental: '', ledgers: 0, ledgerSign: 1, size: 1.05 });
+  notes.sort((a, b) => a.t - b.t);
+  return notes;
+}
+
 function makeColumnTexture(THREE) {
   const canvas = document.createElement('canvas');
   canvas.width = 96;
@@ -834,13 +1024,22 @@ function makeColumnTexture(THREE) {
    Scene
    -------------------------------------------------------------------------- */
 
-function createHelix(THREE, reduceMotion) {
+function createHelix(THREE, reduceMotion, score) {
   /* ------------------------------------------------------------------------
      Preset + performance tier
      ------------------------------------------------------------------------ */
 
   const count = Math.max(1, cardEls.length);
   const maxU = Math.max(1, count - 1);
+  const scoreInfo = score || PLACEHOLDER_SCORE;
+  const scoreKeys = scoreInfo.keySignature || {};
+  const scoreKeySharps = Number.isFinite(Number(scoreKeys.sharps)) ? Number(scoreKeys.sharps) : 0;
+  let soundOn = root.dataset.sound === 'on';
+  const onSoundChange = (event) => {
+    const detail = event && event.detail;
+    soundOn = Boolean(detail && detail.on && detail.playing);
+  };
+  document.addEventListener('site:soundchange', onSoundChange);
   const palette = readPalette();
   const tones = buildTones(palette);
   const toneCards = cardEls.map((el, index) => tones[toneKeyForCard(el, index)]);
@@ -1030,6 +1229,7 @@ function createHelix(THREE, reduceMotion) {
     uFog: { value: new THREE.Color() },
     uActiveT: { value: -10 },
     uTime: { value: 0 },
+    uSound: { value: 0 },
   };
 
   const ribbonVertex = `
@@ -1076,7 +1276,7 @@ function createHelix(THREE, reduceMotion) {
     }
   `;
 
-  const ribbonTexture = makeRibbonTexture(THREE, renderer.capabilities.getMaxAnisotropy());
+  const ribbonTexture = makeRibbonTexture(THREE, renderer.capabilities.getMaxAnisotropy(), scoreKeySharps);
   if (ribbonTexture) sharedTextures.push(ribbonTexture);
 
   /* --- soft central column glow, sitting behind the coil --- */
@@ -1142,6 +1342,8 @@ function createHelix(THREE, reduceMotion) {
     uniform float uActiveT;
     uniform float uBand;
     uniform float uBlur;
+    uniform float uTime;
+    uniform float uSound;
     uniform sampler2D map;
     varying float vFront;
     varying float vT;
@@ -1162,6 +1364,8 @@ function createHelix(THREE, reduceMotion) {
       vec3 color = mix(mix(uBack, uFog, 0.35), uFront, front);
       float band = 1.0 - smoothstep(uBand * 0.4, uBand, abs(vT - uActiveT));
       color = mix(color, uAccent, band * front);
+      /* subtle breathing pulse on near notes while the soundtrack plays */
+      color *= 1.0 + 0.16 * uSound * front * (0.5 + 0.5 * sin(uTime * 2.4 + vT * 36.0));
       float alpha = texel.a * vAlpha * mix(uMinAlpha, 0.95, front);
       if (alpha < 0.004) discard;
       gl_FragColor = vec4(color, alpha);
@@ -1445,7 +1649,7 @@ function createHelix(THREE, reduceMotion) {
     const rand = mulberry32(CONFIG.noteSeed);
     allNotes = [];
   ribbons.forEach((ribbon) => {
-    const list = buildRibbonScore(ribbon, budget, rand);
+    const list = buildRibbonScore(ribbon, budget, rand, scoreInfo);
     list.forEach((note) => {
       note.ribbon = ribbon;
       note.worldY = lerp(ribbon.yMin, ribbon.yMax, note.t);
@@ -1456,7 +1660,7 @@ function createHelix(THREE, reduceMotion) {
 
     noteGroups = new Map();
   allNotes.forEach((note) => {
-    const key = `${note.kind}|${note.accidental}|${note.ledgers}|${note.ledgerSign}`;
+    const key = `${note.kind}|${note.accidental || ''}|${note.ledgers || 0}|${note.ledgerSign || 1}|${note.dotted ? 1 : 0}`;
     if (!noteGroups.has(key)) noteGroups.set(key, []);
     noteGroups.get(key).push(note);
   });
@@ -1495,6 +1699,8 @@ function createHelix(THREE, reduceMotion) {
         uActiveT: shared.uActiveT,
         uBand: { value: CONFIG.noteCoralBand },
         uBlur: { value: 0.0075 },
+        uTime: shared.uTime,
+        uSound: shared.uSound,
         map: { value: texture },
       },
       vertexShader: noteVertex,
@@ -2019,6 +2225,10 @@ function createHelix(THREE, reduceMotion) {
 
   function draw(time) {
     if (disposed) return;
+    shared.uTime.value = time * 0.001;
+    const soundTarget = soundOn ? 1 : 0;
+    shared.uSound.value += (soundTarget - shared.uSound.value) * 0.08;
+    if (Math.abs(soundTarget - shared.uSound.value) < 0.002) shared.uSound.value = soundTarget;
     updateCamera(time);
 
     /* the helix canvas + cards fade out under the hero->About wash, return as
@@ -2211,7 +2421,7 @@ function createHelix(THREE, reduceMotion) {
 
     /* pause rendering once everything has settled off the helix / at rest */
     const settled = Math.abs(targetY - currentY) < 0.2 && !snapActive;
-    const idleDrifting = state.sceneAlpha > 0.001 && !STILL && !reduceMotion.matches;
+    const idleDrifting = state.sceneAlpha > 0.001 && !STILL && (!reduceMotion.matches || soundOn);
     if (settled && !idleDrifting) {
       return;
     }
@@ -2435,6 +2645,7 @@ function createHelix(THREE, reduceMotion) {
     window.removeEventListener('pointerdown', onUserInput);
     window.removeEventListener('keydown', onUserInput);
     canvas.removeEventListener('webglcontextlost', onContextLost);
+    document.removeEventListener('site:soundchange', onSoundChange);
 
     clearWorld();
     coreGeometries.forEach((geometry) => geometry.dispose());
@@ -2567,6 +2778,11 @@ function createHelix(THREE, reduceMotion) {
         tris: renderer.info.render.triangles,
         debug: debugGroup.visible,
         notes: allNotes.length,
+        score: {
+          placeholder: Boolean(scoreInfo.placeholder),
+          title: scoreInfo.title || null,
+          noteCount: scoreInfo.measureCount || (scoreInfo.measures ? scoreInfo.measures.length : 0),
+        },
         ribbons: ribbons.length,
         drift: STILL ? 0 : IDLE_DRIFT_DEG,
       };
@@ -2731,8 +2947,15 @@ async function boot() {
     return;
   }
 
+  const score = await loadScore();
+  root.dataset.score = score.placeholder ? 'placeholder' : 'score';
+  if (score.placeholder) {
+    const hint = document.querySelector('.helix__hint');
+    if (hint) hint.textContent = 'score: placeholder d-major motif (add assets/score.pdf)';
+  }
+
   try {
-    activeHelix = createHelix(THREE, reduceMotion);
+    activeHelix = createHelix(THREE, reduceMotion, score);
     window.elenaHelix = activeHelix.api;
   } catch (error) {
     console.warn('helix: webgl init failed, keeping the single-column fallback', error);

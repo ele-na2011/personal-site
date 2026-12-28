@@ -1,0 +1,380 @@
+{
+  "title": "Tchaikovsky, Violin Concerto in D major, Op. 35",
+  "credit": "Tchaikovsky, Violin Concerto in D major, Op. 35",
+  "placeholder": false,
+  "source": "assets/score.pdf",
+  "sourcePage": 1,
+  "clef": "treble",
+  "keySignature": {
+    "name": "D major",
+    "sharps": 2,
+    "accidentals": [
+      "F#",
+      "C#"
+    ]
+  },
+  "timeSignature": "4/4",
+  "beats": 4,
+  "beatType": 4,
+  "tempo": [
+    {
+      "marking": "Allegro moderato",
+      "beat": 4,
+      "bpm": 126
+    },
+    {
+      "marking": "Moderato assai",
+      "beat": 4,
+      "bpm": 80
+    }
+  ],
+  "tempoMarkings": [
+    "Allegro moderato",
+    "Moderato assai"
+  ],
+  "excerpt": {
+    "printedMeasures": "1-18 (multi-rest 18), 27-30 (opening of Moderato assai theme)",
+    "transcribedMeasures": 22,
+    "note": "mechanics: measures 19-26 are the fast lead-in on the same page and are left out; the theme's absolute bar numbers are counted from 4 bars per system and flagged numberUncertain."
+  },
+  "measures": [
+    {
+      "number": 1,
+      "multiRest": 18,
+      "notes": []
+    },
+    {
+      "number": 27,
+      "numberUncertain": true,
+      "tempo": "Moderato assai, quarter = 80",
+      "notes": [
+        {
+          "pitch": "A3",
+          "duration": "eighth",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": true,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "F#4",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "single",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": null,
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": true,
+          "uncertain": false
+        },
+        {
+          "pitch": "C#5",
+          "duration": "half",
+          "beats": 2.0,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "D4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "start",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "D4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "middle",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "F#4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "middle",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "A4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "end",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "numberUncertain": true,
+      "notes": [
+        {
+          "pitch": "D4",
+          "duration": "quarter",
+          "beats": 1.5,
+          "accidental": null,
+          "dotted": true,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "F#4",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "single",
+          "grace": false,
+          "rest": false,
+          "uncertain": false
+        },
+        {
+          "pitch": "E4",
+          "duration": "quarter",
+          "beats": 1.0,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "F#4",
+          "duration": "quarter",
+          "beats": 1.0,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "numberUncertain": true,
+      "notes": [
+        {
+          "pitch": "B3",
+          "duration": "eighth",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": true,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "G4",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "single",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": null,
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": true,
+          "uncertain": true
+        },
+        {
+          "pitch": "F#4",
+          "duration": "quarter",
+          "beats": 1.0,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "A4",
+          "duration": "quarter",
+          "beats": 1.5,
+          "accidental": null,
+          "dotted": true,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "F#4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "start",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "A4",
+          "duration": "16th",
+          "beats": 0.25,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "end",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "numberUncertain": true,
+      "notes": [
+        {
+          "pitch": "B4",
+          "duration": "quarter",
+          "beats": 1.5,
+          "accidental": null,
+          "dotted": true,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "A4",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "start",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "B4",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "end",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "C#5",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "start",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "D5",
+          "duration": "eighth",
+          "beats": 0.5,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": "end",
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        },
+        {
+          "pitch": "E5",
+          "duration": "quarter",
+          "beats": 1.0,
+          "accidental": null,
+          "dotted": false,
+          "tie": false,
+          "beam": null,
+          "grace": false,
+          "rest": false,
+          "uncertain": true
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "manual transcription from a scanned PDF (no text/notation layer in the source)",
+    "notes": "pitches/rhythms read by hand from page 1; uncertain entries are marked uncertain=true and were NOT auto-corrected.",
+    "uncertainCount": 16,
+    "verifiedNoteCount": 7,
+    "noteCount": 21,
+    "omr": "not automatic: the PDF pages are scanned bitmaps, so an OMR pass would guess. Replace MEASURES in tools/build_score.py after verifying against the scan."
+  }
+}

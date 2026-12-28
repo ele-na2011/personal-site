@@ -24,6 +24,13 @@
    ========================================================================== */
 
 window.siteContent = {
+  /* background music: one looping track, started by #soundToggle.
+     Put the file at this path (audio files are gitignored; see README). */
+  audio: {
+    track: 'assets/audio/concertoindmajor.mp3',
+    volume: 0.55,
+    fadeMs: 1000,
+  },
   /* The very first card in the helix: a short hello to the Projects area. */
   projectsIntro: {
     id: 'intro',

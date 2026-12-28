@@ -5,10 +5,10 @@ this is an updated version of a website that's all about me!
 ## features
 + single-page layout with a Twilight palette (night, mauve, lilac, blush, coral)
 + custom css, self-hosted fonts, and a scroll-driven twilight sky
-+ a sticky minimal nav that tracks the section you're reading
-+ a three.js twilight helix ("the twilight score"): a static column of woven staff ribbons, procedural notes and treble clefs with cards that scroll drives an orbiting, climbing camera past (depth-faded front/back, per-section background tones, card editor overlay). prefers-reduced-motion, missing WebGL or a failed library load keep the hand-coded SVG staff spiral fallback with the same cards in a single-column flow
++ a transparent header/nav (desktop right pill, mobile bottom dock) that tracks the section you're reading
++ a three.js twilight helix ("the twilight score"): a static column of woven staff ribbons with cards that scroll drives an orbiting, climbing camera past (depth-faded front/back, per-section background tones, card editor overlay). the main staff ribbon follows the opening of Tchaikovsky's Violin Concerto in D major, Op. 35, mapped from `assets/score.json` (built from the scanned `assets/score.pdf`); the extra ribbons keep a procedural pattern, and a D-major (2 sharps) placeholder motif stands in when the score is missing. prefers-reduced-motion, missing WebGL or a failed library load keep the hand-coded SVG staff spiral fallback with the same cards in a single-column flow
++ a single looping background track (off by default) started from the existing sound toggle in the hero, with ~1s fades, pause on hidden tab, and a quiet note pulse while it plays; if the track file is missing the toggle still works and nothing errors
 + an ASCII-art intro preloader once per session that types line by line with a `[####------]` progress bar, waits for load/fonts, and fades into the hero (click, any key, or `?skipintro` skips it; reduced-motion gets a short static version)
-+ light/dark mode toggle (dark by default, remembered in localStorage)
 + full-bleed, center-aligned About Me bridge between the hero and the helix, with a continuous scroll-linked wash from night to mauve/lilac and back
 + six content-driven project cards (from `js/content.js`) that expand into a reading overlay, plus a small editable inspiration template card
 + full-bleed "leave me a message" section with guestbook notes, a message form and the resume link
@@ -55,9 +55,14 @@ css/preloader.css       first-visit ASCII intro overlay
 js/preloader.js         ASCII typing + progress bar intro, skip + reduced motion
 js/content.js           projects + inspiration template data (edit copy here)
 js/cards.js             renders the project/inspiration cards and reading overlay
-js/main.js              nav, theme toggle, scroll progress, sky, deep links, spotlight
-js/helix.js             three.js camera-driven helix, scroll mapping, fallback handling
-js/spiral.js            generates the SVG spiral fallback, sound toggle
+js/main.js              nav, scroll progress, sky, deep links, spotlight
+js/helix.js             three.js camera-driven helix, score ribbon, scroll mapping, fallback handling
+js/audio.js             single looping background track wired to #soundToggle
+js/spiral.js            generates the SVG spiral fallback
+tools/build_score.py    renders assets/score.pdf pages + writes assets/score.json
+assets/score.json       transcribed opening (clef, key, time, measures, notes/rests)
+assets/score/           rendered page PNGs (page-01.png ... page-19.png)
+debug/score.html        side-by-side preview of the source page and parsed notes
 vendor/three/           vendored three.js 0.160.0 (MIT)
 vendor/gsap/            vendored GSAP + ScrollTrigger 3.15.1 (standard license)
 js/guestbook.js         Supabase guestbook load + post
@@ -98,6 +103,48 @@ Three.js is vendored under `vendor/three/`; if WebGL is unavailable or
 `prefers-reduced-motion` is on, the SVG spiral from `js/spiral.js` stays in
 place and the page degrades to the single-column layout with the same cards.
 
+## score + audio
+
+### score
+
+`assets/score.pdf` (the scanned solo violin part of Tchaikovsky's Violin
+Concerto in D major, Op. 35) is the source. Rebuild the derived files with:
+
+```powershell
+python -m pip install pymupdf
+python tools/build_score.py             # render pages -> assets/score/page-XX.png + assets/score.json
+python tools/build_score.py --no-pages  # rewrite score.json only
+python tools/build_score.py --placeholder  # force the clearly marked placeholder motif
+```
+
+The PDF is a scan (no text or vector layer), so the opening is a **manual
+transcription** stored in `tools/build_score.py`: the 18-bar multi-rest plus
+the first bars of the *Moderato assai* theme. Anything not fully verifiable
+from the scan carries `"uncertain": true` (and `numberUncertain` on the
+measure); nothing is auto-corrected. If `assets/score.pdf` is missing the tool
+and the site fall back to a clearly marked placeholder D-major motif with two
+sharps. `debug/score.html` shows page 1 beside the parsed staff preview and
+the raw JSON.
+
+### audio
+
+The background track is configured in `js/content.js`:
+
+```js
+audio: {
+  track: 'assets/audio/concertoindmajor.mp3',
+  volume: 0.55,
+  fadeMs: 1000,
+}
+```
+
+Put the audio file at that path. `assets/audio/*` is gitignored (the track is
+~29 MB) &mdash; host it with the site deploy or host it elsewhere and point
+`audio.track` at the URL. Sound is off by default; if a visitor leaves it on,
+playback resumes on their first click/tap/keypress on the next visit (never
+autoplays). A missing file just leaves the toggle flipping state with no
+console errors.
+
 ## guestbook setup
 
 The contact section guestbook uses Supabase so messages persist for every visitor.
@@ -134,4 +181,5 @@ this browser code; never expose a Supabase service-role key.
 + V1.0.2 09/08/2026 - updated some stuff
 
 ## credits
++ Tchaikovsky, Violin Concerto in D major, Op. 35 &mdash; score + soundtrack
 + google - for all the searches

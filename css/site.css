@@ -335,6 +335,28 @@
   opacity: 0.25;
 }
 
+.sound-waves {
+  transition: opacity var(--dur) var(--ease);
+}
+
+.sound-toggle[aria-pressed="true"] svg {
+  filter: drop-shadow(0 0 6px rgba(240, 154, 138, 0.55));
+}
+
+.sound-toggle.is-on .sound-waves {
+  animation: sound-wave-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes sound-wave-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.footer-credit {
+  color: var(--text-muted);
+  font-size: var(--step--1);
+}
+
 .sound-toggle:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -1907,10 +1929,15 @@ html.helix-mode .helix-card--entry.is-front:hover {
   .nav-links a,
   .nav-links a::after,
   .sound-toggle,
+  .sound-waves,
   .button,
   .entry-card__open,
   .card-overlay__close {
     transition: none;
+  }
+
+  .sound-toggle .sound-waves {
+    animation: none;
   }
 
   .card-overlay[open],
