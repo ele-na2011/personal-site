@@ -90,23 +90,23 @@ const CONFIG = {
   MAX_BLUR: 1.8,            // px of soft focus on far / side-facing cards (per-tier override in `tiers`)
   CARD_INTERACT_STEPS: 0.42,// nearest card must be this close to the camera to be clickable
 
-  /* --- staff ribbons + score --- */
-  ribbonLoopsPerStep: 2,    // extra full staff loops between consecutive cards
+  /* --- staff ribbons + score (airier: fewer coils, wider woven offsets) --- */
+  ribbonLoopsPerStep: 1.25, // extra full staff loops between consecutive cards
   padTurns: 2,              // extra turns of ribbon padding below the first / above the last card
   staffLines: 5,
   staffSpacing: 0.085,
   ribbonHalf: 0.29,         // half height of the main score ribbon
   ribbonTileLength: 5.2,    // world length of one texture tile (4 measures + clefs)
-  beatsPerUnit: 2.4,        // note density along a ribbon (per world unit of length)
+  beatsPerUnit: 1.65,       // note density along a ribbon (per world unit of length)
   beatsPerBar: 4,
   noteSeed: 2011,
-  noteSize: 0.54,
+  noteSize: 0.5,
   noteCoralBand: 0.075,
   extraRibbons: [
     // thinner, fainter woven ribbons wound behind the cards
-    { radiusOffset: -0.48, phase: 140,  dir: -1, turnsFactor: 0.82, width: 0.62, alpha: 0.40, density: 0.55, noteScale: 0.80, noteAlpha: 0.62, segmentsPerTurn: 54 },
-    { radiusOffset: -0.98, phase: -105, dir: 1,  turnsFactor: 0.68, width: 0.55, alpha: 0.30, density: 0.45, noteScale: 0.72, noteAlpha: 0.50, segmentsPerTurn: 48 },
-    { radiusOffset: -1.52, phase: 60,   dir: -1, turnsFactor: 1.12, width: 0.45, alpha: 0.21, density: 0.36, noteScale: 0.62, noteAlpha: 0.42, segmentsPerTurn: 44 },
+    { radiusOffset: -0.74, phase: 140,  dir: -1, turnsFactor: 0.78, width: 0.62, alpha: 0.40, density: 0.55, noteScale: 0.80, noteAlpha: 0.62, segmentsPerTurn: 54 },
+    { radiusOffset: -1.42, phase: -105, dir: 1,  turnsFactor: 0.62, width: 0.55, alpha: 0.30, density: 0.45, noteScale: 0.72, noteAlpha: 0.50, segmentsPerTurn: 48 },
+    { radiusOffset: -2.14, phase: 60,   dir: -1, turnsFactor: 1.02, width: 0.45, alpha: 0.21, density: 0.36, noteScale: 0.62, noteAlpha: 0.42, segmentsPerTurn: 44 },
   ],
   mainSegmentsPerTurn: 120,
 
@@ -125,14 +125,14 @@ const CONFIG = {
   columnOpacityDark: 0.28,
   columnOpacityLight: 0.16,
 
-  /* --- scroll mapping (slower, glide-y, magnetic snap) --- */
-  SCROLL_LENGTH_PER_CARD: 0.92, // scroll runway per card, in viewport heights (was 0.46 -> ~2x total travel)
-  stepMin: 320,             // px floor for the per-card scroll distance
-  stepMax: 1100,            // px ceiling for the per-card scroll distance
-  WHEEL_SENSITIVITY: 0.62,  // multiplier on wheel delta while the helix owns the scroll
-  DAMPING: 5.5,             // exponential camera follow rate (lower = more glide)
-  SNAP_STRENGTH: 5,         // exponential ease toward the nearest card once scrolling stops
-  SNAP_DELAY_MS: 190,       // quiet time after the last input before the magnetic snap starts
+  /* --- scroll mapping (a little slower than before, still quick, magnetic snap) --- */
+  SCROLL_LENGTH_PER_CARD: 0.6, // scroll runway per card, in viewport heights (original 0.46; do not make people scroll forever)
+  stepMin: 280,             // px floor for the per-card scroll distance
+  stepMax: 720,             // px ceiling for the per-card scroll distance
+  WHEEL_SENSITIVITY: 0.82,  // multiplier on wheel delta while the helix owns the scroll
+  DAMPING: 6.5,             // exponential camera follow rate (lower = more glide)
+  SNAP_STRENGTH: 6,         // exponential ease toward the nearest card once scrolling stops
+  SNAP_DELAY_MS: 150,       // quiet time after the last input before the magnetic snap starts
   idleDriftSpeed: 0.00022,  // radians/s-ish; ~28s per drift cycle
   canvasFadeVh: 0.55,       // scroll span (fraction of vh) for the helix fade in/out
   entryTwistDeg: 12,        // camera rotation easing into the first project card

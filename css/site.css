@@ -371,6 +371,7 @@
 }
 
 .helix-card__scroll {
+  --card-pad: 0px;
   display: block;
 }
 
@@ -733,9 +734,10 @@ html.helix-mode .helix-card:focus-visible {
 }
 
 html.helix-mode .helix-card__scroll {
+  --card-pad: clamp(1.15rem, 2vw, 1.75rem);
   width: 100%;
   height: 100%;
-  padding: clamp(1.15rem, 2vw, 1.75rem);
+  padding: var(--card-pad);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1039,8 +1041,44 @@ html.helix-mode .helix-card:not(.is-front) {
   object-fit: cover;
 }
 
+/* project cards lead with the image: the media shows first and runs
+   full-bleed to the card edges; the supporting copy stays small */
+.entry-card--has-media .entry-card__media {
+  margin: calc(-1 * var(--card-pad, 0px)) calc(-1 * var(--card-pad, 0px)) 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  aspect-ratio: 16 / 9.6;
+}
+
+.entry-card--has-media .entry-card__meta {
+  margin-bottom: 0.35rem;
+  font-size: 0.62rem;
+}
+
+.entry-card--has-media .entry-card__title {
+  margin-bottom: 0.25rem;
+  font-size: clamp(1.35rem, 1.9vw, 1.72rem);
+}
+
+.entry-card--has-media .entry-card__teaser {
+  margin-bottom: 0.3rem;
+  font-size: clamp(0.92rem, 1.1vw, 1.02rem);
+}
+
 .entry-card--has-media .entry-card__preview {
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  line-height: 1.38;
   -webkit-line-clamp: 2;
+}
+
+.entry-card--has-media .entry-card__action {
+  padding-top: 0.2rem;
+}
+
+.entry-card--has-media .entry-card__open {
+  font-size: 0.66rem;
 }
 
 /* --- intro card: the short hello that opens the helix --- */
@@ -1111,6 +1149,11 @@ html.helix-mode .helix-card--entry.is-front:hover {
 
   html.helix-mode .entry-card__preview {
     font-size: 0.8rem;
+    -webkit-line-clamp: 2;
+  }
+
+  html.helix-mode .entry-card--has-media .entry-card__preview {
+    font-size: 0.74rem;
     -webkit-line-clamp: 2;
   }
 
