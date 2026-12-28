@@ -17,6 +17,31 @@
   const initialHash = window.location.hash;
 
   /* ------------------------------------------------------------------------
+     Projects landing copy (editable in js/content.js -> projectsIntro)
+     ------------------------------------------------------------------------ */
+
+  (function renderProjectsIntro() {
+    const data = window.siteContent && window.siteContent.projectsIntro;
+    if (!data) return;
+    const kickerEl = document.getElementById('projectsIntroKicker');
+    const titleEl = document.getElementById('projectsIntroTitle');
+    const copyEl = document.getElementById('projectsIntroCopy');
+    const cueEl = document.getElementById('projectsIntroCue');
+    if (kickerEl && data.kicker) kickerEl.textContent = data.kicker;
+    if (titleEl && data.heading) titleEl.textContent = data.heading;
+    if (cueEl && data.cue) cueEl.textContent = data.cue;
+    if (copyEl && Array.isArray(data.copy)) {
+      copyEl.replaceChildren();
+      data.copy.forEach((line) => {
+        if (!line) return;
+        const p = document.createElement('p');
+        p.textContent = line;
+        copyEl.appendChild(p);
+      });
+    }
+  })();
+
+  /* ------------------------------------------------------------------------
      Scroll: progress bar, active section, twilight sky gradient
      ------------------------------------------------------------------------ */
 

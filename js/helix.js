@@ -127,6 +127,7 @@ const helixSection = document.getElementById('helix');
 const statusEl = document.getElementById('helixStatus');
 const heroEl = document.getElementById('home');
 const aboutEl = document.getElementById('about');
+const landingEl = document.getElementById('projects');
 const contactEl = document.getElementById('contact');
 const cardEls = cardsLayer ? [...cardsLayer.querySelectorAll('[data-card]')] : [];
 const cardIds = cardEls.map((card) => card.dataset.card || card.id);
@@ -235,6 +236,13 @@ function buildTones(p) {
       c: mixRgb(mauve, lilac, 0.4),
       radial: 0,
     },
+    projectsIntro: {
+      /* the transition landing between the lilac About wash and the night helix */
+      a: mixRgb(night, mauve, 0.46),
+      b: mixRgb(night, mauve, 0.12),
+      c: mixRgb(night, coral, 0.24),
+      radial: 1,
+    },
     projects: {
       a: night,
       b: night,
@@ -333,7 +341,7 @@ function inkForTone(tone, palette) {
 /* Fallback (no WebGL / reduced motion): paint every section's background
    from the same palette blends, with dark text on the light sections. */
 function paintFallbackTones() {
-  if (!heroEl && !cardEls.length && !aboutEl && !contactEl) return;
+  if (!heroEl && !cardEls.length && !aboutEl && !landingEl && !contactEl) return;
   const palette = readPalette();
   const tones = buildTones(palette);
   const paint = (el, tone, key) => {
@@ -346,11 +354,15 @@ function paintFallbackTones() {
   };
   paint(heroEl, tones.home, 'home');
   paint(aboutEl, tones.about, 'about');
+  paint(landingEl, tones.projectsIntro, 'projectsIntro');
   cardEls.forEach((el, index) => {
     const key = toneKeyForCard(el, index);
     paint(el, tones[key], key);
   });
   paint(contactEl, tones.contact, 'contact');
+  if (!root.classList.contains('helix-mode')) {
+    root.dataset.tone = luminance(toneMid(tones.home)) > 0.2 ? 'light' : 'dark';
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -898,6 +910,8 @@ function createHelix(THREE, reduceMotion) {
   let helixScrollStart = 0;
   let aboutTop = 0;
   let aboutHeight = 0;
+  let landingTop = 0;
+  let landingHeight = 0;
   let contactTop = 0;
   let contactHeight = 0;
   let navOffset = 0;
@@ -1500,7 +1514,12 @@ function createHelix(THREE, reduceMotion) {
   }
 
   function helixFadeStart() {
-    return Math.max(aboutTop, helixTop - CONFIG.canvasFadeVh * vh);
+    return Math.max(landingTop, helixTop - CONFIG.canvasFadeVh * vh);
+  }
+
+  function aboutToLandingF(y) {
+    const span = Math.max(1, landingTop - aboutTop);
+    return smoothstep(clamp((y - aboutTop) / span, 0, 1));
   }
 
   function contactExitEnd() {
@@ -1539,9 +1558,12 @@ function createHelix(THREE, reduceMotion) {
       if (y <= 0) return tones.home;
       return lerpTone(tones.home, tones.about, homeAboutF(y));
     }
+    if (y < landingTop) {
+      return lerpTone(tones.about, tones.projectsIntro, aboutToLandingF(y));
+    }
     const fadeStart = helixFadeStart();
-    if (y < fadeStart) return tones.about;
-    if (y < helixTop) return lerpTone(tones.about, firstTone, aboutToHelixF(y));
+    if (y < fadeStart) return tones.projectsIntro;
+    if (y < helixTop) return lerpTone(tones.projectsIntro, firstTone, aboutToHelixF(y));
     const exitStart = lastCardY();
     if (y < exitStart) {
       const raw = (y - helixScrollStart) / stepPx;
@@ -1709,6 +1731,8 @@ function createHelix(THREE, reduceMotion) {
     } else if (navY >= helixTop) {
       nextActive = nearest;
       section = nextActive >= 0 ? cardSections[nextActive] : (cardSections[0] || 'projects');
+    } else if (navY >= landingTop) {
+      section = 'projects';
     } else if (navY >= aboutTop) {
       section = 'about';
     }
@@ -1861,6 +1885,8 @@ function createHelix(THREE, reduceMotion) {
     const docTop = (el) => (el ? el.getBoundingClientRect().top + scrollY : 0);
     aboutTop = aboutEl ? docTop(aboutEl) : 0;
     aboutHeight = aboutEl ? aboutEl.offsetHeight : 0;
+    landingTop = landingEl ? docTop(landingEl) : aboutTop + aboutHeight;
+    landingHeight = landingEl ? landingEl.offsetHeight : 0;
     helixTop = helixSection ? docTop(helixSection) : h;
     helixScrollStart = helixTop;
     contactTop = contactEl ? docTop(contactEl) : helixTop + h + maxU * stepPx;
@@ -1995,6 +2021,7 @@ function createHelix(THREE, reduceMotion) {
     if (id === 'home') return 0;
     /* full-bleed flow sections: align their top with the viewport */
     if (id === 'about') return aboutTop;
+    if (id === 'projects' || id === 'projects-intro') return landingTop;
     if (id === 'contact') return contactTop;
     /* a card id (e.g. "project-sidequest") lands on that card; a nav section
        (e.g. "projects") lands on the first card in that group */
@@ -2167,6 +2194,8 @@ function createHelix(THREE, reduceMotion) {
         helixScrollStart,
         aboutTop,
         aboutHeight,
+        landingTop,
+        landingHeight,
         contactTop,
         contactHeight,
         lastCardY: lastCardY(),

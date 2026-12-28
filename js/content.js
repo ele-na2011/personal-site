@@ -20,6 +20,17 @@
    ========================================================================== */
 
 window.siteContent = {
+  /* Intro landing shown full-viewport right before the helix cards begin. */
+  projectsIntro: {
+    kicker: 'projects & things',
+    heading: "what i'm working on, what i've made, and what's next",
+    copy: [
+      "a little shelf of things i've built — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
+      "scroll down and the cards will come around to meet you. click any one of them to read the whole story.",
+    ],
+    cue: 'scroll to start climbing',
+  },
+
   intro: [{
     id: 'intro',
     title: "projects",
