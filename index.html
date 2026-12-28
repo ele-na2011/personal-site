@@ -178,35 +178,42 @@
 
       <section class="message-section" id="contact" data-section="contact" aria-labelledby="contact-title">
         <div class="message-section__inner">
+          <p class="message-section__kicker" aria-hidden="true">the message board</p>
           <h2 class="section-title" id="contact-title">leave me a message!</h2>
+          <p class="message-section__prompt">pick a sticky note, scribble something kind, and stick it on the board &mdash; it stays here for everyone who visits.</p>
+
           <section class="guestbook" aria-labelledby="guestbook-title">
-            <div class="guestbook-head">
-              <h3 id="guestbook-title">write a note</h3>
-              <p>leave your own digital footprint (i won't blackmail you i promise)</p>
+            <div class="guestbook-board">
+              <div class="guestbook-board__head">
+                <h3 class="guestbook-board__title" id="guestbook-title">notes on the board</h3>
+                <span class="guestbook-board__pins" aria-hidden="true"></span>
+              </div>
+              <div id="guestbookMessages" class="guestbook-messages" role="region" aria-label="Guestbook notes" aria-live="polite" tabindex="0">
+                <p class="guestbook-empty">loading messages...</p>
+              </div>
             </div>
 
-            <div id="guestbookMessages" class="guestbook-messages" role="region" aria-label="Guestbook notes" aria-live="polite" tabindex="0">
-              <p>loading messages...</p>
+            <div class="guestbook-compose">
+              <form id="guestbookForm" class="guestbook-form" novalidate>
+                <p class="guestbook-form__title"><span aria-hidden="true">&#x266A;</span> leave a sticky note</p>
+                <div class="field field--name">
+                  <label for="guestbookName">name</label>
+                  <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name" enterkeyhint="next" autocapitalize="words" placeholder="who's writing?">
+                </div>
+                <div class="field field--message">
+                  <label for="guestbookMessage">message</label>
+                  <textarea id="guestbookMessage" name="message" rows="3" maxlength="280" required enterkeyhint="send" placeholder="something nice, a hello, a song rec..."></textarea>
+                </div>
+                <label class="guestbook-website" aria-hidden="true">
+                  website
+                  <input name="website" type="text" tabindex="-1" autocomplete="off">
+                </label>
+                <div class="form-footer">
+                  <button class="button button--primary guestbook-submit" type="submit">stick it on the board <span aria-hidden="true">&darr;</span></button>
+                  <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
+                </div>
+              </form>
             </div>
-
-            <form id="guestbookForm" class="guestbook-form" novalidate>
-              <div class="field field--name">
-                <label for="guestbookName">name</label>
-                <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name">
-              </div>
-              <div class="field field--message">
-                <label for="guestbookMessage">message</label>
-                <textarea id="guestbookMessage" name="message" rows="4" maxlength="280" required></textarea>
-              </div>
-              <label class="guestbook-website" aria-hidden="true">
-                website
-                <input name="website" type="text" tabindex="-1" autocomplete="off">
-              </label>
-              <div class="form-footer">
-                <button class="button button--primary" type="submit">post message</button>
-                <p id="guestbookStatus" class="guestbook-status" role="status" aria-live="polite"></p>
-              </div>
-            </form>
             <noscript><p class="noscript-note">the guestbook needs javascript to load and post notes.</p></noscript>
           </section>
 

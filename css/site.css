@@ -519,16 +519,36 @@ html.helix-mode .message-section {
 
 .message-section__inner {
   width: 100%;
-  max-width: 44rem;
+  max-width: 68rem;
   margin: 0 auto;
   text-align: center;
 }
 
+.message-section__kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
 .message-section .section-title {
-  margin: 0 0 clamp(var(--space-6), 6vh, var(--space-8));
-  font-size: clamp(var(--step-3), 4.6vw, var(--step-5));
-  line-height: 1.05;
+  margin: 0 0 var(--space-3);
+  font-size: clamp(var(--step-4), 7vw, var(--step-5));
+  line-height: 1.02;
   color: var(--text);
+  text-wrap: balance;
+}
+
+.message-section__prompt {
+  max-width: 42ch;
+  margin: 0 auto clamp(var(--space-5), 6vh, var(--space-7));
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.4;
 }
 
 .message-section .guestbook {
@@ -536,20 +556,8 @@ html.helix-mode .message-section {
   text-align: left;
 }
 
-.message-section .guestbook-head {
-  text-align: center;
-}
-
-.message-section .guestbook-head h3 {
-  color: var(--text);
-}
-
-.message-section .guestbook-head p {
-  color: var(--text-muted);
-}
-
 .contact-resume {
-  margin-top: var(--space-7);
+  margin-top: var(--space-8);
   padding-top: var(--space-6);
   border-top: 1px solid var(--line);
 }
@@ -1366,90 +1374,323 @@ html.helix-mode .helix-card--entry.is-front:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Guestbook + contact card
+   Message board — sticky notes pinned on a plum board + a compose note
+   Note tints are light palette shades with night ink (all pairs clear AA).
    -------------------------------------------------------------------------- */
 
 .guestbook {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--space-5), 3vw, var(--space-7));
   margin-top: var(--space-5);
 }
 
-.guestbook-head h3 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--step-2);
+/* the board itself: deep plum, dot grid, rounded, inset shadow */
+.guestbook-board {
+  position: relative;
+  padding: clamp(var(--space-4), 2vw, var(--space-6));
+  border: 1px solid rgba(43, 30, 51, 0.55);
+  border-radius: 18px;
+  background-color: #3a2a44;
+  background-image:
+    radial-gradient(rgba(247, 213, 208, 0.14) 1px, transparent 1.4px),
+    radial-gradient(120% 90% at 10% 0%, rgba(154, 122, 148, 0.45) 0%, transparent 60%),
+    radial-gradient(110% 90% at 96% 100%, rgba(217, 136, 128, 0.28) 0%, transparent 62%);
+  background-size: 20px 20px, auto, auto;
+  box-shadow: inset 0 1px 0 rgba(247, 213, 208, 0.12), 0 22px 44px -22px rgba(43, 30, 51, 0.55);
+  color: var(--color-blush);
 }
 
-.guestbook-head p {
-  margin: 0 0 var(--space-4);
-  color: var(--text-muted);
-}
-
-.guestbook-messages {
+.guestbook-board__head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-height: 16rem;
-  margin-bottom: var(--space-6);
-  padding-bottom: var(--space-5);
-  overflow-y: auto;
-  border-bottom: 1px solid var(--line);
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.guestbook-board__title {
+  margin: 0;
+  color: var(--color-blush);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.guestbook-board__pins {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.guestbook-board__pins::before,
+.guestbook-board__pins::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--color-blush), var(--color-coral) 60%, #7a3d40);
+  box-shadow: 0 2px 4px rgba(15, 9, 20, 0.45);
+}
+
+/* scattered masonry: rotated notes flow down two/three columns, spaced apart */
+.guestbook-messages {
+  display: block;
+  columns: 2 10.5rem;
+  column-gap: clamp(1rem, 2vw, 1.5rem);
+  padding: 0.65rem 0.45rem 0.4rem;
+}
+
+.guestbook-messages:focus-visible {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 3px;
+  border-radius: 10px;
 }
 
 .guestbook-note {
+  --note-ink: #2b1e33;
+  --note-muted: #5b435a;
+  --note-rot: 0deg;
+
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.3rem;
+  margin: 0 0 clamp(1.2rem, 2.4vw, 1.7rem);
+  padding: 1.1rem 1rem 0.85rem;
+  break-inside: avoid;
+  border-radius: 3px 3px 11px 3px;
+  color: var(--note-ink);
+  text-align: left;
+  transform: rotate(var(--note-rot));
+  transform-origin: 50% 20%;
+  box-shadow: 0 1px 1px rgba(15, 9, 20, 0.22), 0 12px 20px -9px rgba(15, 9, 20, 0.5);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+/* little strip of tape holding each note to the board */
+.guestbook-note::before {
+  content: "";
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  width: 3.1rem;
+  height: 0.95rem;
+  background: rgba(247, 213, 208, 0.58);
+  border-right: 1px dashed rgba(43, 30, 51, 0.18);
+  border-left: 1px dashed rgba(43, 30, 51, 0.18);
+  box-shadow: 0 1px 2px rgba(15, 9, 20, 0.2);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.guestbook-note:hover {
+  z-index: 1;
+  transform: rotate(0deg) translateY(-2px);
+  box-shadow: 0 2px 2px rgba(15, 9, 20, 0.24), 0 18px 26px -10px rgba(15, 9, 20, 0.55);
+}
+
+.guestbook-note--blush {
+  background: linear-gradient(180deg, #fbe2dd 0%, #f7d5d0 100%);
+}
+
+.guestbook-note--lilac {
+  background: linear-gradient(180deg, #ede0ea 0%, #e6d6e2 100%);
+}
+
+.guestbook-note--mauve {
+  background: linear-gradient(180deg, #e1cbd9 0%, #d9c0d3 100%);
+}
+
+.guestbook-note--coral {
+  background: linear-gradient(180deg, #f7c5ba 0%, #f2b6a8 100%);
+}
+
+.guestbook-note__mark {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  color: rgba(43, 30, 51, 0.3);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .guestbook-note__name {
   margin: 0;
+  padding-right: 1.5rem;
+  color: var(--note-ink);
   font-family: var(--font-display);
-  font-size: var(--step-1);
+  font-size: 1.2rem;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .guestbook-note__body {
   margin: 0;
+  color: var(--note-ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .guestbook-note time {
-  color: var(--text-muted);
-  font-size: var(--step--1);
+  margin-top: 0.1rem;
+  color: var(--note-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+}
+
+.guestbook-empty {
+  margin: 0;
+  padding: 1.8rem 0.5rem;
+  color: var(--color-lilac);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.guestbook-empty--more {
+  padding: 0.4rem 0.5rem 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+/* a freshly posted note drops in from above and bounces to rest */
+.guestbook-note--new {
+  z-index: 2;
+  animation: note-drop 900ms cubic-bezier(0.22, 0.9, 0.3, 1.12) both;
+}
+
+@keyframes note-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-150px) rotate(calc(var(--note-rot) - 9deg)) scale(1.08);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(12px) rotate(var(--note-rot)) scale(0.97);
+  }
+  75% {
+    transform: translateY(-6px) rotate(var(--note-rot)) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--note-rot)) scale(1);
+  }
+}
+
+/* --- the compose area is itself a (blush) sticky note --- */
+.guestbook-compose {
+  position: sticky;
+  top: calc(var(--header-h) + var(--safe-top) + 1.2rem);
+  transform: rotate(1deg);
+  transform-origin: 50% 30%;
 }
 
 .guestbook-form {
+  --text: var(--color-night);
+  --text-muted: #5b435a;
+  --line: rgba(43, 30, 51, 0.22);
+  --input-line: rgba(43, 30, 51, 0.52);
+  --focus: var(--color-night);
+  --accent-ink: #7a2f2c;
+
+  position: relative;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  padding: clamp(1.25rem, 2.6vw, 1.7rem) clamp(1.1rem, 2.4vw, 1.5rem) clamp(1.15rem, 2.2vw, 1.45rem);
+  border-radius: 4px 4px 16px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 32%),
+    linear-gradient(180deg, #fbe3de 0%, #f7d5d0 100%);
+  color: var(--color-night);
+  box-shadow: 0 1px 1px rgba(15, 9, 20, 0.2), 0 20px 32px -14px rgba(43, 30, 51, 0.52);
+}
+
+.guestbook-form::before {
+  content: "";
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 3.6rem;
+  height: 1.05rem;
+  background: rgba(255, 255, 255, 0.5);
+  border-right: 1px dashed rgba(43, 30, 51, 0.16);
+  border-left: 1px dashed rgba(43, 30, 51, 0.16);
+  box-shadow: 0 1px 2px rgba(15, 9, 20, 0.18);
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.guestbook-form.is-posted {
+  animation: note-peel 560ms var(--ease);
+}
+
+@keyframes note-peel {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(3px) scale(0.985) rotate(-0.6deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+.guestbook-form__title {
+  margin: 0;
+  color: var(--color-night);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.guestbook-form__title span {
+  color: #7a2f2c;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.15rem;
 }
 
 .field label {
   color: var(--text-muted);
-  font-size: var(--step--1);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .field input,
 .field textarea {
   width: 100%;
-  padding: var(--space-2) 0;
+  padding: 0.45rem 0.1rem;
   border: 0;
-  border-bottom: 1px solid var(--input-line);
+  border-bottom: 1.5px solid var(--input-line);
   border-radius: 0;
   background: transparent;
-  color: var(--text);
-  line-height: var(--leading-body);
+  color: var(--color-night);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  caret-color: var(--color-night);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #6a5266;
+  opacity: 1;
 }
 
 .field textarea {
-  min-height: 6rem;
+  min-height: 5.2rem;
   resize: vertical;
 }
 
@@ -1477,7 +1718,7 @@ html.helix-mode .helix-card--entry.is-front:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .button {
@@ -1510,14 +1751,54 @@ html.helix-mode .helix-card--entry.is-front:hover {
   cursor: wait;
 }
 
+.guestbook-submit {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 999px;
+  background: var(--color-night);
+  color: var(--color-blush);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 18px -10px rgba(15, 9, 20, 0.6);
+}
+
+.guestbook-submit:hover {
+  background: var(--color-coral);
+  color: var(--color-night);
+}
+
+.guestbook-submit:focus-visible {
+  outline: 2px solid var(--color-night);
+  outline-offset: 3px;
+}
+
 .guestbook-status {
+  flex: 1 1 100%;
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--step--1);
+  font-size: 0.84rem;
+  text-align: center;
 }
 
 .guestbook-status.error {
   color: var(--accent-ink);
+  font-weight: 600;
+}
+
+@media (max-width: 980px) {
+  .guestbook {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guestbook-compose {
+    position: static;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    transform: rotate(0.7deg);
+  }
 }
 
 .noscript-note {
@@ -1591,6 +1872,16 @@ html.helix-mode .helix-card--entry.is-front:hover {
 
   .card-overlay[open],
   .card-overlay[open]::backdrop {
+    animation: none;
+  }
+
+  .guestbook-note,
+  .guestbook-form {
+    transition: none;
+  }
+
+  .guestbook-note--new,
+  .guestbook-form.is-posted {
     animation: none;
   }
 }
