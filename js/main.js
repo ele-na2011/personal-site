@@ -1,8 +1,8 @@
 /* ==========================================================================
    elena yang — shared interactions
-   - mobile navigation + active section
-   - theme toggle (dark / light)
+   - transparent header nav (active section, inspiration popover on mobile)
    - scroll progress + twilight sky gradient
+   - pointer spotlight, deep links
    ========================================================================== */
 
 (function () {
@@ -10,85 +10,11 @@
 
   const root = document.documentElement;
   const header = document.querySelector('[data-header]');
-  const navToggle = document.getElementById('navToggle');
-  const navMenu = document.getElementById('primary-menu');
-  const themeToggle = document.getElementById('themeToggle');
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const navLinks = [...document.querySelectorAll('[data-nav-link]')];
   const sections = [...document.querySelectorAll('[data-section]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   /* captured before the helix replaces the hash with the active section */
   const initialHash = window.location.hash;
-
-  /* ------------------------------------------------------------------------
-     Mobile navigation
-     ------------------------------------------------------------------------ */
-
-  const setNavOpen = (open) => {
-    if (!header || !navToggle) return;
-    header.classList.toggle('nav-open', open);
-    document.body.classList.toggle('nav-open', open);
-    navToggle.setAttribute('aria-expanded', String(open));
-    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  };
-
-  navToggle?.addEventListener('click', () => {
-    setNavOpen(!header.classList.contains('nav-open'));
-  });
-
-  navMenu?.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setNavOpen(false);
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && header?.classList.contains('nav-open')) {
-      setNavOpen(false);
-      navToggle?.focus();
-    }
-  });
-
-  document.addEventListener('click', (event) => {
-    if (!header?.classList.contains('nav-open')) return;
-    if (event.target.closest('.site-header')) return;
-    setNavOpen(false);
-  });
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 860 && header?.classList.contains('nav-open')) {
-      setNavOpen(false);
-    }
-  });
-
-  /* ------------------------------------------------------------------------
-     Theme toggle
-     ------------------------------------------------------------------------ */
-
-  function syncThemeControls() {
-    const isLight = root.dataset.theme === 'light';
-    if (themeToggle) {
-      const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
-      themeToggle.setAttribute('aria-label', label);
-      themeToggle.setAttribute('title', label);
-    }
-    if (themeMeta) themeMeta.setAttribute('content', isLight ? '#F7D5D0' : '#2B1E33');
-  }
-
-  themeToggle?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-    if (next === 'light') {
-      root.dataset.theme = 'light';
-    } else {
-      root.dataset.theme = 'dark';
-    }
-    try {
-      window.localStorage.setItem('elena-theme', next);
-    } catch (error) {
-      /* storage can be unavailable in private contexts */
-    }
-    syncThemeControls();
-  });
-
-  syncThemeControls();
 
   /* ------------------------------------------------------------------------
      Scroll: progress bar, active section, twilight sky gradient
@@ -143,7 +69,14 @@
     const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     if (atBottom) active = sections[sections.length - 1];
 
-    setActiveSection(sectionKey(active), true);
+    /* fallback mode has no shared WebGL tone: let the transparent nav ink
+       follow whichever section is behind it */
+    const activeKey = sectionKey(active);
+    const toneEl = activeKey === 'projects' || activeKey === 'inspiration'
+      ? sections.find((el) => el.dataset.section === activeKey)
+      : active;
+    root.dataset.tone = toneEl && toneEl.dataset.light === 'true' ? 'light' : 'dark';
+    setActiveSection(activeKey, true);
   }
 
   /* helix.js announces section changes while the card ring is active */

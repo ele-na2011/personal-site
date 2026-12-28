@@ -152,21 +152,6 @@
   outline-offset: 3px;
 }
 
-/* light theme: invert the twilight so the fade lands on the pale palette */
-:root[data-theme="light"] .preloader {
-  --pre-ink: var(--color-night);
-  --pre-muted: rgba(43, 30, 51, 0.72);
-  --pre-accent: var(--color-night);
-  background-color: var(--color-blush);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 78% 86%, rgba(217, 136, 128, 0.24) 0%, transparent 68%),
-    radial-gradient(ellipse 62% 50% at 16% 10%, rgba(201, 179, 195, 0.4) 0%, transparent 72%);
-}
-
-:root[data-theme="light"] .preloader::before {
-  opacity: 0.4;
-}
-
 @media (max-height: 560px) {
   .preloader__inner {
     gap: 0.6rem;

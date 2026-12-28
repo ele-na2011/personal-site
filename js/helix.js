@@ -2239,12 +2239,6 @@ function createHelix(THREE, reduceMotion) {
     'a three-dimensional woven helix of musical staff ribbons and notes around a glowing column. scrolling orbits the camera around the column and climbs to each card; use the navigation links to move between sections.';
   mount.appendChild(descEl);
 
-  themeObserver = new MutationObserver(() => {
-    refreshTones();
-    draw(performance.now());
-  });
-  themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
   document.addEventListener('visibilitychange', onVisibilityChange);
   document.addEventListener('keydown', onKeydown);
   window.addEventListener('scroll', onScroll, { passive: true });

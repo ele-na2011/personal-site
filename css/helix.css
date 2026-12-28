@@ -74,16 +74,6 @@ html.helix-pending .spiral-mount {
   opacity: 1;
 }
 
-:root[data-theme="light"] .spotlight {
-  background: radial-gradient(
-    circle,
-    rgba(217, 136, 128, 0.12) 0%,
-    rgba(201, 179, 195, 0.06) 40%,
-    transparent 70%
-  );
-  mix-blend-mode: multiply;
-}
-
 @media (hover: none), (pointer: coarse) {
   .spotlight {
     display: none;
