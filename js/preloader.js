@@ -506,6 +506,9 @@
     preIdx = 0;
     finalIdx = 0;
 
+    /* phones get half the fx budget (fewer twinkling stars + rising notes) */
+    const compactFx = cols < 80 || window.innerWidth < 900;
+
     /* twinkle subset (fx layer): only stars that were not overwritten by
        the moon, ridges or the spiral staff */
     stars = starList
@@ -514,11 +517,11 @@
         return cell && cell.kind === 'star' && cell.ch === cell.pre;
       })
       .sort((a, b) => a.phase - b.phase)
-      .slice(0, Math.min(44, starList.length));
+      .slice(0, Math.min(compactFx ? 22 : 44, starList.length));
 
     /* rising notes / dust (fx layer), in normalized build time */
     particles = [];
-    const pCount = cols < 80 ? 22 : 40;
+    const pCount = compactFx ? 11 : 40;
     for (let i = 0; i < pCount; i += 1) {
       const spawn = 0.28 + rng() * 0.58;
       particles.push({

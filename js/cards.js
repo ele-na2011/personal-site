@@ -196,8 +196,11 @@
           `<section class="card-overlay__section"><h3>${section.heading}</h3>${section.html || ''}</section>`
       )
       .join('');
+    const mediaSrcset = project.imageSrcset
+      ? ` srcset="${escapeHtml(project.imageSrcset)}" sizes="${escapeHtml(project.imageSizes || '(max-width: 900px) 92vw, 46rem')}"`
+      : '';
     const mediaHtml = project.image
-      ? `<img class="card-overlay__media" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || '')}" loading="lazy" decoding="async">`
+      ? `<img class="card-overlay__media" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || '')}" loading="lazy" decoding="async"${mediaSrcset}>`
       : '';
     return {
       kicker: project.year ? `project \u00b7 ${project.year}` : 'project',
@@ -211,10 +214,13 @@
     const list = listEntries.length
       ? `<ul class="inspo-entries">${listEntries
           .map((entry) => {
+            const thumbSrcset = entry.imageSrcset
+              ? ` srcset="${escapeHtml(entry.imageSrcset)}" sizes="${escapeHtml(entry.imageSizes || '(max-width: 900px) 68px, 72px')}"`
+              : '';
             const thumb = entry.image
               ? `<img class="inspo-entry__thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(
                   entry.imageAlt || ''
-                )}" loading="lazy" decoding="async">`
+                )}" loading="lazy" decoding="async"${thumbSrcset}>`
               : '';
             const link = entry.href
               ? `<p class="inspo-entry__link"><a href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
@@ -265,20 +271,35 @@
   const overlayBody = document.getElementById('cardOverlayBody');
   const overlayClose = document.getElementById('cardOverlayClose');
   const hasModal = Boolean(overlay && typeof overlay.showModal === 'function');
+  const body = document.body;
   let lastTrigger = null;
   let lockedScrollY = 0;
 
+  /* Lock without jumping: fix the body in place at -scrollY, keep its width
+     and compensate the scrollbar gutter on desktop, then restore the exact
+     scroll offset with instant scrolling when the sheet closes. */
   function lockScroll() {
-    if (document.body.classList.contains('modal-open')) return;
+    if (body.classList.contains('modal-open')) return;
     lockedScrollY = window.scrollY || 0;
-    document.body.style.top = `-${lockedScrollY}px`;
-    document.body.classList.add('modal-open');
+    const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+    body.style.top = `-${lockedScrollY}px`;
+    body.style.position = 'fixed';
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
+    body.classList.add('modal-open');
   }
 
   function unlockScroll() {
-    if (!document.body.classList.contains('modal-open')) return;
-    document.body.classList.remove('modal-open');
-    document.body.style.top = '';
+    if (!body.classList.contains('modal-open')) return;
+    body.classList.remove('modal-open');
+    body.style.top = '';
+    body.style.position = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.width = '';
+    body.style.paddingRight = '';
     const y = lockedScrollY;
     lockedScrollY = 0;
     const prev = document.documentElement.style.scrollBehavior;

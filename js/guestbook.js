@@ -24,15 +24,72 @@
     Boolean(SUPABASE_ANON_KEY) && !SUPABASE_ANON_KEY.startsWith('YOUR_');
 
   const TINTS = ['blush', 'lilac', 'mauve', 'coral'];
+  /* desktop scatter keeps its playful angles; the single-column phone board
+     stays within +-2 degrees so notes never clip the viewport */
   const TILTS = [-3.8, 2.6, -1.4, 3.9, -2.7, 1.1, 3.1, -0.6];
+  const MOBILE_TILTS = [-1.8, 1.4, -0.9, 1.9, -1.5, 1.1, 1.7, -0.6];
+  const coarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const mobileBoardQuery = window.matchMedia
+    ? window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-width: 900px), (max-height: 520px) and (pointer: coarse)')
+    : { matches: false };
 
   let pendingKey = '';
+  let lastMessages = [];
 
   function setStatus(message, isError = false) {
     if (!status) return;
     status.textContent = message;
     status.classList.toggle('error', isError);
   }
+
+  /* ---- mobile keyboard: keep the focused field above the keyboard + dock --- */
+  let fieldFocusTimer = 0;
+  let viewportRaf = 0;
+  let viewportSettleTimer = 0;
+
+  function ensureFieldInView(field) {
+    if (!field || !coarsePointer.matches) return;
+    if (!field.matches || !field.matches('input, textarea')) return;
+    const vv = window.visualViewport;
+    const viewTop = vv ? vv.offsetTop : 0;
+    const viewBottom = viewTop + (vv ? vv.height : window.innerHeight);
+    const rect = field.getBoundingClientRect();
+    const clearTop = viewTop + 16;
+    const clearBottom = viewBottom - 76; /* room for the bottom dock + accessory bar */
+    if (rect.top < clearTop || rect.bottom > clearBottom) {
+      field.scrollIntoView({
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        block: 'center',
+        inline: 'nearest',
+      });
+    }
+  }
+
+  function queueFieldVisible() {
+    if (viewportRaf) return;
+    viewportRaf = window.requestAnimationFrame(() => {
+      viewportRaf = 0;
+      const active = document.activeElement;
+      if (active && form.contains(active)) ensureFieldInView(active);
+    });
+  }
+
+  function onViewportResize() {
+    queueFieldVisible();
+    window.clearTimeout(viewportSettleTimer);
+    viewportSettleTimer = window.setTimeout(queueFieldVisible, 280);
+  }
+
+  form.addEventListener('focusin', (event) => {
+    const field = event.target;
+    if (!field || field.name === 'website') return;
+    window.clearTimeout(fieldFocusTimer);
+    fieldFocusTimer = window.setTimeout(() => ensureFieldInView(field), 320);
+  });
+
+  window.visualViewport?.addEventListener('resize', onViewportResize, { passive: true });
+  window.visualViewport?.addEventListener('scroll', queueFieldVisible, { passive: true });
 
   /* stable per-message hash so a note keeps its color + tilt across reloads */
   function hashString(value) {
@@ -67,7 +124,8 @@
   function buildNote(message, index) {
     const seed = hashString(`${message.name}|${message.created_at}|${message.message}`);
     const tint = TINTS[(seed + index) % TINTS.length];
-    const tilt = TILTS[(seed >>> 3) % TILTS.length];
+    const tilts = mobileBoardQuery.matches ? MOBILE_TILTS : TILTS;
+    const tilt = tilts[(seed >>> 3) % tilts.length];
 
     const note = document.createElement('article');
     note.className = `guestbook-note guestbook-note--${tint}`;
@@ -98,6 +156,7 @@
   }
 
   function renderMessages(messages) {
+    lastMessages = messages;
     messagesBox.replaceChildren();
 
     if (!messages.length) {
@@ -182,7 +241,9 @@
 
     if (!name || !message) {
       setStatus('please add your name and a message.', true);
-      (name ? form.querySelector('#guestbookMessage') : form.querySelector('#guestbookName'))?.focus();
+      const field = name ? form.querySelector('#guestbookMessage') : form.querySelector('#guestbookName');
+      field?.focus();
+      window.setTimeout(() => ensureFieldInView(field), 320);
       return;
     }
 
@@ -203,6 +264,14 @@
       void form.offsetWidth;
       form.classList.add('is-posted');
       setStatus('your message is on the wall!');
+      /* dismiss the phone keyboard so the freshly posted note is visible */
+      if (document.activeElement && form.contains(document.activeElement)) {
+        try {
+          document.activeElement.blur();
+        } catch (error) {
+          /* ignore */
+        }
+      }
       await loadMessages();
       pendingKey = '';
     } catch (error) {
@@ -218,6 +287,11 @@
     if (status && status.textContent && status.classList.contains('error')) {
       setStatus('');
     }
+  });
+
+  /* re-tilt notes when rotating between phone board and desktop */
+  mobileBoardQuery.addEventListener?.('change', () => {
+    if (lastMessages.length) renderMessages(lastMessages);
   });
 
   loadMessages();

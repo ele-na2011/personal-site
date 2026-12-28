@@ -16,6 +16,7 @@ html.helix-pending .spiral-mount {
 
 .spiral-mount.is-helix {
   display: block;
+  touch-action: pan-y;
 }
 
 .helix-canvas {
@@ -23,6 +24,8 @@ html.helix-pending .spiral-mount {
   width: 100%;
   height: 100%;
   outline: none;
+  /* vertical drags scroll the page (and drive the camera); never block them */
+  touch-action: pan-y;
 }
 
 /* ?debug=1 HUD: camera angle / height and the active card id */

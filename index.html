@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>elena yang</title>
     <meta name="description" content="the personal website of elena yang — student, violinist, and builder in oakville, ontario. explore projects, inspirations, and leave a note in the guestbook.">
     <link rel="canonical" href="https://elenayang.ca/">
@@ -122,6 +122,8 @@
             <li><a href="#contact" data-nav-link>contact</a></li>
           </ul>
         </div>
+        <!-- mobile inspiration popover: filled from js/content.js by js/main.js -->
+        <div class="inspo-popover" id="inspoPopover" hidden></div>
 
       </nav>
     </header>
@@ -199,11 +201,11 @@
                 <p class="guestbook-form__title"><span aria-hidden="true">&#x266A;</span> leave a sticky note</p>
                 <div class="field field--name">
                   <label for="guestbookName">name</label>
-                  <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name" enterkeyhint="next" autocapitalize="words" placeholder="who's writing?">
+                  <input id="guestbookName" name="name" type="text" maxlength="60" required autocomplete="name" inputmode="text" enterkeyhint="next" autocapitalize="words" placeholder="who's writing?">
                 </div>
                 <div class="field field--message">
                   <label for="guestbookMessage">message</label>
-                  <textarea id="guestbookMessage" name="message" rows="3" maxlength="280" required enterkeyhint="send" placeholder="something nice, a hello, a song rec..."></textarea>
+                  <textarea id="guestbookMessage" name="message" rows="3" maxlength="280" required autocomplete="off" inputmode="text" enterkeyhint="send" autocapitalize="sentences" spellcheck="true" placeholder="something nice, a hello, a song rec..."></textarea>
                 </div>
                 <label class="guestbook-website" aria-hidden="true">
                   website

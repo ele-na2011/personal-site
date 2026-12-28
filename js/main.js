@@ -127,6 +127,161 @@
   updateScrollState();
 
   /* ------------------------------------------------------------------------
+     Mobile inspiration popover: on the bottom-dock layout the "inspiration"
+     link opens a small disclosure above the dock listing every inspo
+     sub-section as a real anchor link (reads / movies / music). Closes on an
+     outside tap, Escape, section changes or selecting a link.
+     ------------------------------------------------------------------------ */
+
+  const inspoPopover = document.getElementById('inspoPopover');
+  const inspoLink = navLinks.find((link) => link.getAttribute('href') === '#inspiration') || null;
+  const mobileNavQuery = window.matchMedia
+    ? window.matchMedia('(max-width: 899.98px), (max-height: 520px) and (pointer: coarse)')
+    : { matches: false };
+  let inspoOpen = false;
+
+  function inspoSectionList() {
+    const inspo = window.siteContent && window.siteContent.inspiration;
+    if (!inspo) return [];
+    if (Array.isArray(inspo.sections)) return inspo.sections;
+    if (Array.isArray(inspo.entries)) {
+      return [{ id: 'inspo', title: inspo.title || 'inspirations', kicker: inspo.kicker, entries: inspo.entries }];
+    }
+    return [];
+  }
+
+  function buildInspoPopover() {
+    if (!inspoPopover || !inspoLink) return;
+    const sections = inspoSectionList();
+    if (!sections.length) {
+      inspoPopover.hidden = true;
+      return;
+    }
+
+    inspoPopover.setAttribute('role', 'group');
+    const title = document.createElement('p');
+    title.className = 'inspo-popover__title';
+    title.id = 'inspoPopoverTitle';
+    title.textContent = 'inspiration';
+
+    const list = document.createElement('ul');
+    list.className = 'inspo-popover__list';
+    sections.forEach((section) => {
+      const cardId = `inspo-${section.id}`;
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'inspo-popover__link';
+      link.href = `#${cardId}`;
+      link.dataset.inspoLink = cardId;
+
+      const label = document.createElement('span');
+      label.textContent = section.title || section.id || 'inspiration';
+      link.append(label);
+
+      const count = Array.isArray(section.entries) ? section.entries.length : 0;
+      if (count) {
+        const meta = document.createElement('span');
+        meta.className = 'inspo-popover__count';
+        meta.textContent = `${count} picks`;
+        link.append(meta);
+      }
+      item.append(link);
+      list.append(item);
+    });
+
+    inspoPopover.replaceChildren(title, list);
+    inspoPopover.setAttribute('aria-labelledby', title.id);
+  }
+
+  function syncInspoCurrent() {
+    if (!inspoPopover) return;
+    let activeCard = '';
+    try {
+      activeCard = (window.elenaHelix && window.elenaHelix.getState && window.elenaHelix.getState().activeCard) || '';
+    } catch (error) {
+      activeCard = '';
+    }
+    inspoPopover.querySelectorAll('[data-inspo-link]').forEach((link) => {
+      if (activeCard && link.dataset.inspoLink === activeCard) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function setInspoOpen(open, restoreFocus) {
+    if (!inspoPopover || !inspoLink) return;
+    const next = Boolean(open) && mobileNavQuery.matches;
+    if (next && !inspoPopover.childElementCount) buildInspoPopover();
+    inspoOpen = next;
+    if (next) syncInspoCurrent();
+    inspoPopover.hidden = !next;
+    inspoLink.setAttribute('aria-expanded', String(next));
+    inspoLink.classList.toggle('is-popover-open', next);
+    if (!next && restoreFocus) {
+      try {
+        inspoLink.focus({ preventScroll: true });
+      } catch (error) {
+        /* ignore focus errors */
+      }
+    }
+  }
+
+  function syncInspoMode() {
+    if (!inspoLink) return;
+    if (mobileNavQuery.matches) {
+      /* disclosure pattern: aria-expanded + aria-controls, no menu role */
+      inspoLink.removeAttribute('aria-haspopup');
+      inspoLink.setAttribute('aria-controls', 'inspoPopover');
+      inspoLink.setAttribute('aria-expanded', String(inspoOpen));
+    } else {
+      setInspoOpen(false);
+      inspoLink.removeAttribute('aria-haspopup');
+      inspoLink.removeAttribute('aria-controls');
+      inspoLink.removeAttribute('aria-expanded');
+      inspoLink.classList.remove('is-popover-open');
+    }
+  }
+
+  if (inspoPopover && inspoLink) {
+    buildInspoPopover();
+    syncInspoMode();
+
+    inspoLink.addEventListener('click', (event) => {
+      if (!mobileNavQuery.matches) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setInspoOpen(!inspoOpen);
+    });
+
+    inspoPopover.addEventListener('click', (event) => {
+      const link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      if (link) setInspoOpen(false);
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!inspoOpen) return;
+      const target = event.target;
+      if (inspoPopover.contains(target) || inspoLink.contains(target)) return;
+      setInspoOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && inspoOpen) {
+        event.preventDefault();
+        setInspoOpen(false, true);
+      }
+    });
+
+    mobileNavQuery.addEventListener?.('change', syncInspoMode);
+    document.addEventListener('site:sectionchange', () => {
+      syncInspoCurrent();
+      if (inspoOpen) setInspoOpen(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Initial deep links: fonts can shift the page after the browser's first
      fragment scroll. Re-align once fonts + page load are settled, unless the
      visitor has already started moving around.

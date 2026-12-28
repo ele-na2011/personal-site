@@ -506,7 +506,10 @@ function mulberry32(seed) {
 /* phones and low-power devices draw fewer notes; the pattern stays seeded */
 function noteBudget() {
   let scale = 1;
-  if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) scale *= 0.46;
+  /* fewer notes whenever the compact/mobile preset is active */
+  if (pickPresetName() === 'mobile' || (window.matchMedia && window.matchMedia('(max-width: 900px)').matches)) {
+    scale *= 0.46;
+  }
   const memory = navigator.deviceMemory;
   const cores = navigator.hardwareConcurrency;
   if ((memory && memory <= 4) || (cores && cores <= 4)) scale *= 0.62;
@@ -1648,7 +1651,10 @@ function createHelix(THREE, reduceMotion, score) {
     noteAlpha: 1,
     segmentsPerTurn: CONFIG.mainSegmentsPerTurn,
   });
-    const extra = CONFIG.extraRibbons.slice(0, clamp(tier.extraRibbons === undefined ? CONFIG.extraRibbons.length : tier.extraRibbons, 0, CONFIG.extraRibbons.length));
+    /* phones keep the main score ribbon + at most one woven extra */
+    const mobileWorld = presetName === 'mobile';
+    const extraLimit = mobileWorld ? Math.min(1, tier.extraRibbons === undefined ? 1 : tier.extraRibbons) : (tier.extraRibbons === undefined ? CONFIG.extraRibbons.length : tier.extraRibbons);
+    const extra = CONFIG.extraRibbons.slice(0, clamp(extraLimit, 0, CONFIG.extraRibbons.length));
     extra.forEach((def) => addRibbon(def));
 
 
@@ -1701,7 +1707,8 @@ function createHelix(THREE, reduceMotion, score) {
     });
     worldMaterials.push(material);
 
-    const segments = Math.max(36, Math.round(ribbon.totalTurns * ribbon.segmentsPerTurn * tier.segmentScale));
+    const segmentScale = mobileWorld ? Math.min(tier.segmentScale, CONFIG.tiers.low.segmentScale) : tier.segmentScale;
+    const segments = Math.max(36, Math.round(ribbon.totalTurns * ribbon.segmentsPerTurn * segmentScale));
     const positions = [];
     const uvs = [];
     const indices = [];
@@ -1729,7 +1736,7 @@ function createHelix(THREE, reduceMotion, score) {
   });
 
   /* --- notes: one InstancedMesh per glyph type, shared across all ribbons --- */
-    const budget = clamp(noteBudget() * tier.budget, 0.22, 1);
+    const budget = clamp(noteBudget() * (mobileWorld ? Math.min(tier.budget, 0.62) : tier.budget), 0.22, 1);
     const rand = mulberry32(CONFIG.noteSeed);
     allNotes = [];
   ribbons.forEach((ribbon) => {
@@ -2165,7 +2172,7 @@ function createHelix(THREE, reduceMotion, score) {
       const facing = Math.pow(clamp(facingCos, 0, 1), CONFIG.SIDE_FALLOFF);
       const opacity = groupAlpha * rangeFade * (CONFIG.BACK_OPACITY + (1 - CONFIG.BACK_OPACITY) * facing);
       const visible = opacity > 0.006;
-      const blur = tier.blur > 0 ? (1 - smoothstep(clamp((facingCos - 0.2) / 0.65, 0, 1))) * tier.blur : 0;
+      const blur = tier.blur > 0 && presetName !== 'mobile' ? (1 - smoothstep(clamp((facingCos - 0.2) / 0.65, 0, 1))) * tier.blur : 0;
 
       el.style.opacity = opacity.toFixed(3);
       el.style.visibility = visible ? 'visible' : 'hidden';
@@ -2389,7 +2396,14 @@ function createHelix(THREE, reduceMotion, score) {
     }
     const tanHalfFov = Math.tan((preset.FOV * Math.PI) / 360);
     perspectivePx = h / 2 / tanHalfFov;
-    const targetW = Math.min(preset.cardWidthFrac * w, preset.cardMaxWidth);
+    /* compact preset: 87% of the viewport width in portrait. In short
+       landscape (phones on their side) shrink the card to the band between
+       the header and the bottom dock so it never clips or hides content. */
+    const shortLandscape = presetName === 'mobile' && h < 520 && w > h;
+    const cardRatio = CONFIG.CARD_W / CONFIG.CARD_H;
+    const targetW = shortLandscape
+      ? Math.min(preset.cardWidthFrac * w, Math.max(180, (h - 144) * cardRatio))
+      : Math.min(preset.cardWidthFrac * w, preset.cardMaxWidth);
     frontCardTarget = targetW;
     /* 1 world unit = pxPerUnit CSS px; the front card sits at distance
        perspectivePx / pxPerUnit from the camera, so it renders 1:1 (crisp).
@@ -2449,8 +2463,9 @@ function createHelix(THREE, reduceMotion, score) {
     lastFrameTime = time;
 
     /* ---- magnetic snap: after the input goes quiet, ease the scroll onto
-       the nearest card. Any new wheel/touch/key input cancels it at once. */
-    if (!STILL && !reduceMotion.matches) {
+       the nearest card. Any new wheel/touch/key input cancels it at once.
+       Never fight the full-screen overlay's scroll lock. */
+    if (!STILL && !reduceMotion.matches && !document.body.classList.contains('modal-open')) {
       const quiet = time - lastInputAt;
       if (!snapActive && quiet > CONFIG.SNAP_DELAY_MS) {
         const y = targetY;
@@ -2501,7 +2516,7 @@ function createHelix(THREE, reduceMotion, score) {
         const fps = fpsFrames / fpsTime;
         fpsTime = 0;
         fpsFrames = 0;
-        if (fps < 38 && tierName !== 'low') {
+        if (fps < 40 && tierName !== 'low') {
           if (dropTier()) {
             lastToneKey = '';
             applyTone(currentY);
@@ -2528,6 +2543,11 @@ function createHelix(THREE, reduceMotion, score) {
   }
 
   function onScroll() {
+    if (document.body.classList.contains('modal-open')) {
+      /* body is position:fixed behind the overlay; ignore synthetic 0 scroll */
+      snapActive = false;
+      return;
+    }
     const y = window.scrollY || 0;
     targetY = y;
     if (!syncingScroll) {
@@ -2573,6 +2593,7 @@ function createHelix(THREE, reduceMotion, score) {
   }
 
   function onUserInput() {
+    if (document.body.classList.contains('modal-open')) return;
     lastInputAt = performance.now();
     snapActive = false;
     if (reduceMotion.matches) return;

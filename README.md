@@ -11,19 +11,22 @@ this is an updated version of a website that's all about me!
 + pointer-reactive helix notes (nearby notes lift outward, scale ~1.3x and glow coral/blush around the cursor with a soft light; touch lifts on tap/drag; reduced motion keeps the glow only), plus a custom desktop cursor (coral dot + lagging ring, morphs to a quarter note over the helix, expands with open/play/send/arrow labels, sticky-note corner over the message board; hidden on touch, reduced motion and forced colors)
 + a full-screen ASCII-art preloader once per session: a monospace canvas grid refits to the window (fewer columns, larger font on phones) and builds a dusk sky over snowy ridges ending in a spiral staff of notes rising, with twinkling stars and drifting notes; progress follows real loading, never dismisses before the scene is fully formed (~4.8s min), dissolves into the hero and is skipped by click/tap/any key (reduced motion gets the complete static frame; `?skipintro` skips it)
 + full-bleed, center-aligned About Me bridge between the hero and the helix, with a continuous scroll-linked wash from night to mauve/lilac and back
-+ six content-driven project cards (from `js/content.js`) that expand into a reading overlay, plus a small editable inspiration template card
++ six content-driven project cards (from `js/content.js`) that expand into a reading overlay, plus one inspiration card per sub-section (reads, movies & shows, music)
 + full-bleed "leave me a message" section with guestbook notes, a message form and the resume link
-+ optimized for different screens, with lazy-loaded WebP images and a no-javascript fallback
++ mobile + accessibility pass: bottom-dock nav with an inspiration popover above the dock, safe-area insets (`viewport-fit=cover`, `100dvh` + `100vh` fallbacks), no horizontal scroll down to 320px, 44px+ touch targets, a full-screen scrollable card sheet with swipe-down/Esc close and exact scroll restore, single-column +-2 degree sticky-note board with large 16px+ inputs that scroll clear of the keyboard, `touch-action: pan-y` native swipe scrolling on the helix, phone render tier (DPR <= 2, fewer notes, main ribbon + one extra ribbon, lower segments, no blur, half preloader particles), visible focus, `aria-current`/`aria-expanded`, and reduced-motion paths throughout
++ optimized for different screens, with lazy-loaded WebP images (optional `srcset`/`sizes`) and a no-javascript fallback
 + previous pages (`about.html`, `projects.html`, `blog.html`, `inspo.html`) redirect to their section on the home page
 
 ## editing content
 
-Projects and the inspiration template live in `js/content.js`. `js/cards.js`
-renders each project as its own helix card (grouped under `projects` in the nav)
-and the inspiration template as one card; clicking any of them opens the reading
-overlay. The inspiration list is deliberately a small two-entry template, ready
-to rewrite or expand later: edit `inspiration.entries` in `js/content.js`
-(`{ title, note, image?, imageAlt?, href?, hrefLabel? }`).
+Projects and inspirations live in `js/content.js`. `js/cards.js` renders each
+project as its own helix card (grouped under `projects` in the nav) and each
+inspiration sub-section as its own card (`#inspo-<id>`, grouped under
+`inspiration`); clicking any of them opens the reading overlay. Edit
+`inspiration.sections` in `js/content.js`: each section has
+`{ id, title, kicker?, lede?, entries: [{ title, note, image?, imageAlt?, href?, hrefLabel? }] }`.
+Adding or removing a section automatically adds/removes its card and its entry
+in the mobile inspiration popover.
 
 The About Me copy lives directly in `index.html` (`#about`, currently the
 "who am i" list inside the full-bleed wash). The Message section (`#contact`)
@@ -86,6 +89,7 @@ climbing path around the column. Tuning constants are at the top of the file:
 | `HELIX_TILT_MULTIPLIER`, `CARD_OFFSET`, `FOCAL_ANGLE` | card roll (0 = level), outward offset from the ribbon, starting angle |
 | `CAMERA_LOOK_AHEAD`, `IDLE_DRIFT_DEG`, `VISIBLE_RANGE` | camera pitch offset, idle orbit drift, readable card neighbourhood |
 | `CONFIG.CARD_W`, `CARD_H`, card width fractions | card plaque size and front-card width on desktop / mobile |
+| `MOBILE_PRESET`, `PRESET_BREAKPOINT` | phone framing (`RADIUS 5.6`, `CAMERA_DISTANCE 11`, `FOV 40`, `CARD_PITCH 2.2`, `ANGLE_STEP 15`, `cardWidthFrac 0.87`, `cardMaxWidth 600`) applied when viewport width < 900px, aspect < 0.85, or a coarse-pointer screen is short; re-evaluated on resize/orientation without remounting the canvas |
 | `CONFIG.ribbonLoopsPerStep`, `padTurns`, `extraRibbons` | ribbon winding between cards, padding at both ends, woven side ribbons |
 | `CONFIG.fov`, `maxDpr`, depth constants | camera framing, device-pixel-ratio cap, depth fade / blur |
 | `CONFIG.stepVh`, `stepMin`, `stepMax`, `damping` | scroll distance per card step and camera follow smoothing |
@@ -95,6 +99,15 @@ climbing path around the column. Tuning constants are at the top of the file:
 card elements (`#helixCards [data-card]`). Cards are rendered from
 `js/content.js` by `js/cards.js` before `js/helix.js` boots. Add `?debug=1` to
 show the camera path, helix curve and HUD; `?still=1` disables idle drift.
+
+On compact/touch screens the helix never hijacks scrolling: touch listeners are
+passive, `touch-action: pan-y` keeps native vertical swipes driving the camera,
+magnetic snap waits until touch momentum ends, the front card is a tap-to-open
+preview and the full-screen sheet owns its own scrolling. The render tier is
+chosen from viewport size plus `hardwareConcurrency`/`deviceMemory` (and
+`saveData`), caps DPR at 1.5-2, keeps the main score ribbon + at most one extra,
+lowers geometry segments, disables depth blur, pauses off-screen or on a hidden
+tab and drops to the low tier if it stays below ~40fps for two seconds.
 
 The page scroll timeline runs hero -> full-bleed About (`#about`) -> helix
 runway -> full-bleed Message (`#contact`). One damped scroll value drives the
