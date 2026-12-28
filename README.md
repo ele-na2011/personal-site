@@ -9,7 +9,7 @@ this is an updated version of a website that's all about me!
 + a three.js twilight helix ("the twilight score"): a static column of woven staff ribbons with cards that scroll drives an orbiting, climbing camera past (depth-faded front/back, per-section background tones, card editor overlay). the main staff ribbon follows the opening of Tchaikovsky's Violin Concerto in D major, Op. 35, mapped from `assets/score.json` (built from the scanned `assets/score.pdf`); the extra ribbons keep a procedural pattern, and a D-major (2 sharps) placeholder motif stands in when the score is missing. prefers-reduced-motion, missing WebGL or a failed library load keep the hand-coded SVG staff spiral fallback with the same cards in a single-column flow
 + a single looping background track (off by default) started from the existing sound toggle in the hero, with ~1s fades, pause on hidden tab, and a quiet note pulse while it plays; if the track file is missing the toggle still works and nothing errors
 + pointer-reactive helix notes (nearby notes lift outward, scale ~1.3x and glow coral/blush around the cursor with a soft light; touch lifts on tap/drag; reduced motion keeps the glow only), plus a custom desktop cursor (coral dot + lagging ring, morphs to a quarter note over the helix, expands with open/play/send/arrow labels, sticky-note corner over the message board; hidden on touch, reduced motion and forced colors)
-+ an ASCII-art intro preloader once per session that types line by line with a `[####------]` progress bar, waits for load/fonts, and fades into the hero (click, any key, or `?skipintro` skips it; reduced-motion gets a short static version)
++ a full-screen ASCII-art preloader once per session: a monospace canvas grid refits to the window (fewer columns, larger font on phones) and builds a dusk sky over snowy ridges ending in a spiral staff of notes rising, with twinkling stars and drifting notes; progress follows real loading, never dismisses before the scene is fully formed (~4.8s min), dissolves into the hero and is skipped by click/tap/any key (reduced motion gets the complete static frame; `?skipintro` skips it)
 + full-bleed, center-aligned About Me bridge between the hero and the helix, with a continuous scroll-linked wash from night to mauve/lilac and back
 + six content-driven project cards (from `js/content.js`) that expand into a reading overlay, plus a small editable inspiration template card
 + full-bleed "leave me a message" section with guestbook notes, a message form and the resume link
@@ -55,7 +55,7 @@ css/helix.css           3d helix canvas state + debug HUD styles
 css/preloader.css       first-visit ASCII intro overlay
 css/cursor.css          custom desktop cursor layer
 js/cursor.js            custom desktop cursor states + easing
-js/preloader.js         ASCII typing + progress bar intro, skip + reduced motion
+js/preloader.js         canvas ASCII twilight scene preloader, skip + reduced motion
 js/content.js           projects + inspiration template data (edit copy here)
 js/cards.js             renders the project/inspiration cards and reading overlay
 js/main.js              nav, scroll progress, sky, deep links, spotlight
