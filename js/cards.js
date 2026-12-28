@@ -1,10 +1,12 @@
 /* ==========================================================================
    elena yang — content-driven cards + overlay
-   - renders one helix card per project and one template card for inspiration
-     from window.siteContent (js/content.js) into #helixCards
-   - clicking a card (or its "read more" button) opens the full entry in the
-     shared <dialog id="cardOverlay"> overlay; Esc, the close button or a
-     backdrop click closes it and returns focus to the card that opened it
+   - renders the Projects intro card, one helix card per project and one card
+     per inspiration sub-section from window.siteContent into #helixCards
+   - project cards start with a 16:10 media block: setting `image` (with
+     `imageAlt`) on a project swaps the palette placeholder for the real image
+     (loading="lazy", object-fit: cover; optional imageSrcset/imageSizes)
+   - clicking an entry card opens the shared <dialog id="cardOverlay"> overlay;
+     Esc, the close button, a backdrop click or a swipe-down closes it
    ========================================================================== */
 
 (function () {
@@ -15,8 +17,15 @@
   if (!layer) return;
 
   const projects = Array.isArray(content.projects) ? content.projects : [];
+  const intro = content.projectsIntro || null;
   const inspo = content.inspiration || null;
-  const inspoEntries = inspo && Array.isArray(inspo.entries) ? inspo.entries : [];
+  const inspoSections = inspo
+    ? Array.isArray(inspo.sections)
+      ? inspo.sections
+      : Array.isArray(inspo.entries)
+        ? [{ id: 'inspo', title: inspo.title || 'inspirations', kicker: inspo.kicker, lede: inspo.lede, entries: inspo.entries }]
+        : []
+    : [];
   const entries = new Map();
 
   /* ------------------------------------------------------------------------
@@ -39,25 +48,77 @@
       }
     });
 
-  const pad = (number) => String(number).padStart(2, '0');
-
   function toFragment(html) {
     const template = document.createElement('template');
     template.innerHTML = html.trim();
     return template.content;
   }
 
+  /* faint music motif drawn over the gradient placeholder (decorative) */
+  const NOTE_MOTIF = `
+    <svg class="entry-card__motif-svg" viewBox="0 0 160 100" fill="none" aria-hidden="true" focusable="false">
+      <path d="M-8 62 C 28 50, 58 72, 90 60 S 142 48, 172 58" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M-8 72 C 28 60, 58 82, 90 70 S 142 58, 172 68" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M-8 82 C 28 70, 58 92, 90 80 S 142 68, 172 78" stroke="currentColor" stroke-width="1.4"/>
+      <g transform="translate(74 34) rotate(-14)">
+        <ellipse cx="0" cy="26" rx="11" ry="8" fill="currentColor" transform="rotate(-20 0 26)"/>
+        <path d="M10 24 V-10 C 20 -6, 30 -2, 28 10 C 25 2, 18 0, 10 -2" fill="currentColor"/>
+      </g>
+      <text x="124" y="56" font-size="46" fill="currentColor" opacity="0.85" font-family="'Cormorant Garamond', Georgia, serif">&#x266A;</text>
+      <text x="18" y="42" font-size="34" fill="currentColor" opacity="0.6" font-family="'Cormorant Garamond', Georgia, serif">&#x266B;</text>
+    </svg>`;
+
   /* ------------------------------------------------------------------------
      Card templates
      ------------------------------------------------------------------------ */
 
-  function projectCard(project, index, total) {
+  function introCard(data) {
+    const id = `project-${data.id || 'intro'}`;
+    const titleId = `${id}-title`;
+    return `
+      <article class="helix-card helix-card--entry helix-card--intro" id="${escapeHtml(id)}" data-card="${escapeHtml(id)}" data-section="projects" aria-labelledby="${escapeHtml(titleId)}" tabindex="-1">
+        <div class="helix-card__scroll">
+          <div class="entry-card entry-card--intro">
+            <p class="entry-card__meta">
+              <span class="entry-card__kicker">${escapeHtml(data.kicker || 'projects')}</span>
+              <span class="entry-card__year">${escapeHtml(data.year || '')}</span>
+            </p>
+            <span class="entry-card__intro-mark" aria-hidden="true">&#x266A;</span>
+            <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(data.title || 'projects')}</h2>
+            ${data.teaser ? `<p class="entry-card__teaser">${escapeHtml(data.teaser)}</p>` : ''}
+            ${data.preview ? `<p class="entry-card__preview">${escapeHtml(data.preview)}</p>` : ''}
+            ${data.hint ? `<p class="entry-card__hint">${escapeHtml(data.hint)} <span aria-hidden="true">&rarr;</span></p>` : ''}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function mediaBlock(project) {
+    if (project.image) {
+      const srcset = project.imageSrcset
+        ? ` srcset="${escapeHtml(project.imageSrcset)}" sizes="${escapeHtml(project.imageSizes || '(max-width: 900px) 86vw, 470px')}"`
+        : '';
+      return `
+        <figure class="entry-card__media entry-card__media--photo">
+          <img class="entry-card__img" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || '')}" loading="lazy" decoding="async"${srcset}>
+        </figure>`;
+    }
+    return `
+      <figure class="entry-card__media entry-card__media--placeholder" role="img" aria-label="image placeholder for ${escapeHtml(project.title)}">
+        <span class="entry-card__motif" aria-hidden="true">${NOTE_MOTIF}</span>
+        <figcaption class="entry-card__media-label">image</figcaption>
+      </figure>`;
+  }
+
+  function projectCard(project) {
     const id = `project-${project.id}`;
     const titleId = `${id}-title`;
     return `
       <article class="helix-card helix-card--entry helix-card--project" id="${escapeHtml(id)}" data-card="${escapeHtml(id)}" data-section="projects" data-entry="${escapeHtml(id)}" aria-labelledby="${escapeHtml(titleId)}" tabindex="-1">
         <div class="helix-card__scroll">
-          <div class="entry-card">
+          <div class="entry-card entry-card--has-media">
+            ${mediaBlock(project)}
             <p class="entry-card__meta">
               <span class="entry-card__kicker">project</span>
               <span class="entry-card__year">${escapeHtml(project.year || '')}</span>
@@ -74,8 +135,11 @@
     `;
   }
 
-  function inspirationCard(data) {
-    const previewItems = inspoEntries.slice(0, 2);
+  function inspirationCard(section) {
+    const sectionId = `inspo-${section.id}`;
+    const titleId = `${sectionId}-title`;
+    const listEntries = Array.isArray(section.entries) ? section.entries : [];
+    const previewItems = listEntries.slice(0, 2);
     const list = previewItems.length
       ? `<ul class="entry-card__list">${previewItems
           .map(
@@ -86,16 +150,17 @@
           )
           .join('')}</ul>`
       : '';
-    const count = inspoEntries.length;
+    const count = listEntries.length;
     return `
-      <article class="helix-card helix-card--entry helix-card--inspo" id="inspiration" data-card="inspiration" data-section="inspiration" data-entry="inspiration" aria-labelledby="inspiration-title" tabindex="-1">
+      <article class="helix-card helix-card--entry helix-card--inspo" id="${escapeHtml(sectionId)}" data-card="${escapeHtml(sectionId)}" data-section="inspiration" data-entry="${escapeHtml(sectionId)}" aria-labelledby="${escapeHtml(titleId)}" tabindex="-1">
         <div class="helix-card__scroll">
-          <div class="entry-card">
+          <div class="entry-card entry-card--inspo">
             <p class="entry-card__meta">
-              <span class="entry-card__kicker">${escapeHtml(data.kicker || 'inspirations')}</span>
+              <span class="entry-card__kicker">${escapeHtml(section.kicker || 'inspirations')}</span>
+              <span class="entry-card__year">${count ? `${count} picks` : ''}</span>
             </p>
-            <h2 class="entry-card__title" id="inspiration-title">${escapeHtml(data.title || 'inspirations')}</h2>
-            ${data.lede ? `<p class="entry-card__teaser">${escapeHtml(data.lede)}</p>` : ''}
+            <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(section.title || 'inspirations')}</h2>
+            ${section.lede ? `<p class="entry-card__teaser">${escapeHtml(section.lede)}</p>` : ''}
             ${list}
             <p class="entry-card__action">
               <button class="entry-card__open" type="button" aria-haspopup="dialog">open list${
@@ -131,16 +196,20 @@
           `<section class="card-overlay__section"><h3>${section.heading}</h3>${section.html || ''}</section>`
       )
       .join('');
+    const mediaHtml = project.image
+      ? `<img class="card-overlay__media" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || '')}" loading="lazy" decoding="async">`
+      : '';
     return {
       kicker: project.year ? `project \u00b7 ${project.year}` : 'project',
       title: project.title,
-      body: `${project.preview ? `<p class="card-overlay__lede">${escapeHtml(project.preview)}</p>` : ''}${bodyHtml}${linksHtml}`,
+      body: `${mediaHtml}${project.preview ? `<p class="card-overlay__lede">${escapeHtml(project.preview)}</p>` : ''}${bodyHtml}${linksHtml}`,
     };
   }
 
-  function inspirationOverlay(data) {
-    const list = inspoEntries.length
-      ? `<ul class="inspo-entries">${inspoEntries
+  function inspirationOverlay(section) {
+    const listEntries = Array.isArray(section.entries) ? section.entries : [];
+    const list = listEntries.length
+      ? `<ul class="inspo-entries">${listEntries
           .map((entry) => {
             const thumb = entry.image
               ? `<img class="inspo-entry__thumb" src="${escapeHtml(entry.image)}" alt="${escapeHtml(
@@ -159,38 +228,64 @@
           .join('')}</ul>`
       : '<p class="card-overlay__empty">nothing here yet &mdash; add a couple of entries in <code>js/content.js</code>.</p>';
     return {
-      kicker: data.kicker || 'inspirations',
-      title: data.title || 'inspirations',
-      body: `${data.lede ? `<p class="card-overlay__lede">${escapeHtml(data.lede)}</p>` : ''}${list}`,
+      kicker: section.kicker || 'inspirations',
+      title: section.title || 'inspirations',
+      body: `${section.lede ? `<p class="card-overlay__lede">${escapeHtml(section.lede)}</p>` : ''}${list}`,
     };
   }
 
   /* ------------------------------------------------------------------------
-     Render cards into #helixCards
+     Render cards into #helixCards (intro card -> project cards -> inspo cards)
      ------------------------------------------------------------------------ */
 
-  projects.forEach((project) => entries.set(`project-${project.id}`, { type: 'project', data: project }));
-  if (inspo) entries.set('inspiration', { type: 'inspiration', data: inspo });
+  const markup = [];
+  if (intro) markup.push(introCard(intro));
+  projects.forEach((project) => {
+    entries.set(`project-${project.id}`, { type: 'project', data: project });
+    markup.push(projectCard(project));
+  });
+  inspoSections.forEach((section) => {
+    const key = `inspo-${section.id}`;
+    entries.set(key, { type: 'inspiration', data: section });
+    markup.push(inspirationCard(section));
+  });
 
-  const markup =
-    projects.map((project, index) => projectCard(project, index, projects.length)).join('') +
-    (inspo ? inspirationCard(inspo) : '');
-
-  if (markup) {
-    layer.appendChild(toFragment(markup));
+  if (markup.length) {
+    layer.appendChild(toFragment(markup.join('')));
   }
 
   /* ------------------------------------------------------------------------
-     Overlay open / close
+     Overlay open / close (with scroll lock that restores the exact position)
      ------------------------------------------------------------------------ */
 
   const overlay = document.getElementById('cardOverlay');
+  const overlayPanel = overlay ? overlay.querySelector('.card-overlay__panel') : null;
   const overlayKicker = document.getElementById('cardOverlayKicker');
   const overlayTitle = document.getElementById('cardOverlayTitle');
   const overlayBody = document.getElementById('cardOverlayBody');
   const overlayClose = document.getElementById('cardOverlayClose');
   const hasModal = Boolean(overlay && typeof overlay.showModal === 'function');
   let lastTrigger = null;
+  let lockedScrollY = 0;
+
+  function lockScroll() {
+    if (document.body.classList.contains('modal-open')) return;
+    lockedScrollY = window.scrollY || 0;
+    document.body.style.top = `-${lockedScrollY}px`;
+    document.body.classList.add('modal-open');
+  }
+
+  function unlockScroll() {
+    if (!document.body.classList.contains('modal-open')) return;
+    document.body.classList.remove('modal-open');
+    document.body.style.top = '';
+    const y = lockedScrollY;
+    lockedScrollY = 0;
+    const prev = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo(0, y);
+    document.documentElement.style.scrollBehavior = prev;
+  }
 
   function fillOverlay(key) {
     const entry = entries.get(key);
@@ -199,6 +294,7 @@
     if (overlayKicker) overlayKicker.textContent = view.kicker;
     if (overlayTitle) overlayTitle.textContent = view.title;
     if (overlayBody) overlayBody.innerHTML = view.body;
+    if (overlayPanel) overlayPanel.scrollTop = 0;
     return true;
   }
 
@@ -210,9 +306,9 @@
     } else {
       overlay.setAttribute('open', '');
     }
-    document.body.classList.add('modal-open');
+    lockScroll();
     overlay.classList.add('is-open');
-    /* let Chrome's scrollable panel take focus before moving it to close */
+    /* let the browser's scrollable panel take focus before moving it to close */
     if (overlayClose) {
       try {
         overlayClose.focus({ preventScroll: true });
@@ -225,7 +321,7 @@
   function afterClose() {
     if (!overlay) return;
     overlay.classList.remove('is-open');
-    document.body.classList.remove('modal-open');
+    unlockScroll();
     const trigger = lastTrigger;
     lastTrigger = null;
     if (trigger && document.contains(trigger) && !trigger.closest('[inert]')) {
@@ -255,10 +351,40 @@
       if (event.target === overlay) closeOverlay();
     });
 
+    /* swipe down on the sheet (at its top) closes it on touch screens */
+    if (overlayPanel) {
+      let swipeStartY = 0;
+      let swipeStartX = 0;
+      let swipeTracking = false;
+      overlayPanel.addEventListener(
+        'touchstart',
+        (event) => {
+          if (event.touches.length !== 1) return;
+          swipeStartY = event.touches[0].clientY;
+          swipeStartX = event.touches[0].clientX;
+          swipeTracking = overlayPanel.scrollTop <= 0;
+        },
+        { passive: true }
+      );
+      overlayPanel.addEventListener(
+        'touchmove',
+        (event) => {
+          if (!swipeTracking || event.touches.length !== 1) return;
+          const dy = event.touches[0].clientY - swipeStartY;
+          const dx = Math.abs(event.touches[0].clientX - swipeStartX);
+          if (overlayPanel.scrollTop > 0 && dy < 0) swipeTracking = false;
+          if (dy > 84 && dx < 70) {
+            swipeTracking = false;
+            closeOverlay();
+          }
+        },
+        { passive: true }
+      );
+      overlayPanel.addEventListener('touchend', () => { swipeTracking = false; }, { passive: true });
+    }
+
     if (hasModal) {
       overlay.addEventListener('close', afterClose);
-      /* Esc is handled natively by <dialog>; make sure cancel also closes
-         when a browser leaves the dialog open on cancel */
       overlay.addEventListener('cancel', (event) => {
         event.preventDefault();
         closeOverlay();
@@ -270,12 +396,13 @@
     }
   }
 
-  /* every entry card opens its own overlay entry */
+  /* every entry card opens its own overlay entry (the intro card is read-only) */
   layer.querySelectorAll('[data-entry]').forEach((card) => {
     const key = card.dataset.entry;
     if (!entries.has(key)) return;
     card.addEventListener('click', (event) => {
       if (event.target.closest && event.target.closest('a[href]')) return;
+      if (overlay && overlay.open) return;
       const trigger = (event.target.closest && event.target.closest('button')) || card;
       openOverlay(key, trigger);
     });

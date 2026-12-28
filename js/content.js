@@ -9,7 +9,11 @@
      title: 'shown on the card',
      year: '2026',
      teaser: 'one-line hook on the card',
-     preview: 'short paragraph on the card (clamped to a couple of lines)',
+     preview: 'short paragraph shown in the overlay and on text-only cards',
+     image: 'assets/img/project.png',      // OPTIONAL: replaces the gradient placeholder
+     imageAlt: 'what the image shows',     // alt text for the real image
+     imageSrcset: '...',                   // OPTIONAL: responsive srcset
+     imageSizes: '(max-width: 900px) 86vw, 470px',
      sections: [                   // full write-up shown in the overlay
        { heading: 'the problem', html: '<p>...</p><ul><li>...</li></ul>' },
      ],
@@ -20,24 +24,17 @@
    ========================================================================== */
 
 window.siteContent = {
-  /* Intro landing shown full-viewport right before the helix cards begin. */
+  /* The very first card in the helix: a short hello to the Projects area. */
   projectsIntro: {
-    kicker: 'projects & things',
-    heading: "what i'm working on, what i've made, and what's next",
-    copy: [
-      "a little shelf of things i've built — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
-      "scroll down and the cards will come around to meet you. click any one of them to read the whole story.",
-    ],
-    cue: 'scroll to start climbing',
-  },
-
-  intro: [{
     id: 'intro',
-    title: "projects",
+    kicker: 'projects',
+    title: 'projects',
     year: 'onwards!',
-    teaser: "a collection of things i've been working on",
-    preview: "some things i've made, some things i've tried, and a few ideas that made it out of my head"
-  }],
+    teaser: "what i'm working on, what i've made, and what's next",
+    preview:
+      "a collection of things i've been working on — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
+    hint: 'click a card to read its story',
+  },
 
   projects: [
 
@@ -271,27 +268,76 @@ window.siteContent = {
   ],
 
   /* ------------------------------------------------------------------------
-     INSPIRATIONS — TEMPLATE ONLY for now (the old inspo section was removed
-     and will be rewritten later). Add/remove a couple of entries below:
+     INSPIRATIONS ? each sub-section below becomes its own helix card
+     (#inspo-<id>). Add or remove a sub-section and it shows up automatically.
 
-     entry shape: { title, note, image?, imageAlt?, href?, hrefLabel? }
-
-     The card previews the first two entries; clicking the card opens the
-     full list in the overlay. Add `group: 'reads'` etc. later if you want
-     grouped subsections again.
+     section shape: { id, title, kicker?, lede?, entries: [
+       { title, note, image?, imageAlt?, href?, hrefLabel? }
+     ] }
+     The card previews the first two entries; clicking it opens the full list.
      ------------------------------------------------------------------------ */
-inspiration: {
-    title: 'inspirations',
+  inspiration: {
     kicker: 'inspirations',
-    lede: 'the full inspo list is being rewritten — here are a couple of entries for now.',
-    entries: [
+    sections: [
       {
-        title: 'tchaikovsky violin concerto no.35 in d major',
-        note: 'the piece i made this entire website on, it consistently reminds me of what i could achieve if i just tried a bit more.',
+        id: 'reads',
+        title: 'reads',
+        kicker: 'inspo \u00b7 reads',
+        lede: 'books and essays i keep coming back to, or that changed how i think for a bit.',
+        entries: [
+          {
+            title: 'the song of achilles \u2014 madeline miller',
+            note: 'i still think about the last chapter. it ruined me in the best way.',
+          },
+          {
+            title: 'atomic habits \u2014 james clear',
+            note: 'less about motivation, more about making the tiny boring things actually happen.',
+          },
+          {
+            title: 'percy jackson (a forever reread)',
+            note: 'started in grade five and never really stopped. comfort books are a genre.',
+          },
+        ],
       },
       {
-        title: 'yoon jeonghan',
-        note: 'not even my bias, but he taught me a lot about mindset, thinking, and how to truly try my best.',
+        id: 'movies',
+        title: 'movies & shows',
+        kicker: 'inspo \u00b7 movies',
+        lede: 'the things i put on when i need to feel something, or need the world to slow down.',
+        entries: [
+          {
+            title: 'twenty five twenty one',
+            note: 'a coming-of-age drama that made me want to try harder at the thing i love. fencing and violin feel weirdly similar.',
+          },
+          {
+            title: 'spirited away',
+            note: 'my go-to whenever i need two hours of quiet magic.',
+          },
+          {
+            title: 'everything everywhere all at once',
+            note: 'i cried, then immediately wanted to call my mom.',
+          },
+        ],
+      },
+      {
+        id: 'music',
+        title: 'music',
+        kicker: 'inspo \u00b7 music',
+        lede: 'what is usually playing in my headphones while i build things.',
+        entries: [
+          {
+            title: 'tchaikovsky \u2014 violin concerto in d major, op. 35',
+            note: 'the piece this entire website was built on. it consistently reminds me of what i could achieve if i just tried a bit more.',
+          },
+          {
+            title: 'seventeen \u2014 "each season with its own beauty"',
+            note: 'the quote at the top of this page. i think about it more than is probably normal.',
+          },
+          {
+            title: 'yoon jeonghan',
+            note: 'not even my bias, but he taught me a lot about mindset, thinking, and how to truly try my best.',
+          },
+        ],
       },
     ],
   },

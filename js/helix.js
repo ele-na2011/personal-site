@@ -24,8 +24,8 @@
 
 /* --- primary helix constants (shared by ribbon, notes and cards) --- */
 const RADIUS = 5.6;                 // helix / staff-ribbon radius (world units)
-const CARD_PITCH = 4.4;             // vertical rise per card step (> 2 * CARD_H => >= 1 card-height gap)
-const ANGLE_STEP = 62;              // degrees around the column per card step (50-70)
+const CARD_PITCH = 2.2;             // vertical rise per card step: half of the old 4.4 -> a spiral staircase with a visible gap (> CARD_H)
+const ANGLE_STEP = 30;              // degrees around the column per card step (neighbours peek in without covering the active card)
 const CARD_OFFSET = 0.22;           // outward offset from ribbon to card face
 const HELIX_TILT_MULTIPLIER = 0;    // cards are level: 0 = no slope roll
 const CAMERA_LOOK_AHEAD = 0.3;      // world units the camera looks above its own height (~1.2 deg pitch)
@@ -33,20 +33,61 @@ const IDLE_DRIFT_DEG = 2.4;         // subtle slow orbit drift, applied to the c
 const FOCAL_ANGLE = 0;              // radians; angle of card 0 / camera start
 const VISIBLE_RANGE = 2.4;          // card steps above/below the active card that stay readable
 
+/* --- mobile / compact preset ------------------------------------------------
+   Applied by viewport width + aspect ratio (and re-evaluated on resize /
+   orientation change; a preset switch rebuilds the helix world in place).
+   CAMERA_DISTANCE is the minimum distance from the column axis: narrow phones
+   pull back further so the active card lands at cardWidthFrac of the viewport. */
+const MOBILE_PRESET = {
+  RADIUS: 5.6,
+  CAMERA_DISTANCE: 11,
+  FOV: 40,
+  CARD_PITCH: 2.2,
+  ANGLE_STEP: 15,
+  cardWidthFrac: 0.87,
+  cardMaxWidth: 600,
+};
+const PRESET_BREAKPOINT = 900;
+
+function isCoarsePointer() {
+  return window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+}
+
+function pickPresetName() {
+  const w = window.innerWidth || 1;
+  const h = window.innerHeight || 1;
+  if (w < PRESET_BREAKPOINT || w / h < 0.85 || (isCoarsePointer() && h < 520)) return 'mobile';
+  return 'desktop';
+}
+
+function presetFor(name) {
+  const mobile = name === 'mobile';
+  return {
+    name,
+    RADIUS: mobile ? MOBILE_PRESET.RADIUS : RADIUS,
+    CAMERA_DISTANCE: mobile ? MOBILE_PRESET.CAMERA_DISTANCE : CONFIG.CAMERA_DISTANCE,
+    FOV: mobile ? MOBILE_PRESET.FOV : CONFIG.fov,
+    CARD_PITCH: mobile ? MOBILE_PRESET.CARD_PITCH : CARD_PITCH,
+    ANGLE_STEP: mobile ? MOBILE_PRESET.ANGLE_STEP : ANGLE_STEP,
+    cardWidthFrac: mobile ? MOBILE_PRESET.cardWidthFrac : CONFIG.cardWidthFrac,
+    cardMaxWidth: mobile ? MOBILE_PRESET.cardMaxWidth : CONFIG.cardMaxWidth,
+  };
+}
+
 /* Derived per card count (exposed on elenaHelix.config / getState()):
    TOTAL_HEIGHT       = (count - 1) * CARD_PITCH
    TOTAL_ORBIT_TURNS  = (count - 1) * ANGLE_STEP / 360   (camera orbit)
    TURNS              = (count - 1) * (ribbonLoopsPerStep + ANGLE_STEP / 360)
                         how many times the main staff ribbon winds around
-                        the column across the card journey (8.7 for 5 cards). */
+                        the column across the card journey. */
 
 const CONFIG = {
   /* --- card plaque size (world units) --- */
-  CARD_W: 2.5,
-  CARD_H: 2.0,
+  CARD_W: 2.2,
+  CARD_H: 2.05,
   BACK_OPACITY: 0.14,       // dimmest opacity for far-side cards
   SIDE_FALLOFF: 1.6,        // larger values dim side cards faster
-  MAX_BLUR: 1.8,            // px of soft focus on far / side-facing cards
+  MAX_BLUR: 1.8,            // px of soft focus on far / side-facing cards (per-tier override in `tiers`)
   CARD_INTERACT_STEPS: 0.42,// nearest card must be this close to the camera to be clickable
 
   /* --- staff ribbons + score --- */
@@ -71,6 +112,7 @@ const CONFIG = {
 
   /* --- camera + depth cue --- */
   fov: 34,
+  CAMERA_DISTANCE: 12.9,    // desktop minimum camera distance from the column axis
   maxDpr: 2,
   staffMinAlpha: 0.05,
   staffMaxAlpha: 0.92,
@@ -83,17 +125,26 @@ const CONFIG = {
   columnOpacityDark: 0.28,
   columnOpacityLight: 0.16,
 
-  /* --- scroll mapping --- */
-  stepVh: 0.46,             // scroll distance per card step (fraction of vh)
-  stepMin: 340,             // px floor for the per-step scroll distance
-  stepMax: 520,             // px ceiling for the per-step scroll distance
-  damping: 8,               // exponential camera follow rate (frame-rate independent)
+  /* --- scroll mapping (slower, glide-y, magnetic snap) --- */
+  SCROLL_LENGTH_PER_CARD: 0.92, // scroll runway per card, in viewport heights (was 0.46 -> ~2x total travel)
+  stepMin: 320,             // px floor for the per-card scroll distance
+  stepMax: 1100,            // px ceiling for the per-card scroll distance
+  WHEEL_SENSITIVITY: 0.62,  // multiplier on wheel delta while the helix owns the scroll
+  DAMPING: 5.5,             // exponential camera follow rate (lower = more glide)
+  SNAP_STRENGTH: 5,         // exponential ease toward the nearest card once scrolling stops
+  SNAP_DELAY_MS: 190,       // quiet time after the last input before the magnetic snap starts
   idleDriftSpeed: 0.00022,  // radians/s-ish; ~28s per drift cycle
   canvasFadeVh: 0.55,       // scroll span (fraction of vh) for the helix fade in/out
   entryTwistDeg: 12,        // camera rotation easing into the first project card
-  cardMaxWidth: 440,        // px width of the front card on desktop
-  cardWidthFrac: 0.4,       // fraction of desktop viewport width
-  cardMobileFrac: 0.84,     // fraction of viewport width under 900px
+  cardMaxWidth: 470,        // px width of the front card on desktop
+  cardWidthFrac: 0.42,      // fraction of desktop viewport width
+
+  /* --- performance tiers (chosen from viewport + device hints) --- */
+  tiers: {
+    high: { dpr: 2,    budget: 1,    extraRibbons: 3, segmentScale: 1,   blur: 1.8 },
+    mid:  { dpr: 1.75, budget: 0.72, extraRibbons: 2, segmentScale: 0.8, blur: 1.4 },
+    low:  { dpr: 1.5,  budget: 0.5,  extraRibbons: 1, segmentScale: 0.6, blur: 0 },
+  },
 
   /* --- palette fallbacks (live values come from the CSS custom properties) --- */
   fallbackColors: {
@@ -104,6 +155,20 @@ const CONFIG = {
     coral: '#D98880',
   },
 };
+
+function pickTierName() {
+  const w = window.innerWidth || 1;
+  const h = window.innerHeight || 1;
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = navigator.deviceMemory || 4;
+  if (navigator.connection && navigator.connection.saveData) return 'low';
+  if (isCoarsePointer() || w < PRESET_BREAKPOINT) {
+    if (cores <= 4 || memory <= 3 || Math.min(w, h) <= 360) return 'low';
+    return 'mid';
+  }
+  if (cores <= 4 || memory <= 4 || w < 1200) return 'mid';
+  return 'high';
+}
 
 const TAU = Math.PI * 2;
 const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
@@ -127,7 +192,6 @@ const helixSection = document.getElementById('helix');
 const statusEl = document.getElementById('helixStatus');
 const heroEl = document.getElementById('home');
 const aboutEl = document.getElementById('about');
-const landingEl = document.getElementById('projects');
 const contactEl = document.getElementById('contact');
 const cardEls = cardsLayer ? [...cardsLayer.querySelectorAll('[data-card]')] : [];
 const cardIds = cardEls.map((card) => card.dataset.card || card.id);
@@ -236,13 +300,6 @@ function buildTones(p) {
       c: mixRgb(mauve, lilac, 0.4),
       radial: 0,
     },
-    projectsIntro: {
-      /* the transition landing between the lilac About wash and the night helix */
-      a: mixRgb(night, mauve, 0.46),
-      b: mixRgb(night, mauve, 0.12),
-      c: mixRgb(night, coral, 0.24),
-      radial: 1,
-    },
     projects: {
       a: night,
       b: night,
@@ -341,7 +398,7 @@ function inkForTone(tone, palette) {
 /* Fallback (no WebGL / reduced motion): paint every section's background
    from the same palette blends, with dark text on the light sections. */
 function paintFallbackTones() {
-  if (!heroEl && !cardEls.length && !aboutEl && !landingEl && !contactEl) return;
+  if (!heroEl && !cardEls.length && !aboutEl && !contactEl) return;
   const palette = readPalette();
   const tones = buildTones(palette);
   const paint = (el, tone, key) => {
@@ -354,15 +411,11 @@ function paintFallbackTones() {
   };
   paint(heroEl, tones.home, 'home');
   paint(aboutEl, tones.about, 'about');
-  paint(landingEl, tones.projectsIntro, 'projectsIntro');
   cardEls.forEach((el, index) => {
     const key = toneKeyForCard(el, index);
     paint(el, tones[key], key);
   });
   paint(contactEl, tones.contact, 'contact');
-  if (!root.classList.contains('helix-mode')) {
-    root.dataset.tone = luminance(toneMid(tones.home)) > 0.2 ? 'light' : 'dark';
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -782,105 +835,46 @@ function makeColumnTexture(THREE) {
    -------------------------------------------------------------------------- */
 
 function createHelix(THREE, reduceMotion) {
-  const angleStep = (ANGLE_STEP * Math.PI) / 180;
+  /* ------------------------------------------------------------------------
+     Preset + performance tier
+     ------------------------------------------------------------------------ */
+
   const count = Math.max(1, cardEls.length);
   const maxU = Math.max(1, count - 1);
-  const totalHeight = maxU * CARD_PITCH;
-  const totalOrbitTurns = (maxU * ANGLE_STEP) / 360;
-  const turns = maxU * (CONFIG.ribbonLoopsPerStep + ANGLE_STEP / 360);
-  const pitchPerTurn = totalHeight / turns;
-  const padHeight = CONFIG.padTurns * pitchPerTurn;
-  const yMin = -padHeight;
-  const yMax = totalHeight + padHeight;
-  const cardRadius = RADIUS + CARD_OFFSET;
-  /* cards are level: the slope roll is zeroed out by default */
-  const tiltAngle = Math.atan(CARD_PITCH / angleStep / RADIUS) * clamp(HELIX_TILT_MULTIPLIER, 0, 1);
   const palette = readPalette();
   const tones = buildTones(palette);
   const toneCards = cardEls.map((el, index) => tones[toneKeyForCard(el, index)]);
 
-  /* --- item layout: fixed world positions along the helix --- */
-  const items = cardEls.map((el, index) => {
-    const id = el.dataset.card || el.id;
-    const theta = FOCAL_ANGLE + index * angleStep;
-    const y = index * CARD_PITCH;
-    return {
-      el,
-      index,
-      id,
-      u: index,
-      t: index / maxU,
-      theta,
-      y,
-      x: cardRadius * Math.sin(theta),
-      z: cardRadius * Math.cos(theta),
-    };
-  });
+  let presetName = pickPresetName();
+  let preset = presetFor(presetName);
+  let tierName = pickTierName();
+  let tier = CONFIG.tiers[tierName] || CONFIG.tiers.high;
 
-  /* --- ribbons: the main score plus thinner woven extras --- */
-  const ribbons = [];
-  function addRibbon(def) {
-    const ribbon = {
-      main: Boolean(def.main),
-      radius: RADIUS + (def.radiusOffset || 0),
-      phase: def.main ? FOCAL_ANGLE : ((def.phase || 0) * Math.PI) / 180,
-      dir: def.dir || 1,
-      turns: (def.main ? 1 : def.turnsFactor) * turns,
-      halfHeight: CONFIG.ribbonHalf * (def.width || 1),
-      alpha: def.alpha === undefined ? 1 : def.alpha,
-      density: def.density === undefined ? 1 : def.density,
-      noteScale: def.noteScale === undefined ? 1 : def.noteScale,
-      noteAlpha: def.noteAlpha === undefined ? 1 : def.noteAlpha,
-      segmentsPerTurn: def.segmentsPerTurn || CONFIG.mainSegmentsPerTurn,
-      yMin,
-      yMax,
-      padHeight,
-      totalHeight,
-    };
-    ribbon.totalTurns = Math.abs(ribbon.turns) * ((yMax - yMin) / totalHeight);
-    ribbon.length = ribbon.totalTurns * TAU * ribbon.radius;
-    ribbons.push(ribbon);
-    return ribbon;
-  }
-  const mainRibbon = addRibbon({
-    main: true,
-    radiusOffset: 0,
-    dir: 1,
-    width: 1,
-    alpha: 1,
-    density: 1,
-    noteScale: 1,
-    noteAlpha: 1,
-    segmentsPerTurn: CONFIG.mainSegmentsPerTurn,
-  });
-  CONFIG.extraRibbons.forEach((def) => addRibbon(def));
-
-  /* the single source of truth for points on a ribbon:
-     angle(y) = phase + dir * (y / TOTAL_HEIGHT) * turns * 2pi */
-  function ribbonPoint(ribbon, y, radiusOffset = 0, yOffset = 0) {
-    const angle = ribbon.phase + ribbon.dir * (y / totalHeight) * ribbon.turns * TAU;
-    const radius = ribbon.radius + radiusOffset;
-    return {
-      x: radius * Math.sin(angle),
-      y: y + yOffset,
-      z: radius * Math.cos(angle),
-      angle,
-    };
-  }
-
-  /* shared card-space helix point: t in card steps (0..maxU), y = t * CARD_PITCH */
-  function helixPoint(t, radiusOffset = 0, yOffset = 0) {
-    const y = t * CARD_PITCH;
-    const angle = FOCAL_ANGLE + t * angleStep;
-    const radius = RADIUS + radiusOffset;
-    return { x: radius * Math.sin(angle), y: y + yOffset, z: radius * Math.cos(angle), angle };
-  }
-
-  root.style.setProperty('--helix-steps', String(maxU));
-
-  const geometries = [];
-  const noteTextures = [];
-  const noteMaterials = [];
+  /* world-derived values: filled by buildWorld(), rebuilt in place when the
+     viewport preset or performance tier changes (never remounts the canvas) */
+  let angleStep = (preset.ANGLE_STEP * Math.PI) / 180;
+  let totalHeight = 0;
+  let totalOrbitTurns = 0;
+  let turns = 0;
+  let pitchPerTurn = 0;
+  let padHeight = 0;
+  let yMin = 0;
+  let yMax = 1;
+  let cardRadius = preset.RADIUS + CARD_OFFSET;
+  let tiltAngle = 0;
+  let items = [];
+  let ribbons = [];
+  let mainRibbon = null;
+  let halfW = CONFIG.CARD_W / 2;
+  let halfH = CONFIG.CARD_H / 2;
+  let mainNotes = [];
+  let allNotes = [];
+  let noteGroups = new Map();
+  let worldGeometries = [];
+  let worldMaterials = [];
+  let worldTextures = [];
+  const sharedTextures = [];
+  const coreGeometries = [];
 
   let disposed = false;
   let firstFrameDone = false;
@@ -894,7 +888,6 @@ function createHelix(THREE, reduceMotion) {
   let documentVisible = !document.hidden;
   let resizeObserver = null;
   let intersectionObserver = null;
-  let themeObserver = null;
   let lastFrontIndex = -2;
   let activeIndex = -1;
   let activeSection = 'home';
@@ -910,8 +903,6 @@ function createHelix(THREE, reduceMotion) {
   let helixScrollStart = 0;
   let aboutTop = 0;
   let aboutHeight = 0;
-  let landingTop = 0;
-  let landingHeight = 0;
   let contactTop = 0;
   let contactHeight = 0;
   let navOffset = 0;
@@ -932,6 +923,14 @@ function createHelix(THREE, reduceMotion) {
   let camIdle = 0;
   const camPos = new THREE.Vector3(0, 0, cameraDistance);
   const camTarget = new THREE.Vector3(0, 0, 0);
+
+  /* scroll interaction state (magnetic snap) */
+  let lastInputAt = -1e9;
+  let snapActive = false;
+  let snapTargetY = 0;
+  let syncingScroll = false;
+  let fpsTime = 0;
+  let fpsFrames = 0;
 
   /* last timeline output, exposed for the API/tests */
   let state = {
@@ -962,15 +961,18 @@ function createHelix(THREE, reduceMotion) {
   canvas.tabIndex = -1;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(CONFIG.fov, 1, 0.08, 160);
+  const camera = new THREE.PerspectiveCamera(preset.FOV, 1, 0.08, 160);
 
   /* the helix group is static in world space — never rotated or translated */
   const helixGroup = new THREE.Group();
   scene.add(helixGroup);
+  const debugGroup = new THREE.Group();
+  debugGroup.visible = debugMode;
+  scene.add(debugGroup);
 
-  /* --- full-viewport background gradient (CSS mirrors the same values) --- */
+/* --- full-viewport background gradient (CSS mirrors the same values) --- */
   const bgGeometry = new THREE.PlaneGeometry(2, 2);
-  geometries.push(bgGeometry);
+  coreGeometries.push(bgGeometry);
   const bgUniforms = {
     uA: { value: new THREE.Color() },
     uB: { value: new THREE.Color() },
@@ -1017,9 +1019,9 @@ function createHelix(THREE, reduceMotion) {
     uFar: { value: 16 },
     uCamY: { value: 0 },
     uCullHalf: { value: 16 },
-    uYMin: { value: yMin },
-    uYMax: { value: yMax },
-    uFadeLen: { value: Math.max(0.8, CONFIG.padTurns * pitchPerTurn * 0.9) },
+    uYMin: { value: 0 },
+    uYMax: { value: 1 },
+    uFadeLen: { value: 1 },
     uFrontStaff: { value: new THREE.Color() },
     uBackStaff: { value: new THREE.Color() },
     uFrontNote: { value: new THREE.Color() },
@@ -1027,6 +1029,7 @@ function createHelix(THREE, reduceMotion) {
     uAccent: { value: new THREE.Color() },
     uFog: { value: new THREE.Color() },
     uActiveT: { value: -10 },
+    uTime: { value: 0 },
   };
 
   const ribbonVertex = `
@@ -1073,68 +1076,14 @@ function createHelix(THREE, reduceMotion) {
     }
   `;
 
-  /* --- staff ribbons: one merged buffer per ribbon, static in world space --- */
   const ribbonTexture = makeRibbonTexture(THREE, renderer.capabilities.getMaxAnisotropy());
-  if (ribbonTexture) noteTextures.push(ribbonTexture);
-
-  ribbons.forEach((ribbon, index) => {
-    const material = new THREE.ShaderMaterial({
-      uniforms: {
-        map: { value: ribbonTexture },
-        uFront: shared.uFrontStaff,
-        uBack: shared.uBackStaff,
-        uFog: shared.uFog,
-        uNear: shared.uNear,
-        uFar: shared.uFar,
-        uMinAlpha: { value: CONFIG.staffMinAlpha },
-        uMaxAlpha: { value: CONFIG.staffMaxAlpha },
-        uOpacity: { value: ribbon.alpha },
-        uCamY: shared.uCamY,
-        uCullHalf: shared.uCullHalf,
-        uYMin: shared.uYMin,
-        uYMax: shared.uYMax,
-        uFadeLen: shared.uFadeLen,
-      },
-      vertexShader: ribbonVertex,
-      fragmentShader: ribbonFragment,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    noteMaterials.push(material);
-
-    const segments = Math.max(48, Math.round(ribbon.totalTurns * ribbon.segmentsPerTurn));
-    const positions = [];
-    const uvs = [];
-    const indices = [];
-    for (let i = 0; i <= segments; i += 1) {
-      const y = lerp(ribbon.yMin, ribbon.yMax, i / segments);
-      const bottom = ribbonPoint(ribbon, y, 0, -ribbon.halfHeight);
-      const top = ribbonPoint(ribbon, y, 0, ribbon.halfHeight);
-      positions.push(bottom.x, bottom.y, bottom.z, top.x, top.y, top.z);
-      const u = (y - ribbon.yMin) / CONFIG.ribbonTileLength;
-      uvs.push(u, 0, u, 1);
-      if (i < segments) {
-        const a = i * 2;
-        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geometry.setIndex(indices);
-    geometries.push(geometry);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = index === 0 ? 2 : 1;
-    helixGroup.add(mesh);
-  });
+  if (ribbonTexture) sharedTextures.push(ribbonTexture);
 
   /* --- soft central column glow, sitting behind the coil --- */
   const columnTexture = makeColumnTexture(THREE);
+  if (columnTexture) sharedTextures.push(columnTexture);
   const columnGeometry = new THREE.PlaneGeometry(CONFIG.columnWidth, CONFIG.columnHeight);
-  geometries.push(columnGeometry);
+  coreGeometries.push(columnGeometry);
   const columnMaterial = new THREE.MeshBasicMaterial({
     map: columnTexture,
     color: new THREE.Color(),
@@ -1148,19 +1097,6 @@ function createHelix(THREE, reduceMotion) {
   column.position.set(0, 0, CONFIG.columnZ);
   column.renderOrder = 0;
   scene.add(column);
-
-  /* --- notes: one InstancedMesh per glyph type, shared across all ribbons --- */
-  const budget = noteBudget();
-  const rand = mulberry32(CONFIG.noteSeed);
-  const allNotes = [];
-  ribbons.forEach((ribbon) => {
-    const list = buildRibbonScore(ribbon, budget, rand);
-    list.forEach((note) => {
-      note.ribbon = ribbon;
-      note.worldY = lerp(ribbon.yMin, ribbon.yMax, note.t);
-      allNotes.push(note);
-    });
-  });
 
   const noteVertex = `
     attribute float aT;
@@ -1232,7 +1168,293 @@ function createHelix(THREE, reduceMotion) {
     }
   `;
 
-  const noteGroups = new Map();
+  /* --- brackets, pins + note connectors (fixed to the cards + ribbons) --- */
+  const bracketMaterial = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(),
+    transparent: true,
+    opacity: 0.55,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const connectorMaterial = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(),
+    transparent: true,
+    opacity: 0.78,
+    depthTest: false,
+    depthWrite: false,
+  });
+
+  function addRod(parent, a, b, radius, material, order = 4) {
+    const delta = new THREE.Vector3().subVectors(b, a);
+    const length = delta.length();
+    if (length < 0.0001) return;
+    const geometry = new THREE.CylinderGeometry(radius, radius, length, 6, 1, false);
+    worldGeometries.push(geometry);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.copy(a).addScaledVector(delta, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.clone().normalize());
+    mesh.renderOrder = order;
+    parent.add(mesh);
+  }
+
+  function nearestEdgePoint(localX, localY, halfWidth, halfHeight) {
+    const dx = halfWidth - Math.abs(localX);
+    const dy = halfHeight - Math.abs(localY);
+    if (dx < 0 || dy < 0) {
+      return { x: clamp(localX, -halfWidth, halfWidth), y: clamp(localY, -halfHeight, halfHeight) };
+    }
+    if (dx < dy) return { x: (localX < 0 ? -1 : 1) * halfWidth, y: localY };
+    return { x: localX, y: (localY < 0 ? -1 : 1) * halfHeight };
+  }
+
+  function cardFrame(item) {
+    const sin = Math.sin(item.theta);
+    const cos = Math.cos(item.theta);
+    return {
+      cx: cardRadius * sin,
+      cy: item.y,
+      cz: cardRadius * cos,
+      rx: cos,
+      rz: -sin,
+      ox: sin,
+      oz: cos,
+      world(x, y, z) {
+        return new THREE.Vector3(
+          this.cx + this.rx * x + this.ox * z,
+          this.cy + y,
+          this.cz + this.rz * x + this.oz * z
+        );
+      },
+    };
+  }
+
+  /* --- ?debug=1: refs filled by buildWorld() --- */
+  let cameraPathLine = null;
+  let cameraPathGeometry = null;
+  let debugCurveMaterial = null;
+  let debugPathMaterial = null;
+  let debugDotMaterial = null;
+  let debugMarkerMaterial = null;
+
+  function rebuildCameraPath() {
+    if (!cameraPathLine || !cameraPathGeometry) return;
+    const pts = [];
+    const steps = 240;
+    for (let i = 0; i <= steps; i += 1) {
+      const p = i / steps;
+      const angle = FOCAL_ANGLE + p * totalOrbitTurns * TAU;
+      pts.push(
+        new THREE.Vector3(
+          cameraDistance * Math.sin(angle),
+          p * totalHeight,
+          cameraDistance * Math.cos(angle)
+        )
+      );
+    }
+    cameraPathGeometry.setFromPoints(pts);
+  }
+
+  /* ------------------------------------------------------------------------
+     World: everything derived from the active preset + tier. Tear down and
+     rebuild in place (same canvas / renderer / scene) on preset or tier change.
+     ------------------------------------------------------------------------ */
+
+  function clearWorld() {
+    helixGroup.clear();
+    debugGroup.clear();
+    worldGeometries.forEach((geometry) => geometry.dispose());
+    worldMaterials.forEach((material) => material.dispose());
+    worldTextures.forEach((texture) => texture.dispose());
+    worldGeometries = [];
+    worldMaterials = [];
+    worldTextures = [];
+    cameraPathLine = null;
+    cameraPathGeometry = null;
+    debugCurveMaterial = null;
+    debugPathMaterial = null;
+    debugDotMaterial = null;
+    debugMarkerMaterial = null;
+    debugMarker = null;
+    items = [];
+    ribbons = [];
+    mainRibbon = null;
+    mainNotes = [];
+    allNotes = [];
+    noteGroups = new Map();
+  }
+
+  function buildWorld() {
+    clearWorld();
+
+    angleStep = (preset.ANGLE_STEP * Math.PI) / 180;
+    totalHeight = maxU * preset.CARD_PITCH;
+    totalOrbitTurns = (maxU * preset.ANGLE_STEP) / 360;
+    turns = maxU * (CONFIG.ribbonLoopsPerStep + preset.ANGLE_STEP / 360);
+    pitchPerTurn = totalHeight / turns;
+    padHeight = CONFIG.padTurns * pitchPerTurn;
+    yMin = -padHeight;
+    yMax = totalHeight + padHeight;
+    cardRadius = preset.RADIUS + CARD_OFFSET;
+    /* cards are level: the slope roll is zeroed out by default */
+    tiltAngle = Math.atan(preset.CARD_PITCH / angleStep / preset.RADIUS) * clamp(HELIX_TILT_MULTIPLIER, 0, 1);
+    halfW = CONFIG.CARD_W / 2;
+    halfH = CONFIG.CARD_H / 2;
+    root.style.setProperty('--helix-steps', String(maxU));
+
+    shared.uYMin.value = yMin;
+    shared.uYMax.value = yMax;
+    shared.uFadeLen.value = Math.max(0.8, CONFIG.padTurns * pitchPerTurn * 0.9);
+
+  /* --- item layout: fixed world positions along the helix --- */
+    items = cardEls.map((el, index) => {
+    const id = el.dataset.card || el.id;
+    const theta = FOCAL_ANGLE + index * angleStep;
+    const y = index * preset.CARD_PITCH;
+    return {
+      el,
+      index,
+      id,
+      u: index,
+      t: index / maxU,
+      theta,
+      y,
+      x: cardRadius * Math.sin(theta),
+      z: cardRadius * Math.cos(theta),
+    };
+  });
+
+
+  /* --- ribbons: the main score plus thinner woven extras --- */
+    ribbons = [];
+  function addRibbon(def) {
+    const ribbon = {
+      main: Boolean(def.main),
+      radius: RADIUS + (def.radiusOffset || 0),
+      phase: def.main ? FOCAL_ANGLE : ((def.phase || 0) * Math.PI) / 180,
+      dir: def.dir || 1,
+      turns: (def.main ? 1 : def.turnsFactor) * turns,
+      halfHeight: CONFIG.ribbonHalf * (def.width || 1),
+      alpha: def.alpha === undefined ? 1 : def.alpha,
+      density: def.density === undefined ? 1 : def.density,
+      noteScale: def.noteScale === undefined ? 1 : def.noteScale,
+      noteAlpha: def.noteAlpha === undefined ? 1 : def.noteAlpha,
+      segmentsPerTurn: def.segmentsPerTurn || CONFIG.mainSegmentsPerTurn,
+      yMin,
+      yMax,
+      padHeight,
+      totalHeight,
+    };
+    ribbon.totalTurns = Math.abs(ribbon.turns) * ((yMax - yMin) / totalHeight);
+    ribbon.length = ribbon.totalTurns * TAU * ribbon.radius;
+    ribbons.push(ribbon);
+    return ribbon;
+  }
+    mainRibbon = addRibbon({
+    main: true,
+    radiusOffset: 0,
+    dir: 1,
+    width: 1,
+    alpha: 1,
+    density: 1,
+    noteScale: 1,
+    noteAlpha: 1,
+    segmentsPerTurn: CONFIG.mainSegmentsPerTurn,
+  });
+    const extra = CONFIG.extraRibbons.slice(0, clamp(tier.extraRibbons === undefined ? CONFIG.extraRibbons.length : tier.extraRibbons, 0, CONFIG.extraRibbons.length));
+    extra.forEach((def) => addRibbon(def));
+
+
+  /* the single source of truth for points on a ribbon:
+     angle(y) = phase + dir * (y / TOTAL_HEIGHT) * turns * 2pi */
+  function ribbonPoint(ribbon, y, radiusOffset = 0, yOffset = 0) {
+    const angle = ribbon.phase + ribbon.dir * (y / totalHeight) * ribbon.turns * TAU;
+    const radius = ribbon.radius + radiusOffset;
+    return {
+      x: radius * Math.sin(angle),
+      y: y + yOffset,
+      z: radius * Math.cos(angle),
+      angle,
+    };
+  }
+
+  /* shared card-space helix point: t in card steps (0..maxU), y = t * CARD_PITCH */
+  function helixPoint(t, radiusOffset = 0, yOffset = 0) {
+    const y = t * preset.CARD_PITCH;
+    const angle = FOCAL_ANGLE + t * angleStep;
+    const radius = preset.RADIUS + radiusOffset;
+    return { x: radius * Math.sin(angle), y: y + yOffset, z: radius * Math.cos(angle), angle };
+  }
+
+  /* --- staff ribbons: one merged buffer per ribbon, static in world space --- */
+  ribbons.forEach((ribbon, index) => {
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        map: { value: ribbonTexture },
+        uFront: shared.uFrontStaff,
+        uBack: shared.uBackStaff,
+        uFog: shared.uFog,
+        uNear: shared.uNear,
+        uFar: shared.uFar,
+        uMinAlpha: { value: CONFIG.staffMinAlpha },
+        uMaxAlpha: { value: CONFIG.staffMaxAlpha },
+        uOpacity: { value: ribbon.alpha },
+        uCamY: shared.uCamY,
+        uCullHalf: shared.uCullHalf,
+        uYMin: shared.uYMin,
+        uYMax: shared.uYMax,
+        uFadeLen: shared.uFadeLen,
+      },
+      vertexShader: ribbonVertex,
+      fragmentShader: ribbonFragment,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    worldMaterials.push(material);
+
+    const segments = Math.max(36, Math.round(ribbon.totalTurns * ribbon.segmentsPerTurn * tier.segmentScale));
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+    for (let i = 0; i <= segments; i += 1) {
+      const y = lerp(ribbon.yMin, ribbon.yMax, i / segments);
+      const bottom = ribbonPoint(ribbon, y, 0, -ribbon.halfHeight);
+      const top = ribbonPoint(ribbon, y, 0, ribbon.halfHeight);
+      positions.push(bottom.x, bottom.y, bottom.z, top.x, top.y, top.z);
+      const u = (y - ribbon.yMin) / CONFIG.ribbonTileLength;
+      uvs.push(u, 0, u, 1);
+      if (i < segments) {
+        const a = i * 2;
+        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    worldGeometries.push(geometry);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = index === 0 ? 2 : 1;
+    helixGroup.add(mesh);
+  });
+
+  /* --- notes: one InstancedMesh per glyph type, shared across all ribbons --- */
+    const budget = clamp(noteBudget() * tier.budget, 0.22, 1);
+    const rand = mulberry32(CONFIG.noteSeed);
+    allNotes = [];
+  ribbons.forEach((ribbon) => {
+    const list = buildRibbonScore(ribbon, budget, rand);
+    list.forEach((note) => {
+      note.ribbon = ribbon;
+      note.worldY = lerp(ribbon.yMin, ribbon.yMax, note.t);
+      allNotes.push(note);
+    });
+  });
+
+
+    noteGroups = new Map();
   allNotes.forEach((note) => {
     const key = `${note.kind}|${note.accidental}|${note.ledgers}|${note.ledgerSign}`;
     if (!noteGroups.has(key)) noteGroups.set(key, []);
@@ -1244,9 +1466,9 @@ function createHelix(THREE, reduceMotion) {
   noteGroups.forEach((group) => {
     const texture = makeNoteTexture(THREE, group[0]);
     if (!texture) return;
-    noteTextures.push(texture);
+    worldTextures.push(texture);
     const geometry = new THREE.PlaneGeometry(CONFIG.noteSize, CONFIG.noteSize);
-    geometries.push(geometry);
+    worldGeometries.push(geometry);
     const ts = new Float32Array(group.length);
     const alphas = new Float32Array(group.length);
     group.forEach((note, index) => {
@@ -1282,7 +1504,7 @@ function createHelix(THREE, reduceMotion) {
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    noteMaterials.push(material);
+    worldMaterials.push(material);
 
     const mesh = new THREE.InstancedMesh(geometry, material, group.length);
     mesh.frustumCulled = false;
@@ -1303,48 +1525,8 @@ function createHelix(THREE, reduceMotion) {
     helixGroup.add(mesh);
   });
 
-  /* --- brackets, pins + note connectors (fixed to the cards + ribbons) --- */
-  const bracketMaterial = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(),
-    transparent: true,
-    opacity: 0.55,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const connectorMaterial = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(),
-    transparent: true,
-    opacity: 0.78,
-    depthTest: false,
-    depthWrite: false,
-  });
 
-  function addRod(parent, a, b, radius, material, order = 4) {
-    const delta = new THREE.Vector3().subVectors(b, a);
-    const length = delta.length();
-    if (length < 0.0001) return;
-    const geometry = new THREE.CylinderGeometry(radius, radius, length, 6, 1, false);
-    geometries.push(geometry);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.copy(a).addScaledVector(delta, 0.5);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.clone().normalize());
-    mesh.renderOrder = order;
-    parent.add(mesh);
-  }
-
-  function nearestEdgePoint(localX, localY, halfWidth, halfHeight) {
-    const dx = halfWidth - Math.abs(localX);
-    const dy = halfHeight - Math.abs(localY);
-    if (dx < 0 || dy < 0) {
-      return { x: clamp(localX, -halfWidth, halfWidth), y: clamp(localY, -halfHeight, halfHeight) };
-    }
-    if (dx < dy) return { x: (localX < 0 ? -1 : 1) * halfWidth, y: localY };
-    return { x: localX, y: (localY < 0 ? -1 : 1) * halfHeight };
-  }
-
-  const halfW = CONFIG.CARD_W / 2;
-  const halfH = CONFIG.CARD_H / 2;
-  const mainNotes = allNotes.filter(
+    mainNotes = allNotes.filter(
     (note) => note.ribbon.main && note.kind !== 'clef' && note.kind !== 'barline' && note.kind !== 'finalBar'
   );
 
@@ -1369,7 +1551,7 @@ function createHelix(THREE, reduceMotion) {
     };
   }
 
-  items.forEach((item) => {
+    items.forEach((item) => {
     const frame = cardFrame(item);
     /* pins attach on the card's side edges and reach back to the ribbon plane */
     [-1, 1].forEach((side) => {
@@ -1409,25 +1591,19 @@ function createHelix(THREE, reduceMotion) {
     }
   });
 
+
   /* --- ?debug=1: helix curve, card markers/normals, camera path --- */
-  const debugGroup = new THREE.Group();
-  debugGroup.visible = debugMode;
-  scene.add(debugGroup);
-  let cameraPathLine = null;
-  let cameraPathGeometry = null;
-  let debugCurveMaterial = null;
-  let debugPathMaterial = null;
-  let debugDotMaterial = null;
-  let debugMarkerMaterial = null;
-  {
+    {
     const helixLineMaterial = new THREE.LineBasicMaterial({
       color: 0xf7d5d0,
       depthTest: false,
       transparent: true,
       opacity: 0.85,
     });
+    worldMaterials.push(helixLineMaterial);
     debugCurveMaterial = helixLineMaterial;
     debugDotMaterial = new THREE.MeshBasicMaterial({ color: 0xf7d5d0, depthTest: false });
+    worldMaterials.push(debugDotMaterial);
     const curvePoints = [];
     const steps = Math.max(120, Math.round((yMax - yMin) * 12));
     for (let i = 0; i <= steps; i += 1) {
@@ -1436,13 +1612,13 @@ function createHelix(THREE, reduceMotion) {
       curvePoints.push(new THREE.Vector3(p.x, p.y, p.z));
     }
     const curveGeometry = new THREE.BufferGeometry().setFromPoints(curvePoints);
-    geometries.push(curveGeometry);
+    worldGeometries.push(curveGeometry);
     const curveLine = new THREE.Line(curveGeometry, helixLineMaterial);
     curveLine.renderOrder = 20;
     debugGroup.add(curveLine);
 
     const dotGeometry = new THREE.SphereGeometry(0.075, 10, 8);
-    geometries.push(dotGeometry);
+    worldGeometries.push(dotGeometry);
     const dotMaterial = debugDotMaterial;
     items.forEach((item) => {
       const origin = new THREE.Vector3(item.x, item.y, item.z);
@@ -1453,6 +1629,7 @@ function createHelix(THREE, reduceMotion) {
 
       const normal = new THREE.Vector3(Math.sin(item.theta), 0, Math.cos(item.theta));
       const arrow = new THREE.ArrowHelper(normal, origin, 1.35, 0xd98880, 0.3, 0.17);
+      worldMaterials.push(arrow.line.material, arrow.cone.material);
       arrow.line.material.depthTest = false;
       arrow.cone.material.depthTest = false;
       arrow.line.renderOrder = 22;
@@ -1466,36 +1643,47 @@ function createHelix(THREE, reduceMotion) {
       transparent: true,
       opacity: 0.95,
     });
+    worldMaterials.push(pathMaterial);
     debugPathMaterial = pathMaterial;
     cameraPathGeometry = new THREE.BufferGeometry();
-    geometries.push(cameraPathGeometry);
+    worldGeometries.push(cameraPathGeometry);
     cameraPathLine = new THREE.Line(cameraPathGeometry, pathMaterial);
     cameraPathLine.frustumCulled = false;
     cameraPathLine.renderOrder = 23;
     debugGroup.add(cameraPathLine);
 
     debugMarkerMaterial = new THREE.MeshBasicMaterial({ color: 0xd98880, depthTest: false });
+    worldMaterials.push(debugMarkerMaterial);
     debugMarker = new THREE.Mesh(dotGeometry, debugMarkerMaterial);
     debugMarker.renderOrder = 24;
     debugGroup.add(debugMarker);
   }
 
-  function rebuildCameraPath() {
-    if (!cameraPathLine) return;
-    const pts = [];
-    const steps = 240;
-    for (let i = 0; i <= steps; i += 1) {
-      const p = i / steps;
-      const angle = FOCAL_ANGLE + p * totalOrbitTurns * TAU;
-      pts.push(
-        new THREE.Vector3(
-          cameraDistance * Math.sin(angle),
-          p * totalHeight,
-          cameraDistance * Math.cos(angle)
-        )
-      );
-    }
-    cameraPathGeometry.setFromPoints(pts);
+    rebuildCameraPath();
+  }
+
+  /* re-evaluate preset + tier (resize / orientation); rebuilds only if changed */
+  function refreshPreset() {
+    const nextPresetName = pickPresetName();
+    const nextTierName = pickTierName();
+    if (nextPresetName === presetName && nextTierName === tierName) return false;
+    presetName = nextPresetName;
+    preset = presetFor(presetName);
+    tierName = nextTierName;
+    tier = CONFIG.tiers[tierName] || CONFIG.tiers.high;
+    buildWorld();
+    return true;
+  }
+
+  function dropTier() {
+    const order = ['high', 'mid', 'low'];
+    const idx = order.indexOf(tierName);
+    if (idx < 0 || idx >= order.length - 1) return false;
+    tierName = order[idx + 1];
+    tier = CONFIG.tiers[tierName] || CONFIG.tiers.low;
+    buildWorld();
+    layout();
+    return true;
   }
 
   /* --- palette + section-background runtime (same values feed CSS + WebGL) --- */
@@ -1514,12 +1702,7 @@ function createHelix(THREE, reduceMotion) {
   }
 
   function helixFadeStart() {
-    return Math.max(landingTop, helixTop - CONFIG.canvasFadeVh * vh);
-  }
-
-  function aboutToLandingF(y) {
-    const span = Math.max(1, landingTop - aboutTop);
-    return smoothstep(clamp((y - aboutTop) / span, 0, 1));
+    return Math.max(aboutTop, helixTop - CONFIG.canvasFadeVh * vh);
   }
 
   function contactExitEnd() {
@@ -1558,12 +1741,9 @@ function createHelix(THREE, reduceMotion) {
       if (y <= 0) return tones.home;
       return lerpTone(tones.home, tones.about, homeAboutF(y));
     }
-    if (y < landingTop) {
-      return lerpTone(tones.about, tones.projectsIntro, aboutToLandingF(y));
-    }
     const fadeStart = helixFadeStart();
-    if (y < fadeStart) return tones.projectsIntro;
-    if (y < helixTop) return lerpTone(tones.projectsIntro, firstTone, aboutToHelixF(y));
+    if (y < fadeStart) return tones.about;
+    if (y < helixTop) return lerpTone(tones.about, firstTone, aboutToHelixF(y));
     const exitStart = lastCardY();
     if (y < exitStart) {
       const raw = (y - helixScrollStart) / stepPx;
@@ -1688,7 +1868,7 @@ function createHelix(THREE, reduceMotion) {
       const facing = Math.pow(clamp(facingCos, 0, 1), CONFIG.SIDE_FALLOFF);
       const opacity = groupAlpha * rangeFade * (CONFIG.BACK_OPACITY + (1 - CONFIG.BACK_OPACITY) * facing);
       const visible = opacity > 0.006;
-      const blur = (1 - smoothstep(clamp((facingCos - 0.2) / 0.65, 0, 1))) * CONFIG.MAX_BLUR;
+      const blur = tier.blur > 0 ? (1 - smoothstep(clamp((facingCos - 0.2) / 0.65, 0, 1))) * tier.blur : 0;
 
       el.style.opacity = opacity.toFixed(3);
       el.style.visibility = visible ? 'visible' : 'hidden';
@@ -1731,8 +1911,6 @@ function createHelix(THREE, reduceMotion) {
     } else if (navY >= helixTop) {
       nextActive = nearest;
       section = nextActive >= 0 ? cardSections[nextActive] : (cardSections[0] || 'projects');
-    } else if (navY >= landingTop) {
-      section = 'projects';
     } else if (navY >= aboutTop) {
       section = 'about';
     }
@@ -1875,7 +2053,7 @@ function createHelix(THREE, reduceMotion) {
     const sizeChanged = w !== vw || h !== vh;
     vw = w;
     vh = h;
-    stepPx = clamp(vh * CONFIG.stepVh, CONFIG.stepMin, CONFIG.stepMax);
+    stepPx = clamp(vh * CONFIG.SCROLL_LENGTH_PER_CARD, CONFIG.stepMin, CONFIG.stepMax);
     root.style.setProperty('--helix-step', `${stepPx}px`);
     root.style.setProperty('--helix-steps', String(maxU));
 
@@ -1885,8 +2063,6 @@ function createHelix(THREE, reduceMotion) {
     const docTop = (el) => (el ? el.getBoundingClientRect().top + scrollY : 0);
     aboutTop = aboutEl ? docTop(aboutEl) : 0;
     aboutHeight = aboutEl ? aboutEl.offsetHeight : 0;
-    landingTop = landingEl ? docTop(landingEl) : aboutTop + aboutHeight;
-    landingHeight = landingEl ? landingEl.offsetHeight : 0;
     helixTop = helixSection ? docTop(helixSection) : h;
     helixScrollStart = helixTop;
     contactTop = contactEl ? docTop(contactEl) : helixTop + h + maxU * stepPx;
@@ -1894,7 +2070,7 @@ function createHelix(THREE, reduceMotion) {
     const headerEl = document.querySelector('[data-header]');
     navOffset = (headerEl ? headerEl.offsetHeight : 0) + 0.28 * h;
 
-    const dprCap = budget < 0.65 ? Math.min(CONFIG.maxDpr, 1.25) : CONFIG.maxDpr;
+    const dprCap = Math.min(CONFIG.maxDpr, tier.dpr);
     const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     const deviceChanged = dpr !== lastDpr;
     if (sizeChanged || deviceChanged) {
@@ -1905,25 +2081,27 @@ function createHelix(THREE, reduceMotion) {
       renderer.setSize(w, h, false);
     }
 
-    const tanHalfFov = Math.tan((CONFIG.fov * Math.PI) / 360);
+    if (camera.fov !== preset.FOV) {
+      camera.fov = preset.FOV;
+      camera.updateProjectionMatrix();
+    }
+    const tanHalfFov = Math.tan((preset.FOV * Math.PI) / 360);
     perspectivePx = h / 2 / tanHalfFov;
-    const targetW =
-      w < 900
-        ? Math.min(CONFIG.cardMobileFrac * w, CONFIG.cardMaxWidth)
-        : Math.min(CONFIG.cardWidthFrac * w, CONFIG.cardMaxWidth);
+    const targetW = Math.min(preset.cardWidthFrac * w, preset.cardMaxWidth);
     frontCardTarget = targetW;
     /* 1 world unit = pxPerUnit CSS px; the front card sits at distance
-       perspectivePx / pxPerUnit from the camera, so it renders 1:1 (crisp). */
+       perspectivePx / pxPerUnit from the camera, so it renders 1:1 (crisp).
+       CAMERA_DISTANCE is the minimum pull-back for that viewport preset. */
     pxPerUnit = targetW / CONFIG.CARD_W;
-    cameraDistance = cardRadius + perspectivePx / pxPerUnit;
+    cameraDistance = Math.max(preset.CAMERA_DISTANCE, cardRadius + perspectivePx / pxPerUnit);
     halfViewHeight = cameraDistance * tanHalfFov;
 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
 
-    const frontDist = cameraDistance - RADIUS;
+    const frontDist = cameraDistance - cardRadius;
     shared.uNear.value = frontDist - 0.4;
-    shared.uFar.value = frontDist + RADIUS * 1.65;
+    shared.uFar.value = frontDist + preset.RADIUS * 1.65;
     shared.uCullHalf.value = halfViewHeight + CONFIG.cullMargin + CONFIG.CARD_H;
     bgUniforms.uAspect.value = w / Math.max(1, h);
     column.scale.y = clamp(halfViewHeight / 4.6, 1, 2.4);
@@ -1946,7 +2124,7 @@ function createHelix(THREE, reduceMotion) {
     });
 
     rebuildCameraPath();
-    targetY = window.scrollY || 0;
+    if (!snapActive) targetY = window.scrollY || 0;
     lastToneKey = '';
     applyTone(currentY);
     needsDraw = true;
@@ -1954,7 +2132,7 @@ function createHelix(THREE, reduceMotion) {
   }
 
   /* ------------------------------------------------------------------------
-     Frame loop — damped camera follow + subtle continuous idle orbit
+     Frame loop — damped camera follow, magnetic snap, subtle idle orbit
      ------------------------------------------------------------------------ */
 
   function frame(time) {
@@ -1964,36 +2142,152 @@ function createHelix(THREE, reduceMotion) {
       lastFrameTime = 0;
       return;
     }
-    const dt = Math.min(0.05, Math.max(0.001, lastFrameTime ? (time - lastFrameTime) / 1000 : 0.01667));
+    const rawDt = lastFrameTime ? (time - lastFrameTime) / 1000 : 0.01667;
+    const dt = Math.min(0.05, Math.max(0.001, rawDt));
     lastFrameTime = time;
+
+    /* ---- magnetic snap: after the input goes quiet, ease the scroll onto
+       the nearest card. Any new wheel/touch/key input cancels it at once. */
+    if (!STILL && !reduceMotion.matches) {
+      const quiet = time - lastInputAt;
+      if (!snapActive && quiet > CONFIG.SNAP_DELAY_MS) {
+        const y = targetY;
+        const span = stepPx * 0.42;
+        if (y > helixScrollStart - span && y < lastCardY() + span) {
+          const u = clamp((y - helixScrollStart) / stepPx, 0, maxU);
+          const snapped = helixScrollStart + Math.round(u) * stepPx;
+          if (Math.abs(snapped - y) > 0.75) {
+            snapTargetY = snapped;
+            snapActive = true;
+          }
+        }
+      }
+      if (snapActive) {
+        if (quiet <= CONFIG.SNAP_DELAY_MS) {
+          snapActive = false;
+        } else {
+          const k = 1 - Math.exp(-CONFIG.SNAP_STRENGTH * dt);
+          targetY += (snapTargetY - targetY) * k;
+          if (Math.abs(snapTargetY - targetY) < 0.4) {
+            targetY = snapTargetY;
+            snapActive = false;
+            lastInputAt = time;
+          }
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          syncingScroll = true;
+          window.scrollTo(0, clamp(targetY, 0, maxScroll));
+          syncingScroll = false;
+        }
+      }
+    }
 
     const diff = targetY - currentY;
     if (Math.abs(diff) > 0.05) {
-      currentY += diff * (1 - Math.exp(-CONFIG.damping * dt));
+      currentY += diff * (1 - Math.exp(-CONFIG.DAMPING * dt));
       if (Math.abs(targetY - currentY) < 0.05) currentY = targetY;
     } else if (currentY !== targetY) {
       currentY = targetY;
     }
 
     draw(time);
+
+    /* ---- auto-drop a performance tier when frames stay under ~40fps for 2s */
+    if (!STILL && rawDt > 0 && rawDt < 0.5) {
+      fpsTime += rawDt;
+      fpsFrames += 1;
+      if (fpsTime >= 2) {
+        const fps = fpsFrames / fpsTime;
+        fpsTime = 0;
+        fpsFrames = 0;
+        if (fps < 38 && tierName !== 'low') {
+          if (dropTier()) {
+            lastToneKey = '';
+            applyTone(currentY);
+            draw(time);
+          }
+        }
+      }
+    }
+
+    /* pause rendering once everything has settled off the helix / at rest */
+    const settled = Math.abs(targetY - currentY) < 0.2 && !snapActive;
+    const idleDrifting = state.sceneAlpha > 0.001 && !STILL && !reduceMotion.matches;
+    if (settled && !idleDrifting) {
+      return;
+    }
     rafId = window.requestAnimationFrame(frame);
   }
 
   function startLoop() {
     if (disposed || rafId || !firstFrameDone) return;
     if (!inView || !documentVisible) return;
+    lastFrameTime = 0;
     rafId = window.requestAnimationFrame(frame);
   }
 
   function onScroll() {
-    targetY = window.scrollY || 0;
+    const y = window.scrollY || 0;
+    targetY = y;
+    if (!syncingScroll) {
+      snapActive = false;
+      lastInputAt = performance.now();
+    }
+    startLoop();
+  }
+
+  /* Slower wheel travel while the helix runway owns the viewport (fine
+     pointers only; touch keeps native scrolling + momentum untouched). */
+  function onWheel(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+    if (reduceMotion.matches || document.body.classList.contains('modal-open')) return;
+    if (isCoarsePointer() || vw < PRESET_BREAKPOINT) return;
+    const y = window.scrollY || 0;
+    const y0 = helixScrollStart - vh * 0.85;
+    const y1 = lastCardY() + vh * 0.85;
+    if (y < y0 || y > y1) return;
+
+    /* let a focused card's inner scroll area scroll before turning the helix */
+    const target = event.target;
+    if (target && target.closest) {
+      if (target.closest('dialog[open]')) return;
+      const scrollBox = target.closest('.helix-card.is-front .helix-card__scroll');
+      if (scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight + 1) {
+        const atTop = scrollBox.scrollTop <= 0;
+        const atBottom = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 1;
+        if (!(event.deltaY < 0 && atTop) && !(event.deltaY > 0 && atBottom)) return;
+      }
+    }
+
+    let delta = event.deltaY;
+    if (event.deltaMode === 1) delta *= 16;
+    else if (event.deltaMode === 2) delta *= vh;
+    delta *= CONFIG.WHEEL_SENSITIVITY;
+    if (!Number.isFinite(delta) || delta === 0) return;
+    event.preventDefault();
+    lastInputAt = performance.now();
+    snapActive = false;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo(0, clamp(y + delta, 0, maxScroll));
+  }
+
+  function onUserInput() {
+    lastInputAt = performance.now();
+    snapActive = false;
+    if (reduceMotion.matches) return;
     startLoop();
   }
 
   function onVisibilityChange() {
     documentVisible = !document.hidden;
     lastFrameTime = 0;
-    if (documentVisible) startLoop();
+    fpsTime = 0;
+    fpsFrames = 0;
+    if (documentVisible) {
+      startLoop();
+    } else if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
   }
 
   let resizeTimer = 0;
@@ -2001,10 +2295,30 @@ function createHelix(THREE, reduceMotion) {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       if (disposed) return;
-      layout();
+      const oldStep = stepPx;
+      const oldStart = helixScrollStart;
+      const u = oldStep > 0 ? (targetY - oldStart) / oldStep : null;
+      const inRunway = u !== null && targetY >= oldStart - 2 && targetY <= oldStart + maxU * oldStep + 2;
+      if (refreshPreset()) {
+        layout();
+        if (inRunway) {
+          /* keep the same card in front across the preset switch */
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const y = clamp(Math.round(helixScrollStart + clamp(u, 0, maxU) * stepPx), 0, maxScroll);
+          syncingScroll = true;
+          window.scrollTo(0, y);
+          syncingScroll = false;
+          targetY = y;
+          currentY = y;
+          snapActive = false;
+        }
+      } else {
+        layout();
+      }
+      lastInputAt = -1e9;
       draw(performance.now());
       startLoop();
-    }, 60);
+    }, 80);
   }
 
   function onContextLost(event) {
@@ -2021,7 +2335,6 @@ function createHelix(THREE, reduceMotion) {
     if (id === 'home') return 0;
     /* full-bleed flow sections: align their top with the viewport */
     if (id === 'about') return aboutTop;
-    if (id === 'projects' || id === 'projects-intro') return landingTop;
     if (id === 'contact') return contactTop;
     /* a card id (e.g. "project-sidequest") lands on that card; a nav section
        (e.g. "projects") lands on the first card in that group */
@@ -2107,24 +2420,29 @@ function createHelix(THREE, reduceMotion) {
     if (rafId) window.cancelAnimationFrame(rafId);
     firstRaf = 0;
     rafId = 0;
+    window.clearTimeout(resizeTimer);
     resizeObserver?.disconnect();
     intersectionObserver?.disconnect();
-    themeObserver?.disconnect();
     document.removeEventListener('visibilitychange', onVisibilityChange);
     document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('wheel', onWheel);
     window.removeEventListener('resize', onWindowResize);
+    window.removeEventListener('orientationchange', onWindowResize);
     window.removeEventListener('load', onWindowResize);
+    window.removeEventListener('touchstart', onUserInput);
+    window.removeEventListener('touchmove', onUserInput);
+    window.removeEventListener('pointerdown', onUserInput);
+    window.removeEventListener('keydown', onUserInput);
     canvas.removeEventListener('webglcontextlost', onContextLost);
 
-    geometries.forEach((geometry) => geometry.dispose());
-    noteTextures.forEach((texture) => texture.dispose());
-    columnTexture?.dispose();
+    clearWorld();
+    coreGeometries.forEach((geometry) => geometry.dispose());
+    sharedTextures.forEach((texture) => texture.dispose());
     bgMaterial.dispose();
     columnMaterial.dispose();
     bracketMaterial.dispose();
     connectorMaterial.dispose();
-    noteMaterials.forEach((material) => material.dispose());
     renderer.dispose();
     try {
       renderer.forceContextLoss();
@@ -2134,6 +2452,7 @@ function createHelix(THREE, reduceMotion) {
 
     column.removeFromParent();
     helixGroup.clear();
+    debugGroup.clear();
     scene.clear();
 
     if (restore) {
@@ -2145,22 +2464,48 @@ function createHelix(THREE, reduceMotion) {
 
   const api = {
     config: {
-      RADIUS,
-      CARD_PITCH,
-      ANGLE_STEP,
+      ...CONFIG,
       CARD_OFFSET,
       HELIX_TILT_MULTIPLIER,
       CAMERA_LOOK_AHEAD,
       IDLE_DRIFT_DEG,
       FOCAL_ANGLE,
       VISIBLE_RANGE,
-      TOTAL_HEIGHT: totalHeight,
-      TOTAL_ORBIT_TURNS: totalOrbitTurns,
-      TURNS: turns,
+      MOBILE_PRESET,
+      PRESET_BREAKPOINT,
+      get RADIUS() {
+        return preset.RADIUS;
+      },
+      get CARD_PITCH() {
+        return preset.CARD_PITCH;
+      },
+      get ANGLE_STEP() {
+        return preset.ANGLE_STEP;
+      },
+      get FOV() {
+        return preset.FOV;
+      },
       get CAMERA_DISTANCE() {
         return cameraDistance;
       },
-      ...CONFIG,
+      get CAMERA_DISTANCE_MIN() {
+        return preset.CAMERA_DISTANCE;
+      },
+      get TOTAL_HEIGHT() {
+        return totalHeight;
+      },
+      get TOTAL_ORBIT_TURNS() {
+        return totalOrbitTurns;
+      },
+      get TURNS() {
+        return turns;
+      },
+      get PRESET() {
+        return preset;
+      },
+      get TIER() {
+        return { name: tierName, ...tier };
+      },
     },
     get ready() {
       return firstFrameDone && !disposed;
@@ -2173,6 +2518,7 @@ function createHelix(THREE, reduceMotion) {
         progress: camProgress,
         targetY,
         currentY,
+        snapActive,
         camAngle,
         camAngleDeg: (((camAngle * 180) / Math.PI) % 360 + 360) % 360,
         camBaseAngle,
@@ -2184,18 +2530,20 @@ function createHelix(THREE, reduceMotion) {
         turns,
         orbitRadiusSteps: totalOrbitTurns,
         cameraDistance,
+        cameraDistanceMin: preset.CAMERA_DISTANCE,
         lookAhead: CAMERA_LOOK_AHEAD,
         tiltAngle,
-        cardPitch: CARD_PITCH,
-        angleStep: ANGLE_STEP,
-        radius: RADIUS,
+        cardPitch: preset.CARD_PITCH,
+        angleStep: preset.ANGLE_STEP,
+        radius: preset.RADIUS,
+        fov: preset.FOV,
+        preset: preset.name,
+        tier: tierName,
         stepPx,
         helixTop,
         helixScrollStart,
         aboutTop,
         aboutHeight,
-        landingTop,
-        landingHeight,
         contactTop,
         contactHeight,
         lastCardY: lastCardY(),
@@ -2222,6 +2570,9 @@ function createHelix(THREE, reduceMotion) {
         ribbons: ribbons.length,
         drift: STILL ? 0 : IDLE_DRIFT_DEG,
       };
+    },
+    helixPoint(t, radiusOffset, yOffset) {
+      return helixPoint(t, radiusOffset || 0, yOffset || 0);
     },
     goToSection(id, options) {
       return goToSection(id, options || {});
@@ -2250,6 +2601,7 @@ function createHelix(THREE, reduceMotion) {
   mount.appendChild(canvas);
   if (debugMode) ensureDebugPanel();
 
+  buildWorld();
   layout();
   currentY = targetY;
 
@@ -2271,8 +2623,14 @@ function createHelix(THREE, reduceMotion) {
   document.addEventListener('visibilitychange', onVisibilityChange);
   document.addEventListener('keydown', onKeydown);
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('resize', onWindowResize, { passive: true });
+  window.addEventListener('orientationchange', onWindowResize, { passive: true });
   window.addEventListener('load', onWindowResize, { once: true });
+  window.addEventListener('touchstart', onUserInput, { passive: true });
+  window.addEventListener('touchmove', onUserInput, { passive: true });
+  window.addEventListener('pointerdown', onUserInput, { passive: true });
+  window.addEventListener('keydown', onUserInput, { passive: true });
   document.fonts?.ready.then(() => {
     if (!disposed) {
       layout();

@@ -426,7 +426,6 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
    -------------------------------------------------------------------------- */
 
 .about-section,
-.projects-intro,
 .message-section {
   position: relative;
   display: flex;
@@ -435,8 +434,7 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
-  min-height: 100dvh;
-  padding: clamp(5rem, 13vh, 8rem) max(var(--content-pad), var(--safe-right)) clamp(5rem, 13vh, 8rem) max(var(--content-pad), var(--safe-left));
+  padding: clamp(5rem, 13vh, 8rem) var(--content-pad);
   --text: var(--color-night);
   --text-muted: rgba(43, 30, 51, 0.9);
   --line: rgba(43, 30, 51, 0.24);
@@ -451,7 +449,6 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
 
 /* while the shared tone is dark (mid-wash), keep the text readable */
 :root[data-tone="dark"] .about-section,
-:root[data-tone="dark"] .projects-intro,
 :root[data-tone="dark"] .message-section {
   --text: var(--color-blush);
   --text-muted: var(--color-lilac);
@@ -469,109 +466,13 @@ html:not(.helix-mode) .about-section {
   background: linear-gradient(180deg, var(--tone-a, var(--color-mauve)) 0%, var(--tone-b, var(--color-lilac)) 100%);
 }
 
-html:not(.helix-mode) .projects-intro {
-  background: radial-gradient(120% 95% at 50% 47%, var(--tone-c, var(--color-night)) 0%, var(--tone-b, var(--color-night)) 100%);
-}
-
 html:not(.helix-mode) .message-section {
   background: linear-gradient(180deg, var(--tone-a, var(--color-blush)) 0%, var(--tone-b, var(--color-coral)) 100%);
 }
 
 html.helix-mode .about-section,
-html.helix-mode .projects-intro,
 html.helix-mode .message-section {
   z-index: 3;
-}
-
-/* --- Projects landing --- */
-.projects-intro__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(1.1rem, 2.6vh, 1.75rem);
-  width: 100%;
-  max-width: 52rem;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.projects-intro__kicker {
-  margin: 0;
-  color: var(--accent-ink);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.projects-intro__title {
-  max-width: 20ch;
-  margin: 0;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 6.4vw, 4.2rem);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.projects-intro__copy {
-  display: grid;
-  gap: 0.85rem;
-  max-width: 44ch;
-  color: var(--text);
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.65;
-}
-
-.projects-intro__copy p {
-  margin: 0;
-}
-
-.projects-intro__copy p:last-child {
-  color: var(--text-muted);
-}
-
-.projects-intro__cue {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-  margin: clamp(0.75rem, 3vh, 2rem) 0 0;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.projects-intro__cue-line {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 2.6rem;
-  overflow: hidden;
-  background: color-mix(in srgb, currentColor 26%, transparent);
-}
-
-.projects-intro__cue-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  animation: landing-cue 2.2s var(--ease) infinite;
-}
-
-@keyframes landing-cue {
-  0% {
-    transform: translateY(-100%);
-  }
-  55%,
-  100% {
-    transform: translateY(100%);
-  }
 }
 
 .about-section__inner {
@@ -1067,6 +968,108 @@ html.helix-mode .helix-card:not(.is-front) {
 .entry-card__open:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
+}
+
+/* --- project media: fixed 16:10 block at the top of each project card.
+       Swap the gradient placeholder for a real photo by setting `image` (and
+       `imageAlt`) on the project in js/content.js. --- */
+.entry-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--color-night);
+}
+
+.entry-card__media--placeholder {
+  background:
+    radial-gradient(120% 130% at 12% 8%, rgba(247, 213, 208, 0.46) 0%, transparent 56%),
+    radial-gradient(110% 120% at 90% 14%, rgba(201, 179, 195, 0.42) 0%, transparent 58%),
+    radial-gradient(120% 110% at 78% 100%, rgba(217, 136, 128, 0.5) 0%, transparent 62%),
+    linear-gradient(145deg, #4b3556 0%, #6a4c68 52%, #8a5f6c 100%);
+  color: var(--color-blush);
+}
+
+.entry-card__motif {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.entry-card__motif-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.entry-card__media-label {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(247, 213, 208, 0.42);
+  border-radius: 999px;
+  background: rgba(43, 30, 51, 0.62);
+  color: var(--color-blush);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.entry-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entry-card--has-media .entry-card__preview {
+  -webkit-line-clamp: 2;
+}
+
+/* --- intro card: the short hello that opens the helix --- */
+.entry-card--intro {
+  position: relative;
+  justify-content: center;
+}
+
+.entry-card__intro-mark {
+  position: absolute;
+  top: -0.9rem;
+  right: 0.1rem;
+  color: rgba(217, 136, 128, 0.4);
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.entry-card--intro .entry-card__title {
+  font-size: clamp(2.3rem, 4.6vw, 3.5rem);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.entry-card--intro .entry-card__teaser {
+  max-width: 24ch;
+  color: var(--accent-ink);
+}
+
+.entry-card__hint {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 /* the whole entry card opens the overlay */
