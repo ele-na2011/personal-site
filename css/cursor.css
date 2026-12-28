@@ -1,0 +1,216 @@
+/* ==========================================================================
+   Custom desktop cursor (Stage F)
+   A fixed, pointer-events:none layer that sits above everything. Only shown
+   on fine pointers when motion is allowed and forced-colors is off (JS adds
+   html.has-custom-cursor); touch, reduced motion and forced-colors keep the
+   native cursor. Text inputs keep the native I-beam.
+   ========================================================================== */
+
+.cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  --cursor-coral: var(--color-coral, #f09a8a);
+  --cursor-blush: var(--color-blush, #f7d5d0);
+  --cursor-night: var(--color-night, #2b1e33);
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor.is-hidden {
+  opacity: 0;
+}
+
+/* native cursor hidden only while the custom one is active */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none;
+}
+
+/* keep the I-beam in editable fields; JS hides the custom dot there */
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor [contenteditable="true"] {
+  cursor: text;
+}
+
+/* full-screen card overlay gets its own stacking context but the cursor stays on top */
+html.has-custom-cursor dialog,
+html.has-custom-cursor dialog * {
+  cursor: none;
+}
+
+.cursor__dot,
+.cursor__ring,
+.cursor__pin,
+.cursor__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor__dot {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--cursor-coral);
+  box-shadow:
+    0 0 0 1.5px rgba(43, 30, 51, 0.6),
+    0 0 10px rgba(240, 154, 138, 0.65);
+}
+
+.cursor__ring {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(247, 213, 208, 0.85);
+  background: rgba(43, 30, 51, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(43, 30, 51, 0.4),
+    0 0 14px rgba(240, 154, 138, 0.22);
+  transition:
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    opacity 160ms ease;
+}
+
+.cursor__note {
+  width: 22px;
+  height: 22px;
+  color: var(--cursor-blush);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 5px rgba(240, 154, 138, 0.75));
+}
+
+/* sticky-note corner (message board) */
+.cursor__pin {
+  width: 22px;
+  height: 22px;
+  margin: -12px 0 0 -6px;
+  border-radius: 3px 3px 3px 1px;
+  background: linear-gradient(135deg, #fbe4dd 0%, #f3bfb5 62%, #e59a8f 100%);
+  box-shadow:
+    0 2px 5px rgba(28, 18, 34, 0.4),
+    0 0 0 1px rgba(43, 30, 51, 0.28);
+  opacity: 0;
+  transform: scale(0.5) rotate(-8deg);
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursor__pin::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, transparent 48%, rgba(43, 30, 51, 0.34) 50%, #f7d5d0 52%);
+  border-radius: 0 0 3px 0;
+}
+
+.cursor__label {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 213, 208, 0.4);
+  background: rgba(43, 30, 51, 0.92);
+  color: var(--cursor-blush);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  box-shadow: 0 3px 10px rgba(20, 12, 26, 0.35);
+}
+
+/* --- states ------------------------------------------------------------- */
+
+.cursor.is-note .cursor__dot {
+  opacity: 0;
+}
+
+.cursor.is-note .cursor__ring {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-color: rgba(247, 213, 208, 0.55);
+  background: rgba(43, 30, 51, 0.34);
+  box-shadow:
+    0 0 0 1px rgba(43, 30, 51, 0.35),
+    0 0 20px rgba(240, 154, 138, 0.3);
+}
+
+.cursor.is-note .cursor__note {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor.is-label .cursor__ring {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  background: rgba(43, 30, 51, 0.52);
+  border-color: rgba(247, 213, 208, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(43, 30, 51, 0.45),
+    0 0 20px rgba(240, 154, 138, 0.32);
+}
+
+.cursor.is-label .cursor__label {
+  opacity: 1;
+}
+
+.cursor.is-send .cursor__ring {
+  border-color: var(--cursor-coral);
+  box-shadow:
+    0 0 0 1px rgba(43, 30, 51, 0.45),
+    0 0 22px rgba(240, 154, 138, 0.45);
+}
+
+.cursor.is-note.is-label .cursor__note {
+  transform: scale(0.78);
+}
+
+.cursor.is-pin .cursor__ring {
+  opacity: 0;
+}
+
+.cursor.is-pin .cursor__dot {
+  opacity: 0;
+}
+
+.cursor.is-pin .cursor__pin {
+  opacity: 1;
+  transform: scale(1) rotate(-6deg);
+}
+
+@media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .cursor {
+    display: none !important;
+  }
+}

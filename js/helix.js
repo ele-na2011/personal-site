@@ -372,6 +372,7 @@ function inkForTone(tone, palette) {
     bracket: lilac,
     connector: coral,
     column: mauve,
+    glow: mixRgb(coral, blush, 0.45),
   };
   const darkInk = {
     staffFront: night,
@@ -382,6 +383,7 @@ function inkForTone(tone, palette) {
     bracket: mixRgb(night, mauve, 0.12),
     connector: mixRgb(night, coral, 0.34),
     column: mixRgb(night, mauve, 0.24),
+    glow: mixRgb(night, coral, 0.52),
   };
   const ink = {};
   Object.keys(lightInk).forEach((key) => {
@@ -511,6 +513,30 @@ function noteBudget() {
   const connection = navigator.connection;
   if (connection && connection.saveData) scale *= 0.55;
   return clamp(scale, 0.28, 1);
+}
+
+/* Soft radial light used by the pointer halo; a plain canvas sprite so it
+   costs one draw call and follows the cursor point on the helix surface. */
+function makePointerGlowTexture(THREE) {
+  const SIZE = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const g = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2);
+  g.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+  g.addColorStop(0.35, 'rgba(255, 255, 255, 0.42)');
+  g.addColorStop(0.7, 'rgba(255, 255, 255, 0.12)');
+  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, SIZE, SIZE);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  return texture;
 }
 
 function makeNoteTexture(THREE, spec) {
@@ -1123,6 +1149,19 @@ function createHelix(THREE, reduceMotion, score) {
   const camPos = new THREE.Vector3(0, 0, cameraDistance);
   const camTarget = new THREE.Vector3(0, 0, 0);
 
+  /* pointer reaction state (notes lift around the pointer; shared uniforms only,
+     so no per-note objects are created or updated on the CPU) */
+  const pointerNdc = new THREE.Vector2(0, 0);
+  const pointerWorld = new THREE.Vector3(0, -999, 0);
+  const pointerRay = new THREE.Raycaster();
+  let pointerInside = false;
+  let pointerIsTouch = false;
+  let pointerTouchDown = false;
+  let touchHoldUntil = 0;
+  let pointerLift = 0;
+  let pointerLiftVel = 0;
+  let pointerLiftTime = 0;
+
   /* scroll interaction state (magnetic snap) */
   let lastInputAt = -1e9;
   let snapActive = false;
@@ -1168,6 +1207,24 @@ function createHelix(THREE, reduceMotion, score) {
   const debugGroup = new THREE.Group();
   debugGroup.visible = debugMode;
   scene.add(debugGroup);
+
+  /* soft light that follows the pointer across the helix surface */
+  const pointerGlowTexture = makePointerGlowTexture(THREE);
+  if (pointerGlowTexture) sharedTextures.push(pointerGlowTexture);
+  const pointerGlowMaterial = new THREE.SpriteMaterial({
+    map: pointerGlowTexture,
+    color: new THREE.Color(),
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const pointerGlow = new THREE.Sprite(pointerGlowMaterial);
+  pointerGlow.scale.set(4.4, 4.4, 1);
+  pointerGlow.renderOrder = 2;
+  pointerGlow.visible = false;
+  helixGroup.add(pointerGlow);
 
 /* --- full-viewport background gradient (CSS mirrors the same values) --- */
   const bgGeometry = new THREE.PlaneGeometry(2, 2);
@@ -1230,6 +1287,11 @@ function createHelix(THREE, reduceMotion, score) {
     uActiveT: { value: -10 },
     uTime: { value: 0 },
     uSound: { value: 0 },
+    uPointer: { value: new THREE.Vector3(0, -999, 0) },
+    uPointerRadius: { value: 1.75 },
+    uLift: { value: 0 },
+    uLiftMotion: { value: 1 },
+    uGlow: { value: new THREE.Color() },
   };
 
   const ribbonVertex = `
@@ -1309,18 +1371,34 @@ function createHelix(THREE, reduceMotion, score) {
     uniform float uYMin;
     uniform float uYMax;
     uniform float uFadeLen;
+    uniform vec3 uPointer;
+    uniform float uPointerRadius;
+    uniform float uLift;
+    uniform float uLiftMotion;
+    uniform float uTime;
     varying float vFront;
     varying float vT;
     varying float vUvMix;
     varying vec2 vUv;
     varying float vAlpha;
     varying float vCulled;
+    varying float vLift;
     void main() {
       vec4 worldCenter = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float pd = distance(worldCenter.xyz, uPointer);
+      float falloff = 1.0 - smoothstep(0.0, uPointerRadius, pd);
+      falloff = falloff * falloff * (3.0 - 2.0 * falloff);
+      float ripple = 0.9 + 0.1 * sin(uTime * 5.0 - pd * 5.5);
+      float lift = falloff * uLift * ripple;
+      float motion = lift * uLiftMotion;
+      vec3 radial = normalize(vec3(worldCenter.x, 0.0, worldCenter.z) + vec3(0.00001));
+      vec3 offset = radial * (motion * 0.62) + vec3(0.0, motion * 0.28, 0.0);
+      vec3 offsetView = (modelViewMatrix * vec4(offset, 0.0)).xyz;
       vec4 center = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
       float front = 1.0 - smoothstep(uNear, uFar, -center.z);
-      float s = mix(uBackScale, 1.0, front);
+      float s = mix(uBackScale, 1.0, front) * (1.0 + motion * 0.32);
       vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position * s, 1.0);
+      mvPosition.xyz += offsetView;
       float endFade = smoothstep(uYMin, uYMin + uFadeLen, worldCenter.y) *
                       (1.0 - smoothstep(uYMax - uFadeLen, uYMax, worldCenter.y));
       vFront = front;
@@ -1328,6 +1406,7 @@ function createHelix(THREE, reduceMotion, score) {
       vUv = uv;
       vUvMix = aT;
       vAlpha = aAlpha * endFade;
+      vLift = clamp(lift, 0.0, 1.5);
       vCulled = step(uCullHalf, abs(worldCenter.y - uCamY));
       gl_Position = projectionMatrix * mvPosition;
       if (vCulled > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -1344,6 +1423,7 @@ function createHelix(THREE, reduceMotion, score) {
     uniform float uBlur;
     uniform float uTime;
     uniform float uSound;
+    uniform vec3 uGlow;
     uniform sampler2D map;
     varying float vFront;
     varying float vT;
@@ -1351,6 +1431,7 @@ function createHelix(THREE, reduceMotion, score) {
     varying vec2 vUv;
     varying float vAlpha;
     varying float vCulled;
+    varying float vLift;
     void main() {
       if (vCulled > 0.5) discard;
       float front = vFront * vFront * (3.0 - 2.0 * vFront);
@@ -1363,10 +1444,13 @@ function createHelix(THREE, reduceMotion, score) {
       if (texel.a < 0.045) discard;
       vec3 color = mix(mix(uBack, uFog, 0.35), uFront, front);
       float band = 1.0 - smoothstep(uBand * 0.4, uBand, abs(vT - uActiveT));
-      color = mix(color, uAccent, band * front);
-      /* subtle breathing pulse on near notes while the soundtrack plays */
+      float lift = clamp(vLift, 0.0, 1.0);
+      color = mix(color, uAccent, clamp(band * front + lift * 0.55 * front, 0.0, 1.0));
+      /* lifted notes glow coral/blush and gain a soft halo */
+      color = mix(color, uGlow, lift * 0.35 * front);
+      color += uGlow * lift * 0.22 * front;
       color *= 1.0 + 0.16 * uSound * front * (0.5 + 0.5 * sin(uTime * 2.4 + vT * 36.0));
-      float alpha = texel.a * vAlpha * mix(uMinAlpha, 0.95, front);
+      float alpha = texel.a * vAlpha * mix(uMinAlpha, 0.95 + 0.05 * lift, front);
       if (alpha < 0.004) discard;
       gl_FragColor = vec4(color, alpha);
     }
@@ -1701,6 +1785,11 @@ function createHelix(THREE, reduceMotion, score) {
         uBlur: { value: 0.0075 },
         uTime: shared.uTime,
         uSound: shared.uSound,
+        uPointer: shared.uPointer,
+        uPointerRadius: shared.uPointerRadius,
+        uLift: shared.uLift,
+        uLiftMotion: shared.uLiftMotion,
+        uGlow: shared.uGlow,
         map: { value: texture },
       },
       vertexShader: noteVertex,
@@ -1985,7 +2074,9 @@ function createHelix(THREE, reduceMotion, score) {
     setUniformColor(shared.uFrontNote, ink.noteFront);
     setUniformColor(shared.uBackNote, ink.noteBack);
     setUniformColor(shared.uAccent, ink.accent);
+    setUniformColor(shared.uGlow, ink.glow);
     setUniformColor(shared.uFog, ink.fog);
+    setUniformColor({ value: pointerGlowMaterial.color }, ink.glow);
     setUniformColor({ value: columnMaterial.color }, ink.column);
     columnMaterial.opacity = lerp(CONFIG.columnOpacityDark, CONFIG.columnOpacityLight, ink.inkMix);
     setUniformColor({ value: bracketMaterial.color }, ink.bracket);
@@ -2230,6 +2321,7 @@ function createHelix(THREE, reduceMotion, score) {
     shared.uSound.value += (soundTarget - shared.uSound.value) * 0.08;
     if (Math.abs(soundTarget - shared.uSound.value) < 0.002) shared.uSound.value = soundTarget;
     updateCamera(time);
+    updatePointer(time);
 
     /* the helix canvas + cards fade out under the hero->About wash, return as
        the first project card rotates into place, and leave again for Message */
@@ -2421,7 +2513,7 @@ function createHelix(THREE, reduceMotion, score) {
 
     /* pause rendering once everything has settled off the helix / at rest */
     const settled = Math.abs(targetY - currentY) < 0.2 && !snapActive;
-    const idleDrifting = state.sceneAlpha > 0.001 && !STILL && (!reduceMotion.matches || soundOn);
+    const idleDrifting = state.sceneAlpha > 0.001 && !STILL && (!reduceMotion.matches || soundOn || pointerLift > 0.01 || pointerInside);
     if (settled && !idleDrifting) {
       return;
     }
@@ -2485,6 +2577,124 @@ function createHelix(THREE, reduceMotion, score) {
     snapActive = false;
     if (reduceMotion.matches) return;
     startLoop();
+  }
+
+  /* ------------------------------------------------------------------------
+     Pointer reaction: project the pointer ray onto a cylinder just outside the
+     helix ribbons and lift nearby notes along the outward normal + slightly up.
+     ------------------------------------------------------------------------ */
+  function pointerCylinderPoint(out) {
+    camera.updateMatrixWorld();
+    pointerRay.setFromCamera(pointerNdc, camera);
+    const o = pointerRay.ray.origin;
+    const d = pointerRay.ray.direction;
+    const radius = preset.RADIUS + 0.12;
+    const a = d.x * d.x + d.z * d.z;
+    const b = 2 * (o.x * d.x + o.z * d.z);
+    const c = o.x * o.x + o.z * o.z - radius * radius;
+    const disc = b * b - 4 * a * c;
+    let t = -1;
+    if (disc >= 0 && a > 1e-6) {
+      const sq = Math.sqrt(disc);
+      const t1 = (-b - sq) / (2 * a);
+      const t2 = (-b + sq) / (2 * a);
+      t = t1 > 0.05 ? t1 : t2 > 0.05 ? t2 : -1;
+    }
+    if (t > 0) {
+      out.set(o.x + d.x * t, o.y + d.y * t, o.z + d.z * t);
+    } else {
+      /* ray misses the cylinder: use the closest approach, pushed to the surface */
+      const tc = a > 1e-6 ? -(o.x * d.x + o.z * d.z) / a : 0;
+      const px = o.x + d.x * tc;
+      const py = o.y + d.y * tc;
+      const pz = o.z + d.z * tc;
+      const len = Math.hypot(px, pz) || 1;
+      out.set((px / len) * radius, py, (pz / len) * radius);
+    }
+    out.y = clamp(out.y, yMin, yMax);
+    return out;
+  }
+
+  function updatePointer(time) {
+    const now = time * 0.001;
+    const dt = pointerLiftTime ? Math.min(0.05, Math.max(0.001, now - pointerLiftTime)) : 0.016;
+    pointerLiftTime = now;
+
+    if (pointerIsTouch && !pointerTouchDown && now * 1000 > touchHoldUntil) {
+      pointerInside = false;
+    }
+    const active = pointerInside && !STILL && state.sceneAlpha > 0.03;
+    const target = active ? 1 : 0;
+    const touch = pointerIsTouch;
+    const stiffness = touch ? 118 : 88;
+    const damping = touch ? 21 : 15;
+    pointerLiftVel += (target - pointerLift) * stiffness * dt;
+    pointerLiftVel *= Math.exp(-damping * dt);
+    pointerLift = clamp(pointerLift + pointerLiftVel * dt, 0, 1.2);
+    if (Math.abs(target - pointerLift) < 0.003 && Math.abs(pointerLiftVel) < 0.003) {
+      pointerLift = target;
+      pointerLiftVel = 0;
+    }
+
+    shared.uLift.value = pointerLift;
+    /* reduced motion: keep the soft glow, drop the physical lift/scale */
+    shared.uLiftMotion.value = reduceMotion.matches ? 0 : 1;
+    state.pointerLift = pointerLift;
+
+    if (pointerLift > 0.01) {
+      pointerCylinderPoint(pointerWorld);
+      shared.uPointer.value.copy(pointerWorld);
+      pointerGlow.visible = true;
+      pointerGlow.position.copy(pointerWorld);
+      pointerGlowMaterial.opacity = pointerLift * (touch ? 0.36 : 0.46);
+    } else {
+      pointerGlow.visible = false;
+      pointerGlowMaterial.opacity = 0;
+    }
+  }
+
+  function updatePointerFromEvent(event) {
+    const w = vw || window.innerWidth;
+    const h = vh || window.innerHeight;
+    pointerNdc.x = clamp((event.clientX / Math.max(1, w)) * 2 - 1, -1.2, 1.2);
+    pointerNdc.y = clamp(-(event.clientY / Math.max(1, h)) * 2 + 1, -1.2, 1.2);
+  }
+
+  function onPointerMove(event) {
+    if (event.pointerType === 'touch') {
+      if (!pointerTouchDown) return;
+      pointerIsTouch = true;
+    } else if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') {
+      return;
+    } else {
+      pointerIsTouch = false;
+    }
+    pointerInside = true;
+    updatePointerFromEvent(event);
+    if (!STILL) startLoop();
+  }
+
+  function onPointerDown(event) {
+    if (event.pointerType === 'touch') {
+      pointerTouchDown = true;
+      pointerIsTouch = true;
+      pointerInside = true;
+      updatePointerFromEvent(event);
+      touchHoldUntil = performance.now() + 520;
+      if (!STILL) startLoop();
+    }
+  }
+
+  function onPointerUp(event) {
+    if (event.pointerType === 'touch' || pointerTouchDown) {
+      pointerTouchDown = false;
+      touchHoldUntil = performance.now() + 520;
+      if (!STILL) startLoop();
+    }
+  }
+
+  function onPointerLeave() {
+    if (!pointerIsTouch) pointerInside = false;
   }
 
   function onVisibilityChange() {
@@ -2644,6 +2854,12 @@ function createHelix(THREE, reduceMotion, score) {
     window.removeEventListener('touchmove', onUserInput);
     window.removeEventListener('pointerdown', onUserInput);
     window.removeEventListener('keydown', onUserInput);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+    window.removeEventListener('blur', onPointerLeave);
     canvas.removeEventListener('webglcontextlost', onContextLost);
     document.removeEventListener('site:soundchange', onSoundChange);
 
@@ -2847,6 +3063,12 @@ function createHelix(THREE, reduceMotion, score) {
   window.addEventListener('touchmove', onUserInput, { passive: true });
   window.addEventListener('pointerdown', onUserInput, { passive: true });
   window.addEventListener('keydown', onUserInput, { passive: true });
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  window.addEventListener('pointercancel', onPointerUp, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onPointerLeave, { passive: true });
+  window.addEventListener('blur', onPointerLeave);
   document.fonts?.ready.then(() => {
     if (!disposed) {
       layout();
