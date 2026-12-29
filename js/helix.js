@@ -87,7 +87,7 @@ const CONFIG = {
   CARD_H: 2.05,
   BACK_OPACITY: 0.14,       // dimmest opacity for far-side cards
   SIDE_FALLOFF: 1.6,        // larger values dim side cards faster
-  MAX_BLUR: 1.8,            // px of soft focus on far / side-facing cards (per-tier override in `tiers`)
+  MAX_BLUR: 1.8,            // unused by card DOM; kept for config compatibility
   CARD_INTERACT_STEPS: 0.42,// nearest card must be this close to the camera to be clickable
 
   /* --- staff ribbons + score (airier: fewer coils, wider woven offsets) --- */
@@ -129,7 +129,6 @@ const CONFIG = {
   SCROLL_LENGTH_PER_CARD: 0.46, // scroll runway per card, in viewport heights (restored pre-slowdown value)
   stepMin: 340,             // px floor for the per-card scroll distance
   stepMax: 520,             // px ceiling for the per-card scroll distance
-  WHEEL_SENSITIVITY: 1,     // multiplier on wheel delta while the helix owns the scroll (1 = native speed)
   DAMPING: 8,               // exponential camera follow rate (higher = follows input more closely)
   SNAP_STRENGTH: 0,         // 0 disables magnetic snap; > 0 gently eases to the nearest card after scrolling stops
   SNAP_DELAY_MS: 190,       // quiet time after the last input before the magnetic snap would start
@@ -141,9 +140,9 @@ const CONFIG = {
 
   /* --- performance tiers (chosen from viewport + device hints) --- */
   tiers: {
-    high: { dpr: 2,    budget: 1,    extraRibbons: 3, segmentScale: 1,   blur: 1.8 },
-    mid:  { dpr: 1.75, budget: 0.72, extraRibbons: 2, segmentScale: 0.8, blur: 1.4 },
-    low:  { dpr: 1.5,  budget: 0.5,  extraRibbons: 1, segmentScale: 0.6, blur: 0 },
+    high: { dpr: 2,    budget: 1,    extraRibbons: 3, segmentScale: 1 },
+    mid:  { dpr: 1.75, budget: 0.72, extraRibbons: 2, segmentScale: 0.8 },
+    low:  { dpr: 1.5,  budget: 0.5,  extraRibbons: 1, segmentScale: 0.6 },
   },
 
   /* --- palette fallbacks (live values come from the CSS custom properties) --- */
@@ -174,6 +173,7 @@ const TAU = Math.PI * 2;
 const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
 const DEBUG = /[?&]debug=1\b/.test(window.location.search);
 const STILL = /[?&]still=1\b/.test(window.location.search);
+const PERF = /[?&]perf=1\b/.test(window.location.search);
 /* remembered before the first draw can replace the URL hash with the active
    section, so deep links like #projects or #project-no-school still land */
 const INITIAL_HASH_ID = (() => {
@@ -1972,6 +1972,11 @@ function createHelix(THREE, reduceMotion, score) {
   /* --- palette + section-background runtime (same values feed CSS + WebGL) --- */
   const clearColor = new THREE.Color();
   let lastToneKey = '';
+  let lastBackdropKey = '';
+  let lastCardSurface = '';
+  let lastCardLine = '';
+  let lastToneLight = null;
+  let lastCanvasOpacity = '';
 
   function setUniformColor(uniform, rgb) {
     uniform.value.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
@@ -2039,13 +2044,21 @@ function createHelix(THREE, reduceMotion, score) {
     return lerpTone(lastTone, tones.contact, helixToContactF(y));
   }
 
-  function applyTone(y) {
+  function applyTone(y, paintBackdrop = true) {
     const tone = toneAt(y);
     const ink = inkForTone(tone, palette);
     const key =
       `${tone.a.join(',')}|${tone.b.join(',')}|${tone.c.join(',')}|${tone.radial.toFixed(3)}|` +
       `${ink.inkMix.toFixed(3)}`;
-    if (key === lastToneKey) return ink;
+    if (key === lastToneKey) {
+      /* canvas was opaque while the tone changed; paint the fixed CSS backdrop
+         only once it is actually visible again */
+      if (paintBackdrop && backdrop && key !== lastBackdropKey) {
+        backdrop.style.background = toneBackgroundCss(tone);
+        lastBackdropKey = key;
+      }
+      return ink;
+    }
     lastToneKey = key;
 
     setUniformColor(bgUniforms.uA, tone.a);
@@ -2074,10 +2087,23 @@ function createHelix(THREE, reduceMotion, score) {
     if (debugPathMaterial) debugPathMaterial.color.setRGB(ink.accent[0] / 255, ink.accent[1] / 255, ink.accent[2] / 255);
     if (debugMarkerMaterial) debugMarkerMaterial.color.setRGB(ink.accent[0] / 255, ink.accent[1] / 255, ink.accent[2] / 255);
 
-    root.style.setProperty('--helix-card-surface', ink.surface);
-    root.style.setProperty('--helix-card-line', ink.surfaceLine);
-    root.dataset.tone = ink.light ? 'light' : 'dark';
-    if (backdrop) backdrop.style.background = toneBackgroundCss(tone);
+    if (cardsLayer && ink.surface !== lastCardSurface) {
+      cardsLayer.style.setProperty('--helix-card-surface', ink.surface);
+      lastCardSurface = ink.surface;
+    }
+    if (cardsLayer && ink.surfaceLine !== lastCardLine) {
+      cardsLayer.style.setProperty('--helix-card-line', ink.surfaceLine);
+      lastCardLine = ink.surfaceLine;
+    }
+    const light = ink.light ? 'light' : 'dark';
+    if (lastToneLight !== light) {
+      root.dataset.tone = light;
+      lastToneLight = light;
+    }
+    if (paintBackdrop && backdrop) {
+      backdrop.style.background = toneBackgroundCss(tone);
+      lastBackdropKey = key;
+    }
     return ink;
   }
 
@@ -2151,12 +2177,16 @@ function createHelix(THREE, reduceMotion, score) {
       const facing = Math.pow(clamp(facingCos, 0, 1), CONFIG.SIDE_FALLOFF);
       const opacity = groupAlpha * rangeFade * (CONFIG.BACK_OPACITY + (1 - CONFIG.BACK_OPACITY) * facing);
       const visible = opacity > 0.006;
-      const blur = tier.blur > 0 && presetName !== 'mobile' ? (1 - smoothstep(clamp((facingCos - 0.2) / 0.65, 0, 1))) * tier.blur : 0;
 
-      el.style.opacity = opacity.toFixed(3);
-      el.style.visibility = visible ? 'visible' : 'hidden';
-      const filter = visible && blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : 'none';
-      if (el.style.filter !== filter) el.style.filter = filter;
+      const opacityText = opacity.toFixed(3);
+      if (item.lastOpacity !== opacityText) {
+        el.style.opacity = opacityText;
+        item.lastOpacity = opacityText;
+      }
+      if (item.lastVisible !== visible) {
+        el.style.visibility = visible ? 'visible' : 'hidden';
+        item.lastVisible = visible;
+      }
     });
 
     const showCards = groupAlpha > 0.2;
@@ -2318,13 +2348,15 @@ function createHelix(THREE, reduceMotion, score) {
 
     const sceneAlpha = sceneAlphaAt(currentY);
     state.sceneAlpha = sceneAlpha;
-    if (canvas.style.opacity !== sceneAlpha.toFixed(3)) {
-      canvas.style.opacity = sceneAlpha.toFixed(3);
+    const opacityText = sceneAlpha.toFixed(3);
+    if (lastCanvasOpacity !== opacityText) {
+      canvas.style.opacity = opacityText;
+      lastCanvasOpacity = opacityText;
     }
 
-    applyTone(currentY);
+    applyTone(currentY, sceneAlpha < 0.999);
     updateCards(state.s, state.cardsAlpha);
-    renderer.render(scene, camera);
+    if (sceneAlpha > 0.001 || debugMode) renderer.render(scene, camera);
     updateDebugHud();
   }
 
@@ -2438,6 +2470,13 @@ function createHelix(THREE, reduceMotion, score) {
       return;
     }
     const rawDt = lastFrameTime ? (time - lastFrameTime) / 1000 : 0.01667;
+    if (PERF && lastFrameTime) {
+      const frameMs = rawDt * 1000;
+      if (frameMs > 24) {
+        const progress = Number.isFinite(window.elenaScrollProgress) ? window.elenaScrollProgress : 0;
+        console.warn(`[perf] long frame ${frameMs.toFixed(1)}ms @ scroll progress ${progress.toFixed(3)}`);
+      }
+    }
     const dt = Math.min(0.05, Math.max(0.001, rawDt));
     lastFrameTime = time;
 
@@ -2534,41 +2573,6 @@ function createHelix(THREE, reduceMotion, score) {
       lastInputAt = performance.now();
     }
     startLoop();
-  }
-
-  /* Slower wheel travel while the helix runway owns the viewport (fine
-     pointers only; touch keeps native scrolling + momentum untouched). */
-  function onWheel(event) {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
-    if (reduceMotion.matches || document.body.classList.contains('modal-open')) return;
-    if (isCoarsePointer() || vw < PRESET_BREAKPOINT) return;
-    const y = window.scrollY || 0;
-    const y0 = helixScrollStart - vh * 0.85;
-    const y1 = lastCardY() + vh * 0.85;
-    if (y < y0 || y > y1) return;
-
-    /* let a focused card's inner scroll area scroll before turning the helix */
-    const target = event.target;
-    if (target && target.closest) {
-      if (target.closest('dialog[open]')) return;
-      const scrollBox = target.closest('.helix-card.is-front .helix-card__scroll');
-      if (scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight + 1) {
-        const atTop = scrollBox.scrollTop <= 0;
-        const atBottom = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 1;
-        if (!(event.deltaY < 0 && atTop) && !(event.deltaY > 0 && atBottom)) return;
-      }
-    }
-
-    let delta = event.deltaY;
-    if (event.deltaMode === 1) delta *= 16;
-    else if (event.deltaMode === 2) delta *= vh;
-    delta *= CONFIG.WHEEL_SENSITIVITY;
-    if (!Number.isFinite(delta) || delta === 0) return;
-    event.preventDefault();
-    lastInputAt = performance.now();
-    snapActive = false;
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo(0, clamp(y + delta, 0, maxScroll));
   }
 
   function onUserInput() {
@@ -2846,7 +2850,6 @@ function createHelix(THREE, reduceMotion, score) {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('wheel', onWheel);
     window.removeEventListener('resize', onWindowResize);
     window.removeEventListener('orientationchange', onWindowResize);
     window.removeEventListener('load', onWindowResize);
@@ -3053,7 +3056,6 @@ function createHelix(THREE, reduceMotion, score) {
   document.addEventListener('visibilitychange', onVisibilityChange);
   document.addEventListener('keydown', onKeydown);
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('resize', onWindowResize, { passive: true });
   window.addEventListener('orientationchange', onWindowResize, { passive: true });
   window.addEventListener('load', onWindowResize, { once: true });

@@ -10,6 +10,7 @@
 
   const root = document.documentElement;
   const header = document.querySelector('[data-header]');
+  const sky = document.querySelector('.sky');
   const navLinks = [...document.querySelectorAll('[data-nav-link]')];
   const sections = [...document.querySelectorAll('[data-section]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,6 +23,27 @@
 
   let ticking = false;
   let lastActiveId = null;
+  let viewportHeight = window.innerHeight || 1;
+  let maxScroll = 1;
+  let headerHeight = 64;
+  let sectionTops = [];
+  let lastProgressText = '';
+  let lastDusk = '';
+  let lastGlow = '';
+  let lastScrolled = null;
+
+  function measureScrollRange() {
+    viewportHeight = window.innerHeight || 1;
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - viewportHeight);
+    headerHeight = header?.offsetHeight || 64;
+    if (!root.classList.contains('helix-mode')) {
+      const scrollY = window.scrollY || 0;
+      sectionTops = sections.map((el) => ({
+        el,
+        top: el.getBoundingClientRect().top + scrollY,
+      }));
+    }
+  }
 
   function setActiveSection(id, announce) {
     navLinks.forEach((link) => {
@@ -59,14 +81,15 @@
     if (!sections.length) return;
     /* In helix mode js/helix.js owns the active section and announces it. */
     if (root.classList.contains('helix-mode')) return;
-    const offset = (header?.offsetHeight || 64) + window.innerHeight * 0.28;
+    const offset = headerHeight + viewportHeight * 0.28;
     let active = sections[0];
 
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= offset) active = section;
+    if (sectionTops.length !== sections.length) measureScrollRange();
+    for (const entry of sectionTops) {
+      if (entry.top <= offset) active = entry.el;
     }
 
-    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const atBottom = (window.scrollY || 0) >= maxScroll - 2;
     if (atBottom) active = sections[sections.length - 1];
 
     /* fallback mode has no shared WebGL tone: let the transparent nav ink
@@ -88,24 +111,39 @@
   function updateScrollState() {
     ticking = false;
 
-    const doc = document.documentElement;
-    const scrollTop = window.scrollY || doc.scrollTop || 0;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const scrollTop = window.scrollY || 0;
     const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+    const progressText = progress.toFixed(4);
+    const progressChanged = progressText !== lastProgressText;
+    lastProgressText = progressText;
+    /* plain JS value for the fallback spiral; no document-wide CSS invalidation */
+    window.elenaScrollProgress = progress;
 
-    root.style.setProperty('--read-progress', progress.toFixed(4));
-    if (header) header.classList.toggle('is-scrolled', scrollTop > 12);
+    const scrolled = scrollTop > 12;
+    if (header && scrolled !== lastScrolled) {
+      header.classList.toggle('is-scrolled', scrolled);
+      lastScrolled = scrolled;
+    }
 
-    if (!reduceMotion.matches) {
+    if (!reduceMotion.matches && sky) {
       // night at the top -> mauve dusk through the middle -> coral glow at the end
-      const dusk = Math.min(1, progress * 2.1);
-      const glow = Math.min(1, Math.max(0, (progress - 0.16) / 0.84));
-      root.style.setProperty('--sky-dusk', dusk.toFixed(3));
-      root.style.setProperty('--sky-glow', (glow * glow * (3 - 2 * glow)).toFixed(3));
+      const dusk = Math.min(1, progress * 2.1).toFixed(3);
+      const glowRaw = Math.min(1, Math.max(0, (progress - 0.16) / 0.84));
+      const glow = (glowRaw * glowRaw * (3 - 2 * glowRaw)).toFixed(3);
+      if (dusk !== lastDusk) {
+        sky.style.setProperty('--sky-dusk', dusk);
+        lastDusk = dusk;
+      }
+      if (glow !== lastGlow) {
+        sky.style.setProperty('--sky-glow', glow);
+        lastGlow = glow;
+      }
     }
 
     updateActiveSection();
-    document.dispatchEvent(new CustomEvent('site:scroll', { detail: { progress } }));
+    if (progressChanged) {
+      document.dispatchEvent(new CustomEvent('site:scroll', { detail: { progress } }));
+    }
   }
 
   function requestScrollUpdate() {
@@ -114,16 +152,34 @@
     window.requestAnimationFrame(updateScrollState);
   }
 
+  function refreshScrollMetrics() {
+    measureScrollRange();
+    requestScrollUpdate();
+  }
+
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
-  window.addEventListener('resize', requestScrollUpdate);
+  window.addEventListener('resize', refreshScrollMetrics, { passive: true });
+  window.addEventListener('load', refreshScrollMetrics, { once: true });
+  document.addEventListener('site:helixready', refreshScrollMetrics);
+  document.addEventListener('site:helixfallback', refreshScrollMetrics);
+  document.fonts?.ready.then(refreshScrollMetrics);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      measureScrollRange();
+      requestScrollUpdate();
+    }).observe(document.body);
+  }
   reduceMotion.addEventListener?.('change', () => {
     if (reduceMotion.matches) {
-      root.style.removeProperty('--sky-dusk');
-      root.style.removeProperty('--sky-glow');
+      sky?.style.removeProperty('--sky-dusk');
+      sky?.style.removeProperty('--sky-glow');
+      lastDusk = '';
+      lastGlow = '';
     }
     requestScrollUpdate();
   });
 
+  measureScrollRange();
   updateScrollState();
 
   /* ------------------------------------------------------------------------

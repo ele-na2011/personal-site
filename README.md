@@ -90,8 +90,8 @@ climbing path around the column. Tuning constants are at the top of the file:
 | `CONFIG.CARD_W`, `CARD_H`, card width fractions | card plaque size and front-card width on desktop / mobile |
 | `MOBILE_PRESET`, `PRESET_BREAKPOINT` | phone framing (`RADIUS 5.6`, `CAMERA_DISTANCE 11`, `FOV 40`, `CARD_PITCH 2.2`, `ANGLE_STEP 15`, `cardWidthFrac 0.87`, `cardMaxWidth 600`) applied when viewport width < 900px, aspect < 0.85, or a coarse-pointer screen is short; re-evaluated on resize/orientation without remounting the canvas |
 | `CONFIG.ribbonLoopsPerStep`, `padTurns`, `extraRibbons` | ribbon winding between cards, padding at both ends, woven side ribbons |
-| `CONFIG.fov`, `maxDpr`, depth constants | camera framing, device-pixel-ratio cap, depth fade / blur |
-| `CONFIG.SCROLL_LENGTH_PER_CARD`, `stepMin`, `stepMax`, `WHEEL_SENSITIVITY`, `DAMPING`, `SNAP_STRENGTH`, `SNAP_DELAY_MS` | scroll tuning: distance per card step, wheel multiplier, camera follow smoothing and optional gentle snap |
+| `CONFIG.fov`, `maxDpr`, depth constants | camera framing, device-pixel-ratio cap, depth fade |
+| `CONFIG.SCROLL_LENGTH_PER_CARD`, `stepMin`, `stepMax`, `DAMPING`, `SNAP_STRENGTH`, `SNAP_DELAY_MS` | scroll tuning: native per-card scroll distance, camera follow smoothing and optional gentle snap (disabled) |
 | `CONFIG.canvasFadeVh`, `entryTwistDeg` | scroll span of the helix fade around About / Message and the camera twist easing into the first project card |
 
 `TOTAL_HEIGHT`, `TOTAL_ORBIT_TURNS` and `TURNS` are derived from the number of

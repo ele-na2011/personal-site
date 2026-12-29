@@ -274,10 +274,8 @@
   let lastTransform = '';
 
   function readProgress() {
-    if (activeSection && document.documentElement.style.getPropertyValue('--read-progress')) {
-      const value = parseFloat(document.documentElement.style.getPropertyValue('--read-progress'));
-      if (!Number.isNaN(value)) scrollProgress = Math.min(1, Math.max(0, value));
-    }
+    const value = Number(window.elenaScrollProgress);
+    if (Number.isFinite(value)) scrollProgress = Math.min(1, Math.max(0, value));
   }
 
   function applyScrollReaction() {
