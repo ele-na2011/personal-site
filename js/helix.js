@@ -125,14 +125,14 @@ const CONFIG = {
   columnOpacityDark: 0.28,
   columnOpacityLight: 0.16,
 
-  /* --- scroll mapping (a little slower than before, still quick, magnetic snap) --- */
-  SCROLL_LENGTH_PER_CARD: 0.6, // scroll runway per card, in viewport heights (original 0.46; do not make people scroll forever)
-  stepMin: 280,             // px floor for the per-card scroll distance
-  stepMax: 720,             // px ceiling for the per-card scroll distance
-  WHEEL_SENSITIVITY: 0.82,  // multiplier on wheel delta while the helix owns the scroll
-  DAMPING: 6.5,             // exponential camera follow rate (lower = more glide)
-  SNAP_STRENGTH: 6,         // exponential ease toward the nearest card once scrolling stops
-  SNAP_DELAY_MS: 150,       // quiet time after the last input before the magnetic snap starts
+  /* --- scroll tuning (single source of truth for scroll feel) --- */
+  SCROLL_LENGTH_PER_CARD: 0.46, // scroll runway per card, in viewport heights (restored pre-slowdown value)
+  stepMin: 340,             // px floor for the per-card scroll distance
+  stepMax: 520,             // px ceiling for the per-card scroll distance
+  WHEEL_SENSITIVITY: 1,     // multiplier on wheel delta while the helix owns the scroll (1 = native speed)
+  DAMPING: 8,               // exponential camera follow rate (higher = follows input more closely)
+  SNAP_STRENGTH: 0,         // 0 disables magnetic snap; > 0 gently eases to the nearest card after scrolling stops
+  SNAP_DELAY_MS: 190,       // quiet time after the last input before the magnetic snap would start
   idleDriftSpeed: 0.00022,  // radians/s-ish; ~28s per drift cycle
   canvasFadeVh: 0.55,       // scroll span (fraction of vh) for the helix fade in/out
   entryTwistDeg: 12,        // camera rotation easing into the first project card
@@ -2465,7 +2465,7 @@ function createHelix(THREE, reduceMotion, score) {
     /* ---- magnetic snap: after the input goes quiet, ease the scroll onto
        the nearest card. Any new wheel/touch/key input cancels it at once.
        Never fight the full-screen overlay's scroll lock. */
-    if (!STILL && !reduceMotion.matches && !document.body.classList.contains('modal-open')) {
+    if (CONFIG.SNAP_STRENGTH > 0 && !STILL && !reduceMotion.matches && !document.body.classList.contains('modal-open')) {
       const quiet = time - lastInputAt;
       if (!snapActive && quiet > CONFIG.SNAP_DELAY_MS) {
         const y = targetY;
