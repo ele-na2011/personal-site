@@ -1,7 +1,7 @@
 /* ==========================================================================
    elena yang — the twilight helix
 
-   The helix — staff ribbons, notes, connectors and cards — is completely
+   The helix - staff ribbons, notes and cards - is completely
    STATIC in world space. Native page scroll moves the CAMERA along an
    orbiting, climbing path: camera angle = progress * TOTAL_ORBIT_TURNS * 2pi,
    camera height = progress * TOTAL_HEIGHT, at a fixed CAMERA_DISTANCE from the
@@ -369,8 +369,6 @@ function inkForTone(tone, palette) {
     noteFront: blush,
     noteBack: mauve,
     accent: coral,
-    bracket: lilac,
-    connector: coral,
     column: mauve,
     glow: mixRgb(coral, blush, 0.45),
   };
@@ -380,8 +378,6 @@ function inkForTone(tone, palette) {
     noteFront: night,
     noteBack: mixRgb(night, mauve, 0.38),
     accent: mixRgb(night, coral, 0.34),
-    bracket: mixRgb(night, mauve, 0.12),
-    connector: mixRgb(night, coral, 0.34),
     column: mixRgb(night, mauve, 0.24),
     glow: mixRgb(night, coral, 0.52),
   };
@@ -542,6 +538,61 @@ function makePointerGlowTexture(THREE) {
   return texture;
 }
 
+/* Vector music glyphs: drawn with canvas paths instead of a system music
+   font so clefs and sharps look the same and keep their proportions on every
+   OS instead of falling back to stretched or malformed font glyphs. */
+function drawSharpGlyph(ctx, x, y, height, color) {
+  const s = height / 78;
+  const paint = color || ctx.fillStyle;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.fillStyle = paint;
+  ctx.fillRect(-13, -39, 6, 78);
+  ctx.fillRect(7, -39, 6, 78);
+  for (const barY of [-14, 10]) {
+    ctx.beginPath();
+    ctx.moveTo(-21, barY + 7);
+    ctx.lineTo(21, barY - 7);
+    ctx.lineTo(21, barY - 1);
+    ctx.lineTo(-21, barY + 13);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawTrebleClef(ctx, x, y, height, color) {
+  const s = height / 200;
+  const paint = color || ctx.fillStyle;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.strokeStyle = paint;
+  ctx.fillStyle = paint;
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 102);
+  ctx.bezierCurveTo(4, 74, 0, 40, 2, 2);
+  ctx.bezierCurveTo(4, -34, 10, -64, 28, -78);
+  ctx.bezierCurveTo(44, -90, 50, -102, 32, -103);
+  ctx.bezierCurveTo(6, -104, -22, -82, -26, -52);
+  ctx.bezierCurveTo(-30, -24, -16, -2, 2, 14);
+  ctx.bezierCurveTo(22, 32, 40, 44, 36, 64);
+  ctx.bezierCurveTo(32, 84, 8, 92, -12, 84);
+  ctx.bezierCurveTo(-32, 76, -38, 52, -26, 36);
+  ctx.bezierCurveTo(-14, 20, 8, 18, 18, 32);
+  ctx.bezierCurveTo(26, 44, 20, 56, 8, 58);
+  ctx.bezierCurveTo(0, 60, -6, 54, -4, 46);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 99, 8, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+}
+
 function makeNoteTexture(THREE, spec, maxAnisotropy) {
   const kind = spec.kind;
   const accidental = spec.accidental || '';
@@ -633,17 +684,7 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
         ctx.fill();
       }
     } else {
-      ctx.fillRect(x - 13, y - h / 2, 6, h);
-      ctx.fillRect(x + 7, y - h / 2, 6, h);
-      for (const barY of [-14, 10]) {
-        ctx.beginPath();
-        ctx.moveTo(x - 21, y + barY + 7);
-        ctx.lineTo(x + 21, y + barY - 7);
-        ctx.lineTo(x + 21, y + barY - 1);
-        ctx.lineTo(x - 21, y + barY + 13);
-        ctx.closePath();
-        ctx.fill();
-      }
+      drawSharpGlyph(ctx, x, y, h);
     }
     ctx.restore();
   };
@@ -676,10 +717,7 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
   };
 
   if (kind === 'clef') {
-    ctx.font = '188px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('\u{1D11E}', 128, 136);
+    drawTrebleClef(ctx, 128, 136, 188, '#ffffff');
   } else if (kind === 'barline') {
     ctx.lineWidth = 9;
     ctx.beginPath();
@@ -823,23 +861,18 @@ function makeRibbonTexture(THREE, maxAnisotropy, keySharps = 0) {
     ctx.stroke();
   }
 
-  /* one treble clef at the head of each tile. Bar lines are NOT painted into
-     this texture: at coarse mip levels a 4px bar smears into a wide block, so
-     measures are marked by real bar-line note glyphs placed along the score
-     instead, which fade individually with distance. */
-  ctx.fillStyle = ink(0.95);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '168px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
-  ctx.fillText('\u{1D11E}', 74, mid + 6);
+  /* one vector treble clef at the head of each tile. Bar lines are NOT painted
+     into this texture: at coarse mip levels a 4px bar smears into a wide
+     block, so measures are marked by real bar-line note glyphs placed along
+     the score instead, which fade individually with distance. */
+  drawTrebleClef(ctx, 74, mid, 172, ink(0.95));
 
-  /* key signature: sharp glyphs on the score's two sharp lines (F# top, C# space) */
+  /* key signature: vector sharp glyphs on the score's two sharp lines (F# top, C# space) */
   if (keySharps > 0) {
     const sharpSlots = [mid - 2 * CONFIG.staffSpacing * pxPerWorld, mid - 0.5 * CONFIG.staffSpacing * pxPerWorld,
       mid + 1.5 * CONFIG.staffSpacing * pxPerWorld, mid + 3 * CONFIG.staffSpacing * pxPerWorld];
-    ctx.font = '74px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "DejaVu Sans", serif';
     for (let i = 0; i < Math.min(keySharps, sharpSlots.length); i += 1) {
-      ctx.fillText('\u266F', 132 + i * 30, sharpSlots[i] + 6);
+      drawSharpGlyph(ctx, 132 + i * 34, sharpSlots[i], 72, ink(0.95));
     }
   }
 
@@ -1167,7 +1200,6 @@ function createHelix(THREE, reduceMotion, score) {
   let mainRibbon = null;
   let halfW = CONFIG.CARD_W / 2;
   let halfH = CONFIG.CARD_H / 2;
-  let mainNotes = [];
   let allNotes = [];
   let noteGroups = new Map();
   let worldGeometries = [];
@@ -1531,66 +1563,6 @@ function createHelix(THREE, reduceMotion, score) {
     }
   `;
 
-  /* --- brackets, pins + note connectors (fixed to the cards + ribbons) --- */
-  const bracketMaterial = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(),
-    transparent: true,
-    opacity: 0.55,
-    depthTest: false,
-    depthWrite: false,
-  });
-  const connectorMaterial = new THREE.MeshBasicMaterial({
-    color: new THREE.Color(),
-    transparent: true,
-    opacity: 0.78,
-    depthTest: false,
-    depthWrite: false,
-  });
-
-  function addRod(parent, a, b, radius, material, order = 4) {
-    const delta = new THREE.Vector3().subVectors(b, a);
-    const length = delta.length();
-    if (length < 0.0001) return;
-    const geometry = new THREE.CylinderGeometry(radius, radius, length, 6, 1, false);
-    worldGeometries.push(geometry);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.copy(a).addScaledVector(delta, 0.5);
-    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.clone().normalize());
-    mesh.renderOrder = order;
-    parent.add(mesh);
-  }
-
-  function nearestEdgePoint(localX, localY, halfWidth, halfHeight) {
-    const dx = halfWidth - Math.abs(localX);
-    const dy = halfHeight - Math.abs(localY);
-    if (dx < 0 || dy < 0) {
-      return { x: clamp(localX, -halfWidth, halfWidth), y: clamp(localY, -halfHeight, halfHeight) };
-    }
-    if (dx < dy) return { x: (localX < 0 ? -1 : 1) * halfWidth, y: localY };
-    return { x: localX, y: (localY < 0 ? -1 : 1) * halfHeight };
-  }
-
-  function cardFrame(item) {
-    const sin = Math.sin(item.theta);
-    const cos = Math.cos(item.theta);
-    return {
-      cx: cardRadius * sin,
-      cy: item.y,
-      cz: cardRadius * cos,
-      rx: cos,
-      rz: -sin,
-      ox: sin,
-      oz: cos,
-      world(x, y, z) {
-        return new THREE.Vector3(
-          this.cx + this.rx * x + this.ox * z,
-          this.cy + y,
-          this.cz + this.rz * x + this.oz * z
-        );
-      },
-    };
-  }
-
   /* --- ?debug=1: refs filled by buildWorld() --- */
   let cameraPathLine = null;
   let cameraPathGeometry = null;
@@ -1641,7 +1613,6 @@ function createHelix(THREE, reduceMotion, score) {
     items = [];
     ribbons = [];
     mainRibbon = null;
-    mainNotes = [];
     allNotes = [];
     noteGroups = new Map();
   }
@@ -1904,72 +1875,6 @@ function createHelix(THREE, reduceMotion, score) {
   });
 
 
-    mainNotes = allNotes.filter(
-    (note) => note.ribbon.main && note.kind !== 'clef' && note.kind !== 'barline' && note.kind !== 'finalBar'
-  );
-
-  function cardFrame(item) {
-    const sin = Math.sin(item.theta);
-    const cos = Math.cos(item.theta);
-    return {
-      cx: cardRadius * sin,
-      cy: item.y,
-      cz: cardRadius * cos,
-      rx: cos,
-      rz: -sin,
-      ox: sin,
-      oz: cos,
-      world(x, y, z) {
-        return new THREE.Vector3(
-          this.cx + this.rx * x + this.ox * z,
-          this.cy + y,
-          this.cz + this.rz * x + this.oz * z
-        );
-      },
-    };
-  }
-
-    items.forEach((item) => {
-    const frame = cardFrame(item);
-    /* pins attach on the card's side edges and reach back to the ribbon plane */
-    [-1, 1].forEach((side) => {
-      const x = side * (halfW - 0.07);
-      const pinCard = frame.world(x, 0.16, -0.008);
-      const pinRibbon = frame.world(x, 0.16, -CARD_OFFSET);
-      addRod(helixGroup, pinRibbon, pinCard, 0.024, bracketMaterial, 4);
-    });
-    addRod(
-      helixGroup,
-      frame.world(-(halfW - 0.07), 0.16, -CARD_OFFSET * 0.5),
-      frame.world(halfW - 0.07, 0.16, -CARD_OFFSET * 0.5),
-      0.02,
-      bracketMaterial,
-      4
-    );
-
-    /* thin connector from the nearest note on the main ribbon to the edge */
-    let nearest = null;
-    let best = Infinity;
-    mainNotes.forEach((note) => {
-      const d = Math.abs(note.worldY - item.y);
-      if (d < best) {
-        best = d;
-        nearest = note;
-      }
-    });
-    if (nearest) {
-      const np = ribbonPoint(mainRibbon, nearest.worldY, 0.1, nearest.step * CONFIG.staffSpacing);
-      const anchor = new THREE.Vector3(np.x, np.y, np.z);
-      const dx = anchor.x - frame.cx;
-      const dz = anchor.z - frame.cz;
-      const localX = dx * frame.rx + dz * frame.rz;
-      const localY = anchor.y - frame.cy;
-      const edge = nearestEdgePoint(localX, localY, halfW * 0.96, halfH * 0.96);
-      addRod(helixGroup, anchor, frame.world(edge.x, edge.y, 0), 0.016, connectorMaterial, 4);
-    }
-  });
-
-
   /* --- ?debug=1: helix curve, card markers/normals, camera path --- */
     {
     const helixLineMaterial = new THREE.LineBasicMaterial({
@@ -2162,8 +2067,6 @@ function createHelix(THREE, reduceMotion, score) {
     setUniformColor({ value: pointerGlowMaterial.color }, ink.glow);
     setUniformColor({ value: columnMaterial.color }, ink.column);
     columnMaterial.opacity = lerp(CONFIG.columnOpacityDark, CONFIG.columnOpacityLight, ink.inkMix);
-    setUniformColor({ value: bracketMaterial.color }, ink.bracket);
-    setUniformColor({ value: connectorMaterial.color }, ink.connector);
 
     /* debug marks stay legible on both dark and light section tones */
     if (debugCurveMaterial) debugCurveMaterial.color.setRGB(ink.noteFront[0] / 255, ink.noteFront[1] / 255, ink.noteFront[2] / 255);
@@ -2965,8 +2868,6 @@ function createHelix(THREE, reduceMotion, score) {
     sharedTextures.forEach((texture) => texture.dispose());
     bgMaterial.dispose();
     columnMaterial.dispose();
-    bracketMaterial.dispose();
-    connectorMaterial.dispose();
     renderer.dispose();
     try {
       renderer.forceContextLoss();
