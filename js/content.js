@@ -112,137 +112,76 @@ window.siteContent = {
     },
 
     {
-      id: 'inkless',
-      kicker: 'Project',
-      kickerColor: 'lilac', // optional palette key
-      title: 'inkless (hack the valley 11)',
-      year: '2026',
-      teaser: 'a drawing tablet, minus the tablet',
-      preview:
-        'a computer vision-based drawing app that turns an LED and a camera into a way to write on almost any surface.',
-      image: 'images/inkless.png',
-        sections: [
-        {
-          heading: 'where it started',
-          html:
-            'i have always wanted a drawing tablet, but they can be expensive. at hack the valley 11, my team and i decided to explore a more accessible alternative. inkless uses computer vision to track a green LED as you write on a surface, translating those movements into digital writing that can be saved to a document and exported to google drive. what began as a fairly simple idea turned into a project that was both challenging and genuinely fun to build. special thanks to alyah, keshia, and rinnah for making the experience such a memorable one :)',
-        },
-        {
-          heading: 'made with',
-          html: 'python, yolov8, html/css/js',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://i-want-a-drawing-tablet-but-im-brok-two.vercel.app/' },
-        { label: 'devpost', href: 'https://devpost.com/software/inkless-9fauve' },
-        { label: 'github repo', href: 'https://github.com/ele-na2011/i-want-a-drawing-tablet-but-im-broke' },
-      ],
-    },
-
+  id: 'hackathons',
+  title: 'hackathons',
+  year: '2026',
+  teaser: 'a few ideas brought to life under a time limit',
+  preview:
+    'from computer vision to collaborative worlds and climate projects, a collection of things i have built at hackathons.',
+  sections: [
     {
-      id: 'daydream-village',
-      kicker: 'Project',
-      title: 'daydream village (sunbeam toronto)',
-      year: '2026',
-      teaser: 'a little town built around a perfect day',
-      preview:
-        'a collaborative online town where everyone can contribute a little something to someone else’s perfect day.',
-      image: 'images/daydreamvillage.png',
-        sections: [
-        {
-          heading: 'the idea',
-          html:
-            'the theme for sunbeam toronto was "perfect day", which got us thinking about what that might look like if everyone could contribute to it. our team created a small online town where people could collaborate through different actions, each adding something to a shared experience. built in just one day, this project was a fun opportunity to experiment with interactive design and collaboration. thank you to alyah and shreemayi for making it possible.',
-        },
-        {
-          heading: 'made with',
-          html: 'html, css, javascript',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://ele-na2011.github.io/perfect-day/' },
-        { label: 'github repo', href: 'https://github.com/ele-na2011/perfect-day' },
-      ],
+      heading: 'inkless | hack the valley 11',
+      html:
+        'i have always wanted a drawing tablet, but they can be expensive. at hack the valley 11, my team and i decided to explore a more accessible alternative. inkless uses computer vision to track a green LED as you write on a surface, translating those movements into digital writing that can be saved to a document and exported to google drive. built using python, yolov8, and html/css/javascript, this project was both a technical challenge and a genuinely fun experience. special thanks to alyah, keshia, and rinnah for making it such a memorable one :)',
     },
-
     {
-      id: 'mythicalos',
-      kicker: 'Project',
-      title: 'mythicalOS (stardance)',
-      year: '2026',
-      teaser: 'a little magic for your desktop',
-      preview:
-        'a mythical-themed web operating system inspired by childhood imagination, complete with a desktop, taskbar, and apps.',
-      image: 'images/mythicalOS.png',
-        sections: [
-        {
-          heading: 'a childhood daydream',
-          html:
-            'this project was inspired by everything my younger self believed in: mystical waterfalls, imaginary worlds, and all the impossible things i would see in dramas (humans can fly, trust). i wanted to bring a little of that imagination into something interactive and useful. the result was mythicalOS, a web-based operating system that combines a fantasy-inspired interface with familiar desktop features.',
-        },
-        {
-          heading: 'made with',
-          html: 'html, css, javascript',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://ele-na2011.github.io/mythicalOS/' },
-        { label: 'github repo', href: 'https://github.com/ele-na2011/mythicalOS' },
-      ],
+      heading: 'daydream village | sunbeam toronto',
+      html:
+        'the theme for sunbeam toronto was "perfect day", which got us thinking about what that might look like if everyone could contribute to it. our team created a small online town where people could collaborate through different actions, each adding something to a shared experience. built in just one day using html, css, and javascript, this project was an opportunity to experiment with interactive design and collaboration. thank you to alyah and shreemayi for making it possible.',
     },
-
     {
-      id: 'urban-forest',
-      kicker: 'Project',
-      title: 'urban forest (hack the ridge 11)',
-      year: '2026',
-      teaser: 'giving forgotten spaces a second chance',
-      preview:
-        'an interactive map for identifying unused spaces and exploring how they could become community climate projects.',
-      image: "images/urbanforest.png",
-      sections: [
-        {
-          heading: 'where it started',
-          html:
-            'back in elementary school, i was part of our climate action team, where we worked on projects to improve our local environment. one of the challenges we kept running into was finding suitable spaces to bring our ideas to life. years later, that experience inspired urban forest, an interactive web application where users can flag abandoned or underused spaces in their communities. others can then review, monitor, and potentially claim these locations for climate-related projects.',
-        },
-        {
-          heading: 'what i took away',
-          html:
-            'this was my third hackathon, but my first time leading a team whose members had less experience than i did. balancing development, troubleshooting, and helping others learn within a limited timeframe taught me a great deal about communication and patience. i also came away with a better understanding of how different hackathons approach judging and evaluation. thank you to robert, kayden, and pratyush for seeing the project through with me.',
-        },
-        {
-          heading: 'made with',
-          html: 'next.js, react, css, vercel, openstreetmap',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://v0-urban-forest-project.vercel.app/' },
-        { label: 'github repo', href: 'https://github.com/robert-tester11/urban-forest' },
-      ],
+      heading: 'urban forest | hack the ridge 11',
+      html:
+        'back in elementary school, i was part of our climate action team, where we worked on projects to improve our local environment. one of the challenges we kept running into was finding suitable spaces to bring our ideas to life. years later, that experience inspired urban forest, an interactive web application where users can flag abandoned or underused spaces in their communities. others can then review, monitor, and potentially claim these locations for climate-related projects. built using next.js, react, css, vercel, and openstreetmap, this was also my first time leading a team whose members had less hackathon experience than i did. balancing development, troubleshooting, and teaching within a limited timeframe taught me a great deal about communication and patience. thank you to robert, kayden, and pratyush for seeing the project through with me.',
     },
-
     {
-      id: 'no-school',
-      kicker: 'Project',
-      title: 'no.school (snowglobe/voyage)',
-      year: '2026-2027',
-      teaser: 'a more thoughtful space for studying',
-      preview:
-        'a study dashboard bringing together shared to-do lists, a pomodoro timer, keyboard sounds, and ambient rain.',
-      image: 'images/noschool.png',
-        sections: [
-        {
-          heading: 'the idea',
-          html:
-            'i have a habit of opening far too many tabs whenever i sit down to study. between keeping track of assignments, setting timers, and finding the right background sounds, staying organized can become a task of its own. no.school grew out of the idea of bringing everything i regularly use into one place. with shared to-do lists, a pomodoro timer, keyboard asmr, and rain sounds, it is my attempt at creating a study space that feels both practical and comfortable to use.',
-        },
-      ],
-      links: [
-        { label: 'demo', href: 'https://noschool.xyz' },
-        { label: 'github repo', href: 'https://github.com/ele-na2011/pomodoro-timer/' },
-      ],
+      heading: 'what i took away',
+      html:
+        'what i enjoy most about hackathons is the opportunity to turn an idea into something tangible in such a short amount of time. every event has introduced me to new people, unfamiliar technologies, and challenges i would not necessarily encounter working on my own. whether a project turns out exactly as planned or not, i always leave with something new to learn from.',
     },
+  ],
+  links: [
+    { label: 'inkless demo', href: 'https://i-want-a-drawing-tablet-but-im-brok-two.vercel.app/' },
+    { label: 'inkless devpost', href: 'https://devpost.com/software/inkless-9fauve' },
+    { label: 'inkless github', href: 'https://github.com/ele-na2011/i-want-a-drawing-tablet-but-im-broke' },
+    { label: 'daydream village demo', href: 'https://ele-na2011.github.io/perfect-day/' },
+    { label: 'daydream village github', href: 'https://github.com/ele-na2011/perfect-day' },
+    { label: 'urban forest demo', href: 'https://v0-urban-forest-project.vercel.app/' },
+    { label: 'urban forest github', href: 'https://github.com/robert-tester11/urban-forest' },
+  ],
+},
+
+{
+  id: 'hackclub',
+  title: 'hackclub',
+  year: '2026-2027',
+  teaser: 'building things simply because i wanted to',
+  preview:
+    'a collection of personal projects developed through hack club programs, from a fantasy-inspired operating system to a cozy study dashboard.',
+  sections: [
+    {
+      heading: 'mythicalOS | stardance',
+      html:
+        'mythicalOS was inspired by everything my younger self believed in: mystical waterfalls, imaginary worlds, and all the impossible things i would see in dramas (humans can fly, trust). i wanted to bring a little of that imagination into something interactive and useful. the result was a fantasy-inspired web operating system, complete with a desktop, taskbar, and applications. built using html, css, and javascript, this project gave me the opportunity to experiment with interface design while creating something that felt distinctly my own.',
+    },
+    {
+      heading: 'no.school | snowglobe/voyage',
+      html:
+        'i have a habit of opening far too many tabs whenever i sit down to study. between keeping track of assignments, setting timers, and finding the right background sounds, staying organized can become a task of its own. no.school grew out of the idea of bringing everything i regularly use into one place. with shared to-do lists, a pomodoro timer, keyboard asmr, and rain sounds, it is my attempt at creating a study space that feels both practical and comfortable to use.',
+    },
+    {
+      heading: 'what i took away',
+      html:
+        'one of the things i appreciate most about hack club is the freedom to build around my own interests. unlike projects created for a specific competition or assignment, these have given me the space to experiment with ideas simply because i find them interesting. from translating childhood imagination into an interface to designing a tool i would genuinely use, both projects have reminded me how much i enjoy the creative side of programming.',
+    },
+  ],
+  links: [
+    { label: 'mythicalOS demo', href: 'https://ele-na2011.github.io/mythicalOS/' },
+    { label: 'mythicalOS github', href: 'https://github.com/ele-na2011/mythicalOS' },
+    { label: 'no.school demo', href: 'https://noschool.xyz' },
+    { label: 'no.school github', href: 'https://github.com/ele-na2011/pomodoro-timer/' },
+  ],
+},
 
     {
   id: 'deca',
