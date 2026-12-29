@@ -160,6 +160,31 @@ playback resumes on their first click/tap/keypress on the next visit (never
 autoplays). A missing file just leaves the toggle flipping state with no
 console errors.
 
+### hero flip, about scramble, floating notes
+
+The hero split-flap name, the one-shot About scramble/decode, and the floating
+music-note layers are configured in `js/content.js`:
+
+```js
+heroName: {
+  first: 'Elena', second: 'Qifei', endOn: 'Elena',
+  holdFirstMs: 2000, holdSecondMs: 2500,
+  staggerMs: 75, flipMs: 500, replayOnHover: false,
+},
+aboutScramble: {
+  enabled: true, durationMs: 1150, lineStaggerMs: 90, tickMs: 55,
+  idleDelayMs: 160, charset: 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&@*+♪♫♩♭♯',
+},
+musicNotes: {
+  enabled: true, count: 10, mobileCount: 5, speed: 1, soundSpeed: 1.35,
+  opacityMin: 0.16, opacityMax: 0.38, sizeMin: 14, sizeMax: 28,
+  colors: ['#C9B3C3', '#9A7A94', '#F7D5D0'],
+},
+```
+
+The guestbook slideshow does not autoplay; `AUTOPLAY` and `AUTOPLAY_MS` live at
+the top of `js/guestbook.js` if autoplay is ever wanted.
+
 ## guestbook setup
 
 The contact section guestbook uses Supabase so messages persist for every visitor.

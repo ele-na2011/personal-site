@@ -402,6 +402,89 @@
   animation-play-state: paused;
 }
 
+/* --------------------------------------------------------------------------
+   Floating music notes - one clipped matte layer per section, placed behind
+   the text/cards and above the section wash. Drift/sway/rotation/fade runs
+   only on transform + opacity via CSS animations (no per-frame JS layout).
+   -------------------------------------------------------------------------- */
+
+.music-notes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+}
+
+.music-notes--hero {
+  z-index: 2;
+}
+
+.music-notes__note {
+  position: absolute;
+  top: var(--top, 50%);
+  left: var(--left, 50%);
+  display: block;
+  width: var(--size, 22px);
+  height: calc(var(--size, 22px) * 32 / 24);
+  color: var(--note-color, var(--color-lilac));
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  animation: music-note-drift var(--dur, 28s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  animation-play-state: paused;
+}
+
+.music-notes.is-active .music-notes__note {
+  animation-play-state: running;
+}
+
+.music-notes__note svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes music-note-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) rotate(var(--r0, -8deg));
+  }
+  12% {
+    opacity: var(--o, 0.26);
+  }
+  62% {
+    opacity: var(--o, 0.26);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway-x, 0px), calc(-1 * var(--rise, 120px)), 0) rotate(var(--r1, 8deg));
+  }
+}
+
+@media (max-width: 720px), (pointer: coarse) and (max-width: 900px) {
+  .music-notes__note:not([data-mobile]) {
+    display: none;
+  }
+
+  .music-notes__note {
+    top: var(--top-mobile, var(--top));
+    left: var(--left-mobile, var(--left));
+    width: calc(var(--size, 22px) * 0.82);
+    height: calc(var(--size, 22px) * 0.82 * 32 / 24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-notes__note {
+    animation: none;
+    opacity: calc(var(--o, 0.26) * 0.55);
+    transform: rotate(var(--r0, -8deg));
+  }
+}
+
 .helix-backdrop {
   display: grid;
   place-items: center;
@@ -683,6 +766,8 @@ html.helix-mode .message-section {
 }
 
 .about-section__inner {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 64ch;
   margin: 0 auto;
@@ -769,6 +854,8 @@ html.helix-mode .message-section {
 }
 
 .message-section__inner {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 68rem;
   margin: 0 auto;

@@ -37,6 +37,21 @@ window.siteContent = {
     volume: 0.55,
     fadeMs: 1000,
   },
+  /* Floating music notes in the hero, About and Message sections.
+     count/mobileCount per section; speed multiplies drift speed; soundSpeed
+     is the extra multiplier while the music toggle is on. */
+  musicNotes: {
+    enabled: true,
+    count: 10,
+    mobileCount: 5,
+    speed: 1,
+    soundSpeed: 1.35,
+    opacityMin: 0.16,
+    opacityMax: 0.38,
+    sizeMin: 14,
+    sizeMax: 28,
+    colors: ['#C9B3C3', '#9A7A94', '#F7D5D0'],
+  },
   /* About Me scramble/decode: one-shot on scroll into view; charset includes
      letters, digits, symbols and music glyphs. durationMs is per visual line
      sweep, lineStaggerMs offsets each wrapped line. */
