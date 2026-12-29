@@ -161,13 +161,16 @@ body {
   transition: color var(--dur) var(--ease);
 }
 
-/* overlay scroll lock: position:fixed + negative top keeps the exact scroll
-   offset, stops the page moving behind the sheet and prevents iOS jump */
+/* overlay scroll lock: hide root overflow without moving the page; the
+   scrollbar gutter is reserved so the layout width never shifts */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.modal-open,
 body.modal-open {
-  position: fixed;
-  inset: 0 0 auto 0;
-  width: 100%;
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 ::selection {

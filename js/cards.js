@@ -275,37 +275,29 @@
   let lastTrigger = null;
   let lockedScrollY = 0;
 
-  /* Lock without jumping: fix the body in place at -scrollY, keep its width
-     and compensate the scrollbar gutter on desktop, then restore the exact
-     scroll offset with instant scrolling when the sheet closes. */
+  /* Lock without moving the page: overflow:hidden on the root keeps the
+     scroll offset untouched (scrollbar-gutter: stable avoids a width shift),
+     so the helix camera, active card and page position never change. */
   function lockScroll() {
     if (body.classList.contains('modal-open')) return;
     lockedScrollY = window.scrollY || 0;
-    const scrollbar = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-    body.style.top = `-${lockedScrollY}px`;
-    body.style.position = 'fixed';
-    body.style.left = '0';
-    body.style.right = '0';
-    body.style.width = '100%';
-    if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
     body.classList.add('modal-open');
+    document.documentElement.classList.add('modal-open');
   }
 
   function unlockScroll() {
     if (!body.classList.contains('modal-open')) return;
     body.classList.remove('modal-open');
-    body.style.top = '';
-    body.style.position = '';
-    body.style.left = '';
-    body.style.right = '';
-    body.style.width = '';
-    body.style.paddingRight = '';
+    document.documentElement.classList.remove('modal-open');
     const y = lockedScrollY;
     lockedScrollY = 0;
-    const prev = document.documentElement.style.scrollBehavior;
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.scrollTo(0, y);
-    document.documentElement.style.scrollBehavior = prev;
+    /* only correct the offset if the browser moved it while locked */
+    if (Math.abs((window.scrollY || 0) - y) > 1) {
+      const prev = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, y);
+      document.documentElement.style.scrollBehavior = prev;
+    }
   }
 
   function fillOverlay(key) {

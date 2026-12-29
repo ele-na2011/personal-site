@@ -2620,7 +2620,7 @@ function createHelix(THREE, reduceMotion, score) {
 
   function onScroll() {
     if (document.body.classList.contains('modal-open')) {
-      /* body is position:fixed behind the overlay; ignore synthetic 0 scroll */
+      /* overlay open: keep the scroll position and camera exactly where they are */
       snapActive = false;
       return;
     }
