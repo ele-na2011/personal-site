@@ -187,7 +187,6 @@ const INITIAL_HASH_ID = (() => {
 const root = document.documentElement;
 const mount = document.getElementById('spiralMount');
 const backdrop = document.getElementById('helixBackdrop');
-const toneBackdrop = document.getElementById('toneBackdrop');
 const cardsLayer = document.getElementById('helixCards');
 const helixSection = document.getElementById('helix');
 const statusEl = document.getElementById('helixStatus');
@@ -1263,13 +1262,11 @@ function createHelix(THREE, reduceMotion, score) {
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
-    alpha: true,
+    alpha: false,
     powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  /* transparent canvas: the CSS tone underlay supplies the section background
-     and the 2D visualizer can sit between that tone and the 3D helix */
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(0x2b1e33, 1);
 
   const canvas = renderer.domElement;
   canvas.className = 'helix-canvas';
@@ -1304,8 +1301,48 @@ function createHelix(THREE, reduceMotion, score) {
   pointerGlow.visible = false;
   helixGroup.add(pointerGlow);
 
-  /* Section backgrounds are painted by #toneBackdrop (CSS gradient) behind the
-     transparent WebGL canvas, so the 2D visualizer shows between them. */
+/* --- full-viewport background gradient (CSS mirrors the same values) --- */
+  const bgGeometry = new THREE.PlaneGeometry(2, 2);
+  coreGeometries.push(bgGeometry);
+  const bgUniforms = {
+    uA: { value: new THREE.Color() },
+    uB: { value: new THREE.Color() },
+    uC: { value: new THREE.Color() },
+    uRadial: { value: 0 },
+    uAspect: { value: 1 },
+  };
+  const bgMaterial = new THREE.ShaderMaterial({
+    uniforms: bgUniforms,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.9999, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uA;
+      uniform vec3 uB;
+      uniform vec3 uC;
+      uniform float uRadial;
+      uniform float uAspect;
+      varying vec2 vUv;
+      void main() {
+        vec3 linear = mix(uB, uA, vUv.y);
+        vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
+        float glow = smoothstep(0.95, 0.0, length(q));
+        vec3 radial = mix(uB, uC, glow);
+        gl_FragColor = vec4(mix(linear, radial, uRadial), 1.0);
+      }
+    `,
+  });
+  const bgMesh = new THREE.Mesh(bgGeometry, bgMaterial);
+  bgMesh.frustumCulled = false;
+  bgMesh.renderOrder = -1000;
+  scene.add(bgMesh);
 
   /* --- shared uniforms for palette ink, depth cue and culling --- */
   const shared = {
@@ -2028,6 +2065,7 @@ function createHelix(THREE, reduceMotion, score) {
   }
 
   /* --- palette + section-background runtime (same values feed CSS + WebGL) --- */
+  const clearColor = new THREE.Color();
   let lastToneKey = '';
 
   function setUniformColor(uniform, rgb) {
@@ -2105,6 +2143,15 @@ function createHelix(THREE, reduceMotion, score) {
     if (key === lastToneKey) return ink;
     lastToneKey = key;
 
+    setUniformColor(bgUniforms.uA, tone.a);
+    setUniformColor(bgUniforms.uB, tone.b);
+    setUniformColor(bgUniforms.uC, tone.c);
+    bgUniforms.uRadial.value = tone.radial;
+    bgUniforms.uAspect.value = vw / Math.max(1, vh);
+
+    clearColor.setRGB(ink.fog[0] / 255, ink.fog[1] / 255, ink.fog[2] / 255);
+    renderer.setClearColor(clearColor, 1);
+
     setUniformColor(shared.uFrontStaff, ink.staffFront);
     setUniformColor(shared.uBackStaff, ink.staffBack);
     setUniformColor(shared.uFrontNote, ink.noteFront);
@@ -2127,7 +2174,7 @@ function createHelix(THREE, reduceMotion, score) {
     root.style.setProperty('--helix-card-surface', ink.surface);
     root.style.setProperty('--helix-card-line', ink.surfaceLine);
     root.dataset.tone = ink.light ? 'light' : 'dark';
-    if (toneBackdrop) toneBackdrop.style.background = toneBackgroundCss(tone);
+    if (backdrop) backdrop.style.background = toneBackgroundCss(tone);
     return ink;
   }
 
@@ -2448,6 +2495,7 @@ function createHelix(THREE, reduceMotion, score) {
     shared.uNear.value = frontDist - 0.4;
     shared.uFar.value = frontDist + preset.RADIUS * 1.65;
     shared.uCullHalf.value = halfViewHeight + CONFIG.cullMargin + CONFIG.CARD_H;
+    bgUniforms.uAspect.value = w / Math.max(1, h);
     column.scale.y = clamp(halfViewHeight / 4.6, 1, 2.4);
 
     if (cardsLayer) {
@@ -2915,6 +2963,7 @@ function createHelix(THREE, reduceMotion, score) {
     clearWorld();
     coreGeometries.forEach((geometry) => geometry.dispose());
     sharedTextures.forEach((texture) => texture.dispose());
+    bgMaterial.dispose();
     columnMaterial.dispose();
     bracketMaterial.dispose();
     connectorMaterial.dispose();

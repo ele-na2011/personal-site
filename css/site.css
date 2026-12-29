@@ -429,32 +429,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   Background stack (lowest to highest):
-   .sky (-2) -> .tone-backdrop (-1) -> .bg-visualizer (0)
-   -> transparent helix canvas (1) -> cards/content (2-3) -> header (100)
-
-   Section tones live on the tone underlay / fallback pseudo-elements, so the
-   background music visualizer sits above every section background and below
-   the helix and all content. It never intercepts pointer events.
-   -------------------------------------------------------------------------- */
-.tone-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.bg-visualizer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
    Section cards — fallback: plain single-column sections
    -------------------------------------------------------------------------- */
 
@@ -488,17 +462,6 @@
 /* Fallback / reduced-motion: each section keeps its own palette tone from
    js/helix.js (--tone-a/b/c, data-light), as a plain single-column flow. */
 html:not(.helix-mode) .hero {
-  background: transparent;
-}
-
-/* fallback section tones paint below the visualizer (negative z layer) while
-   the section's content stays in the positioned layer above it */
-html:not(.helix-mode) .hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
   background: radial-gradient(120% 95% at 50% 50%, var(--tone-c, var(--color-night)) 0%, var(--tone-b, var(--color-night)) 100%);
 }
 
@@ -509,6 +472,7 @@ html:not(.helix-mode) .helix-cards {
 
 html:not(.helix-mode) .helix-card[data-tone] {
   position: relative;
+  z-index: 0;
   background: transparent;
 }
 
@@ -584,25 +548,11 @@ html:not(.helix-mode) .helix-card[data-light="true"] {
   color: var(--color-blush);
 }
 
-html:not(.helix-mode) .about-section,
-html:not(.helix-mode) .message-section {
-  background: transparent;
-}
-
-html:not(.helix-mode) .about-section::before,
-html:not(.helix-mode) .message-section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-html:not(.helix-mode) .about-section::before {
+html:not(.helix-mode) .about-section {
   background: linear-gradient(180deg, var(--tone-a, var(--color-mauve)) 0%, var(--tone-b, var(--color-lilac)) 100%);
 }
 
-html:not(.helix-mode) .message-section::before {
+html:not(.helix-mode) .message-section {
   background: linear-gradient(180deg, var(--tone-a, var(--color-blush)) 0%, var(--tone-b, var(--color-coral)) 100%);
 }
 
