@@ -666,11 +666,11 @@
   }
 
   function captionFor(reveal, waiting) {
-    if (waiting) return 'tuning the twilight\u2026';
+    if (waiting) return 'the silence after the string breaks\u2026';
     if (reveal < 0.16) return 'the sky settles into dusk';
     if (reveal < 0.42) return 'snow gathers on the ridge';
-    if (reveal < 0.74) return 'the staff rises through the peaks';
-    return 'tuning the twilight\u2026';
+    if (reveal < 0.74) return 'the moon rises through the peaks';
+    return 'the silence after the string breaks\u2026';
   }
 
   /* ---- finishing -------------------------------------------------------- */
