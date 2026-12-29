@@ -54,6 +54,9 @@
 
   const BAR_SLOTS = 10;
   const PRE_LEAD = 0.032;     // brief sparkle before each cell settles
+  /* bottom 22% of the grid is a reserved message zone: no ASCII is drawn there
+     (the CSS .preloader::after band fades the night tone in at its top edge) */
+  const MESSAGE_BAND_TOP = 0.78;
 
   const start = performance.now();
   let finished = false;
@@ -157,6 +160,7 @@
   /* ---- grid + scene ----------------------------------------------------- */
   let cols = 0;
   let rows = 0;
+  let messageTopRow = 0;
   let charW = 8;
   let rowH = 14;
   let fontSize = 12;
@@ -194,6 +198,7 @@
     rowH = fontSize * 1.08;
     cols = Math.max(20, Math.ceil(w / charW));
     rows = Math.max(14, Math.ceil(h / rowH));
+    messageTopRow = Math.floor(rows * MESSAGE_BAND_TOP);
     dpr = Math.min(phone ? 1.5 : 2, window.devicePixelRatio || 1);
     return { w, h };
   }
@@ -224,6 +229,7 @@
 
     function put(c, r, ch, color, time, opts) {
       if (c < 0 || c >= cols || r < 0 || r >= rows) return;
+      if (r >= messageTopRow) return; // reserved message zone: keep it empty
       const key = r * cols + c;
       const overwrite = !opts || opts.overwrite !== false;
       if (!overwrite && map.has(key)) return;
@@ -590,7 +596,7 @@
     const tSec = now * 0.001;
     for (let i = 0; i < stars.length; i += 1) {
       const s = stars[i];
-      if (s.t > reveal) continue;
+      if (s.t > reveal || s.r >= messageTopRow) continue;
       const wave = 0.5 + 0.5 * Math.sin(tSec * 2.3 + s.phase);
       if (wave < 0.32) continue;
       fxCtx.globalAlpha = 0.25 + wave * 0.72;
@@ -610,7 +616,7 @@
         const sway = Math.sin(reveal * 34 + p.wave) * 1.6 + p.delay * 2;
         const col = Math.round((p.xFrac + p.drift * lt) * cols + sway);
         const r = Math.max(0, Math.min(rows - 1, Math.round(row)));
-        if (col < 0 || col >= cols) continue;
+        if (col < 0 || col >= cols || r >= messageTopRow) continue;
         fxCtx.globalAlpha = Math.sin(Math.min(1, lt) * Math.PI) * 0.9;
         fxCtx.fillStyle = palette.colors[p.color] || palette.colors[C_CORAL];
         fxCtx.fillText(p.glyph, col * charW + charW * 0.5, r * rowH + rowH * 0.54);
