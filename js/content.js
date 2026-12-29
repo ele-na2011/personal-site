@@ -66,10 +66,10 @@ window.siteContent = {
   /* The very first card in the helix: a short hello to the Projects area. */
   projectsIntro: {
     id: 'intro',
-    kicker: "what i'm working on",
-    title: "what i'm making",
+    kicker: "what i'm up to",
+    title: "stuff i'm working on",
     year: 'onwards!',
-    teaser: "what i'm working on, what i've made, and what's next",
+    teaser: "what i'm dedicating my time to",
     preview:
       "a collection of things & stories i've been working on - some for hackathons, some for school, personal endeavors, and a few just because i couldn't stop thinking about them.",
     hint: 'click a card to read its story',
@@ -118,7 +118,8 @@ window.siteContent = {
   teaser: 'a few ideas brought to life under a time limit',
   preview:
     'from computer vision to collaborative worlds and climate projects, a collection of things i have built at hackathons.',
-  sections: [
+  image: 'images/inkless.png',
+    sections: [
     {
       heading: 'inkless | hack the valley 11',
       html:
@@ -158,7 +159,8 @@ window.siteContent = {
   teaser: 'building things simply because i wanted to',
   preview:
     'a collection of personal projects developed through hack club programs, from a fantasy-inspired operating system to a cozy study dashboard.',
-  sections: [
+  image: 'images/mythicalOS.png',
+    sections: [
     {
       heading: 'mythicalOS | stardance',
       html:
@@ -300,7 +302,37 @@ window.siteContent = {
   ],
   links: [],
 },
-
+{
+  id: 'miscellaneous',
+  title: 'miscellaneous',
+  year: 'ongoing',
+  teaser: 'my chudlife crisis and my ongoing efforts to be less of a chud',
+  preview:
+    'everything that didnt fit into the other scores and a tiny bit more',
+  sections: [
+    {
+      heading: 'the chudlife crisis',
+      html:
+        'at some point, i came to the rather unfortunate realization that being good at the things i already knew how to do was not quite the same as actually improving. i had gotten a little too comfortable with what came naturally to me, and there were plenty of things i wanted to learn but had never gotten around to trying. naturally, i decided the most reasonable response was to start an ongoing campaign of self-improvement. whether this is character development or a very elaborate way of creating more problems for myself remains to be seen.',
+    },
+    {
+      heading: 'ap physics 1 | academic character development',
+      html:
+        'for most of my academic life, understanding new concepts has come fairly easily to me. while convenient, this also meant i never really had to figure out how to study properly. so, in a questionable attempt to fix that, i decided to self-study ap physics 1, with the exam coming up in may. between teaching myself unfamiliar concepts, working through problems that do not immediately make sense, and learning to stay consistent without a teacher keeping me on track, i am slowly discovering that knowing how to learn is a skill in itself. perhaps signing up for an entire ap exam was a slightly dramatic place to start, but here we are.',
+    },
+    {
+      heading: 'makeup | another skill issue',
+      html:
+        'somewhere in the middle of all this, i also decided it was time to properly learn how to do my makeup. what looked relatively simple turned out to involve an unreasonable amount of trial and error, from figuring out which techniques actually work for my features to learning that watching a tutorial and successfully recreating it are two very different things. it has been a surprisingly fun way to experiment with something creative, even if the occasional attempt suggests i still have a fair bit to learn.',
+    },
+    {
+      heading: 'the side quests continue',
+      html:
+        'the more things i try, the more i realize how much there is that i still do not know. which is mildly inconvenient, considering the original goal was to become better at things, not discover an endless supply of new things to be bad at. still, i have come to appreciate the process of starting from scratch and slowly figuring things out. this is probably going to remain a rather unorganized collection of interests, experiments, and attempts at personal improvement. hopefully, future me will have something to show for it.',
+    },
+  ],
+  links: [],
+},
   ],
 
   /* ------------------------------------------------------------------------
