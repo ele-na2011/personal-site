@@ -37,6 +37,17 @@ window.siteContent = {
     volume: 0.55,
     fadeMs: 1000,
   },
+  /* About Me scramble/decode: one-shot on scroll into view; charset includes
+     letters, digits, symbols and music glyphs. durationMs is per visual line
+     sweep, lineStaggerMs offsets each wrapped line. */
+  aboutScramble: {
+    enabled: true,
+    durationMs: 1150,
+    lineStaggerMs: 90,
+    tickMs: 55,
+    idleDelayMs: 160,
+    charset: 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&@*+♪♫♩♭♯',
+  },
   /* hero split-flap name: editable names, holds, and where the one-shot
      sequence settles. replayOnHover enables hover/tap replay (off). */
   heroName: {

@@ -718,6 +718,47 @@ html.helix-mode .message-section {
   color: var(--link);
 }
 
+/* scramble/decode layers: the sizer holds the final block size, the animated
+   aria-hidden copy sits over it; real text lives in the visually hidden span */
+.about-scramble__visual {
+  position: relative;
+  display: block;
+}
+
+.about-scramble__sizer,
+.about-scramble__fx {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.about-scramble__fx {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.about-scramble.is-decoding .about-scramble__sizer {
+  visibility: hidden;
+}
+
+.about-scramble.is-decoding .about-scramble__fx {
+  visibility: visible;
+}
+
+.about-scramble__word {
+  color: #7c5a7e;
+}
+
+.about-scramble__word:nth-child(3n + 1) {
+  color: #92719a;
+}
+
+.about-scramble .about-scramble__word.is-resolved {
+  color: var(--text);
+}
+
 /* the message section ends right below the footer links: no viewport-height
    blank area below the page */
 .message-section {
