@@ -99,8 +99,7 @@ window.siteContent = {
         },
         {
           heading: 'little milestones',
-          html:
-            '07/30/2026 - assembled our executive team\n08/01/2026 - held our first full executive meeting\ngrew our publication to over 60 readers\nsecured an upcoming feature in halton news\nbegan preparing for a booth at a fellow nonprofit’s gala',
+          html: 'featured on halton news, hit over 200 followers on instagram, made a website, etc.'
         },
         {
           heading: 'behind the scenes',
@@ -261,11 +260,13 @@ window.siteContent = {
       html:
         'one of the most rewarding parts of robotics has been introducing younger students to engineering. through our outreach initiatives, we visit local elementary schools to run programs spanning four to six weeks, teaching groups of around 20–25 students once a week. each program focuses on a particular area of STEM, giving students the opportunity to explore technical concepts through hands-on activities.',
     },
+    
     {
-      heading: 'learning by doing',
-      html:
-        'our two most recent programs have focused on arduino, introducing students to the fundamentals of electronics and programming. working with younger students has taught me how important it is to explain complex ideas in a way that feels approachable, especially when someone is encountering them for the first time. it has also given me a greater appreciation for the patience and creativity involved in teaching.',
-    },
+  heading: 'frc 1360 | a different kind of robotics',
+  html:
+    'although i have some experience with competitive robotics through vex, joining frc team 1360 has been a new experience altogether. as a rookie on the build and design team, i have been getting familiar with a different set of technical skills, design processes, and approaches to collaboration. one of my favourite parts so far has been meeting people from different schools around the area, each bringing their own experiences and perspectives to the team. it has been refreshing to work alongside people i might not have met otherwise, especially while learning something new together. between adjusting to a different style of robotics and getting to know everyone, there has been plenty to look forward to, and i am excited to see what the upcoming season brings.',
+},
+
     {
       heading: 'what i took away',
       html:
@@ -309,7 +310,8 @@ window.siteContent = {
   teaser: 'my chudlife crisis and my ongoing efforts to be less of a chud',
   preview:
     'everything that didnt fit into the other scores and a tiny bit more',
-  sections: [
+  image: 'images/rando picture.jpg',
+    sections: [
     {
       heading: 'the chudlife crisis',
       html:
