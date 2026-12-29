@@ -553,7 +553,7 @@ html:not(.helix-mode) .about-section {
 }
 
 html:not(.helix-mode) .message-section {
-  background: linear-gradient(180deg, var(--tone-a, var(--color-blush)) 0%, var(--tone-b, var(--color-coral)) 100%);
+  background: linear-gradient(180deg, var(--tone-a, var(--color-blush)) 0%, #efc3b8 100%);
 }
 
 html.helix-mode .about-section,
@@ -602,7 +602,8 @@ html.helix-mode .message-section {
 .message-section {
   min-height: 0;
   align-items: flex-start;
-  padding-bottom: calc(clamp(2rem, 5vh, 3.5rem) + var(--safe-bottom));
+  padding-top: calc(clamp(2.75rem, 6vh, 4rem) + var(--safe-top));
+  padding-bottom: calc(clamp(1.75rem, 4vh, 2.75rem) + var(--safe-bottom));
 }
 
 .message-section__inner {
@@ -631,7 +632,7 @@ html.helix-mode .message-section {
 
 .message-section__prompt {
   max-width: 42ch;
-  margin: 0 auto clamp(var(--space-5), 6vh, var(--space-7));
+  margin: 0 auto clamp(var(--space-4), 4vh, var(--space-5));
   color: var(--text);
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 1.7vw, 1.3rem);
@@ -645,8 +646,8 @@ html.helix-mode .message-section {
 }
 
 .contact-resume {
-  margin-top: var(--space-8);
-  padding-top: var(--space-6);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--line);
 }
 
@@ -1589,19 +1590,20 @@ html.helix-mode .helix-card--entry.is-front:hover {
   margin-top: var(--space-5);
 }
 
-/* the board itself: deep plum, dot grid, rounded, inset shadow */
+/* flat matte board with a fixed, comfortable height for the slideshow */
 .guestbook-board {
   position: relative;
-  padding: clamp(var(--space-4), 2vw, var(--space-6));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: clamp(20rem, 62vh, 35rem);
+  max-height: 35rem;
+  min-height: 0;
+  padding: clamp(var(--space-4), 2vw, var(--space-5));
   border: 1px solid rgba(43, 30, 51, 0.55);
-  border-radius: 18px;
-  background-color: #3a2a44;
-  background-image:
-    radial-gradient(rgba(247, 213, 208, 0.14) 1px, transparent 1.4px),
-    radial-gradient(120% 90% at 10% 0%, rgba(154, 122, 148, 0.45) 0%, transparent 60%),
-    radial-gradient(110% 90% at 96% 100%, rgba(217, 136, 128, 0.28) 0%, transparent 62%);
-  background-size: 20px 20px, auto, auto;
-  box-shadow: inset 0 1px 0 rgba(247, 213, 208, 0.12), 0 22px 44px -22px rgba(43, 30, 51, 0.55);
+  border-radius: 6px;
+  background-color: #42314b;
+  box-shadow: 0 2px 6px rgba(15, 9, 20, 0.22);
   color: var(--color-blush);
 }
 
@@ -1610,7 +1612,7 @@ html.helix-mode .helix-card--entry.is-front:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .guestbook-board__title {
@@ -1633,94 +1635,149 @@ html.helix-mode .helix-card--entry.is-front:hover {
   content: "";
   width: 9px;
   height: 9px;
+  border: 1px solid rgba(43, 30, 51, 0.55);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--color-blush), var(--color-coral) 60%, #7a3d40);
-  box-shadow: 0 2px 4px rgba(15, 9, 20, 0.45);
+  background: var(--color-coral);
 }
 
-/* scattered masonry: rotated notes flow down two/three columns, spaced apart */
+.guestbook-board__pins::after {
+  background: var(--color-lilac);
+}
+
+/* slideshow stage: one note at a time, next note peeking on the right */
 .guestbook-messages {
-  display: block;
-  columns: 2 10.5rem;
-  column-gap: clamp(1rem, 2vw, 1.5rem);
-  padding: 0.65rem 0.45rem 0.4rem;
+  --slide-gap: 1rem;
+
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .guestbook-messages:focus-visible {
   outline: 2px solid var(--color-blush);
   outline-offset: 3px;
-  border-radius: 10px;
+  border-radius: 4px;
+}
+
+.guestbook-slide {
+  position: absolute;
+  top: 0.7rem;
+  bottom: 0.35rem;
+  left: 0.55rem;
+  width: calc(100% - 2.8rem);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(calc(-100% - var(--slide-gap)), 0, 0);
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 400ms ease-out;
+}
+
+.guestbook-slide.is-current {
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.guestbook-slide.is-next {
+  z-index: 2;
+  opacity: 1;
+  transform: translate3d(calc(100% + var(--slide-gap)), 0, 0);
+}
+
+.guestbook-slide.is-prev {
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(calc(-100% - var(--slide-gap)), 0, 0);
+}
+
+.guestbook-slide.is-left {
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(calc(-100% - var(--slide-gap)), 0, 0);
+  transition: none;
+}
+
+.guestbook-slide.is-parked {
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(calc(100% + var(--slide-gap)), 0, 0);
+  transition: none;
 }
 
 .guestbook-note {
   --note-ink: #2b1e33;
-  --note-muted: #5b435a;
+  --note-muted: #4a3648;
   --note-rot: 0deg;
 
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  margin: 0 0 clamp(1.2rem, 2.4vw, 1.7rem);
-  padding: 1.1rem 1rem 0.85rem;
-  break-inside: avoid;
-  border-radius: 3px 3px 11px 3px;
+  gap: 0.35rem;
+  height: 100%;
+  margin: 0;
+  padding: 1.1rem 1rem 0.9rem;
+  border: 1px solid rgba(43, 30, 51, 0.24);
+  border-radius: 3px 3px 8px 3px;
   color: var(--note-ink);
   text-align: left;
   transform: rotate(var(--note-rot));
   transform-origin: 50% 20%;
-  box-shadow: 0 1px 1px rgba(15, 9, 20, 0.22), 0 12px 20px -9px rgba(15, 9, 20, 0.5);
-  transition: transform var(--dur) var(--ease);
+  box-shadow: 0 2px 5px rgba(15, 9, 20, 0.2);
+  transition: transform 200ms ease;
 }
 
 /* little strip of tape holding each note to the board */
 .guestbook-note::before {
   content: "";
   position: absolute;
-  top: -0.5rem;
+  top: -0.45rem;
   left: 50%;
   width: 3.1rem;
-  height: 0.95rem;
-  background: rgba(247, 213, 208, 0.58);
+  height: 0.9rem;
+  background: rgba(247, 213, 208, 0.62);
   border-right: 1px dashed rgba(43, 30, 51, 0.18);
   border-left: 1px dashed rgba(43, 30, 51, 0.18);
-  box-shadow: 0 1px 2px rgba(15, 9, 20, 0.2);
   transform: translateX(-50%) rotate(-2deg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .guestbook-note:hover {
-    z-index: 1;
-    transform: rotate(0deg) translateY(-2px);
-    box-shadow: 0 2px 2px rgba(15, 9, 20, 0.24), 0 18px 26px -10px rgba(15, 9, 20, 0.55);
+    transform: rotate(0deg) translateY(-1px);
+    box-shadow: 0 2px 6px rgba(15, 9, 20, 0.22);
   }
 }
 
 .guestbook-note--blush {
-  background: linear-gradient(180deg, #fbe2dd 0%, #f7d5d0 100%);
+  background: #f7d5d0;
 }
 
 .guestbook-note--lilac {
-  background: linear-gradient(180deg, #ede0ea 0%, #e6d6e2 100%);
+  background: #e6d6e2;
 }
 
 .guestbook-note--mauve {
-  background: linear-gradient(180deg, #e1cbd9 0%, #d9c0d3 100%);
+  background: #d9c0d3;
 }
 
 .guestbook-note--coral {
-  background: linear-gradient(180deg, #f7c5ba 0%, #f2b6a8 100%);
+  background: #f2b6a8;
 }
 
 .guestbook-note__mark {
   position: absolute;
-  top: 0.4rem;
-  right: 0.6rem;
-  color: rgba(43, 30, 51, 0.3);
+  top: 0.45rem;
+  right: 0.65rem;
+  color: rgba(43, 30, 51, 0.42);
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1;
   pointer-events: none;
+  transform: rotate(8deg);
 }
 
 .guestbook-note__name {
@@ -1735,7 +1792,11 @@ html.helix-mode .helix-card--entry.is-front:hover {
 }
 
 .guestbook-note__body {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--note-ink);
   font-size: clamp(1rem, 0.95rem + 0.2vw, 1.05rem);
   line-height: 1.45;
@@ -1744,7 +1805,8 @@ html.helix-mode .helix-card--entry.is-front:hover {
 }
 
 .guestbook-note time {
-  margin-top: 0.1rem;
+  margin-top: auto;
+  padding-top: 0.2rem;
   color: var(--note-muted);
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -1753,44 +1815,121 @@ html.helix-mode .helix-card--entry.is-front:hover {
 
 .guestbook-empty {
   margin: 0;
-  padding: 1.8rem 0.5rem;
-  color: var(--color-lilac);
+  padding: 2rem 0.75rem;
+  color: var(--color-blush);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-style: italic;
   text-align: center;
 }
 
-.guestbook-empty--more {
-  padding: 0.4rem 0.5rem 0.2rem;
+.guestbook-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding-top: 0.2rem;
+}
+
+.guestbook-controls[hidden] {
+  display: none;
+}
+
+.guestbook-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(247, 213, 208, 0.45);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-blush);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.guestbook-nav:hover:not(:disabled) {
+  background: var(--color-blush);
+  color: var(--color-night);
+}
+
+.guestbook-nav:focus-visible {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 2px;
+}
+
+.guestbook-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.guestbook-controls__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.guestbook-counter {
+  color: var(--color-blush);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-style: normal;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
 }
 
-/* a freshly posted note drops in from above and bounces to rest */
-.guestbook-note--new {
-  z-index: 2;
-  animation: note-drop 900ms cubic-bezier(0.22, 0.9, 0.3, 1.12) both;
+.guestbook-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 13rem;
 }
 
-@keyframes note-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-150px) rotate(calc(var(--note-rot) - 9deg)) scale(1.08);
-  }
-  55% {
-    opacity: 1;
-    transform: translateY(12px) rotate(var(--note-rot)) scale(0.97);
-  }
-  75% {
-    transform: translateY(-6px) rotate(var(--note-rot)) scale(1.015);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotate(var(--note-rot)) scale(1);
-  }
+.guestbook-dots[hidden] {
+  display: none;
+}
+
+.guestbook-dot {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.guestbook-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: rgba(247, 213, 208, 0.35);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.guestbook-dot.is-active::after {
+  background: var(--color-blush);
+  transform: scale(1.25);
+}
+
+.guestbook-dot:focus-visible {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 1px;
+  border-radius: 50%;
 }
 
 /* --- the compose area is itself a (blush) sticky note --- */
@@ -1813,25 +1952,23 @@ html.helix-mode .helix-card--entry.is-front:hover {
   display: grid;
   gap: var(--space-3);
   padding: clamp(1.25rem, 2.6vw, 1.7rem) clamp(1.1rem, 2.4vw, 1.5rem) clamp(1.15rem, 2.2vw, 1.45rem);
-  border-radius: 4px 4px 16px 4px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 32%),
-    linear-gradient(180deg, #fbe3de 0%, #f7d5d0 100%);
+  border: 1px solid rgba(43, 30, 51, 0.24);
+  border-radius: 4px 4px 10px 4px;
+  background: #f7d5d0;
   color: var(--color-night);
-  box-shadow: 0 1px 1px rgba(15, 9, 20, 0.2), 0 20px 32px -14px rgba(43, 30, 51, 0.52);
+  box-shadow: 0 2px 5px rgba(15, 9, 20, 0.18);
 }
 
 .guestbook-form::before {
   content: "";
   position: absolute;
-  top: -0.55rem;
+  top: -0.5rem;
   left: 50%;
   width: 3.6rem;
-  height: 1.05rem;
-  background: rgba(255, 255, 255, 0.5);
+  height: 1rem;
+  background: rgba(201, 179, 195, 0.72);
   border-right: 1px dashed rgba(43, 30, 51, 0.16);
   border-left: 1px dashed rgba(43, 30, 51, 0.16);
-  box-shadow: 0 1px 2px rgba(15, 9, 20, 0.18);
   transform: translateX(-50%) rotate(-1.5deg);
 }
 
@@ -1959,14 +2096,13 @@ html.helix-mode .helix-card--entry.is-front:hover {
 .guestbook-submit {
   width: 100%;
   min-height: 46px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-night);
   color: var(--color-blush);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow: 0 10px 18px -10px rgba(15, 9, 20, 0.6);
 }
 
 .guestbook-submit:hover {
@@ -1997,6 +2133,12 @@ html.helix-mode .helix-card--entry.is-front:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .guestbook-board {
+    max-width: 40rem;
+    height: clamp(19rem, 54vh, 28rem);
+    margin: 0 auto;
+  }
+
   .guestbook-compose {
     position: static;
     width: 100%;
@@ -2016,9 +2158,9 @@ html.helix-mode .helix-card--entry.is-front:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding-top: var(--space-5);
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--line);
   color: var(--text-muted);
   font-size: clamp(1rem, 0.96rem + 0.15vw, 1.05rem);
@@ -2347,11 +2489,15 @@ html.helix-mode .helix-card__scroll {
     height: 4.75rem;
   }
 
-  /* sticky-note board: single column, gentle +-2 degree rotation */
-  .guestbook-messages {
-    columns: 1;
-    column-gap: 0;
-    padding: 0.65rem 0.2rem 0.4rem;
+  /* sticky-note slideshow: compact height on phones, one note at a time */
+  .guestbook-board {
+    height: clamp(17.5rem, 46vh, 24rem);
+    padding: var(--space-4);
+  }
+
+  .guestbook-slide {
+    left: 0.45rem;
+    width: calc(100% - 0.9rem);
   }
 
   .guestbook-note {
@@ -2360,14 +2506,6 @@ html.helix-mode .helix-card__scroll {
 
   .guestbook-compose {
     transform: rotate(0.5deg);
-  }
-
-  .guestbook-board {
-    box-shadow: inset 0 1px 0 rgba(247, 213, 208, 0.12), 0 10px 24px -16px rgba(43, 30, 51, 0.55);
-  }
-
-  .guestbook-form {
-    box-shadow: 0 1px 1px rgba(15, 9, 20, 0.16), 0 12px 22px -14px rgba(43, 30, 51, 0.45);
   }
 
   .field label {
@@ -2522,7 +2660,18 @@ html.helix-mode .helix-card__scroll {
     transition: none;
   }
 
-  .guestbook-note--new,
+  .guestbook-slide {
+    transition: opacity 140ms ease;
+  }
+
+  .guestbook-slide.is-next,
+  .guestbook-slide.is-prev,
+  .guestbook-slide.is-left,
+  .guestbook-slide.is-parked {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+
   .guestbook-form.is-posted {
     animation: none;
   }

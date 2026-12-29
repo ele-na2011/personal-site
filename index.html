@@ -190,9 +190,22 @@
                 <h3 class="guestbook-board__title" id="guestbook-title">notes on the board</h3>
                 <span class="guestbook-board__pins" aria-hidden="true"></span>
               </div>
-              <div id="guestbookMessages" class="guestbook-messages" role="region" aria-label="Guestbook notes" aria-live="polite" tabindex="0">
+              <div id="guestbookMessages" class="guestbook-messages" role="region" aria-roledescription="carousel" aria-label="Guestbook notes" tabindex="0">
                 <p class="guestbook-empty">loading messages...</p>
               </div>
+              <div class="guestbook-controls" id="guestbookControls" hidden>
+                <button class="guestbook-nav" type="button" data-guestbook-prev aria-label="previous note">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="guestbook-controls__center">
+                  <span class="guestbook-counter" data-guestbook-counter aria-hidden="true">0 / 0</span>
+                  <div class="guestbook-dots" data-guestbook-dots hidden></div>
+                </div>
+                <button class="guestbook-nav" type="button" data-guestbook-next aria-label="next note">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <p class="visually-hidden" id="guestbookLive" aria-live="polite" aria-atomic="true"></p>
             </div>
 
             <div class="guestbook-compose">
