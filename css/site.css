@@ -548,6 +548,14 @@ html.helix-mode .message-section {
   color: var(--link);
 }
 
+/* the message section ends right below the footer links: no viewport-height
+   blank area below the page */
+.message-section {
+  min-height: 0;
+  align-items: flex-start;
+  padding-bottom: calc(clamp(2rem, 5vh, 3.5rem) + var(--safe-bottom));
+}
+
 .message-section__inner {
   width: 100%;
   max-width: 68rem;

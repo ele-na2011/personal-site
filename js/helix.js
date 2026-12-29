@@ -542,24 +542,26 @@ function makePointerGlowTexture(THREE) {
   return texture;
 }
 
-function makeNoteTexture(THREE, spec) {
+function makeNoteTexture(THREE, spec, maxAnisotropy) {
   const kind = spec.kind;
   const accidental = spec.accidental || '';
   const ledgers = spec.ledgers || 0;
-  const SIZE = 256;
+  /* design space stays 256x256 square; the canvas is 4x supersampled and then
+     cropped to the glyph's real bounds so its plane keeps the intrinsic aspect */
+  const DESIGN = 1024;
+  const LOGICAL = 256;
   const canvas = document.createElement('canvas');
-  canvas.width = SIZE;
-  canvas.height = SIZE;
+  canvas.width = DESIGN;
+  canvas.height = DESIGN;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.scale(DESIGN / LOGICAL, DESIGN / LOGICAL);
+  ctx.clearRect(0, 0, LOGICAL, LOGICAL);
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#ffffff';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
-  ctx.shadowBlur = 10;
 
   const head = (x, y, rx, ry, open) => {
     ctx.save();
@@ -605,15 +607,47 @@ function makeNoteTexture(THREE, spec) {
     ctx.restore();
   };
 
+  /* vector accidentals (sharp / flat / natural) so proportions never depend
+     on a system music font; each sits left of its note head at the same staff
+     step as the note, so it follows the right pitch position. */
   const accidentalMark = (x, y) => {
     if (!accidental) return;
     ctx.save();
-    ctx.shadowBlur = 0;
-    ctx.font = '78px "Segoe UI Symbol", "Noto Music", "Apple Symbols", serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const glyph = accidental === 'flat' ? '\u266D' : accidental === 'natural' ? '\u266E' : '\u266F';
-    ctx.fillText(glyph, x, y);
+    const h = 78;
+    if (accidental === 'flat') {
+      ctx.fillRect(x - 14, y - h / 2, 7, h);
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y - 2);
+      ctx.bezierCurveTo(x + 8, y - 20, x + 28, y - 8, x + 24, y + 10);
+      ctx.bezierCurveTo(x + 20, y + 26, x + 2, y + 36, x - 12, y + 40);
+      ctx.bezierCurveTo(x + 4, y + 26, x + 10, y + 10, x - 7, y + 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (accidental === 'natural') {
+      ctx.fillRect(x - 15, y - h / 2, 6, h);
+      ctx.fillRect(x + 9, y - h / 2, 6, h);
+      for (const barY of [-14, 8]) {
+        ctx.beginPath();
+        ctx.moveTo(x - 19, y + barY);
+        ctx.lineTo(x + 19, y + barY - 7);
+        ctx.lineTo(x + 19, y + barY - 1);
+        ctx.lineTo(x - 19, y + barY + 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      ctx.fillRect(x - 13, y - h / 2, 6, h);
+      ctx.fillRect(x + 7, y - h / 2, 6, h);
+      for (const barY of [-14, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(x - 21, y + barY + 7);
+        ctx.lineTo(x + 21, y + barY - 7);
+        ctx.lineTo(x + 21, y + barY - 1);
+        ctx.lineTo(x - 21, y + barY + 13);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
     ctx.restore();
   };
 
@@ -705,27 +739,73 @@ function makeNoteTexture(THREE, spec) {
     single(false, false);
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
+  /* crop to the drawn glyph's real alpha bounds (intrinsic aspect ratio) */
+  const pixels = ctx.getImageData(0, 0, DESIGN, DESIGN).data;
+  let minX = DESIGN;
+  let minY = DESIGN;
+  let maxX = -1;
+  let maxY = -1;
+  for (let py = 0; py < DESIGN; py += 2) {
+    for (let px = 0; px < DESIGN; px += 2) {
+      if (pixels[(py * DESIGN + px) * 4 + 3] > 8) {
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const pad = 4;
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(DESIGN, maxX + pad + 2);
+  maxY = Math.min(DESIGN, maxY + pad + 2);
+  const cropW = maxX - minX;
+  const cropH = maxY - minY;
+  const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+  const out = document.createElement('canvas');
+  out.width = Math.max(2, Math.round((cropW / DESIGN) * LOGICAL * dpr));
+  out.height = Math.max(2, Math.round((cropH / DESIGN) * LOGICAL * dpr));
+  const outCtx = out.getContext('2d');
+  if (!outCtx) return null;
+  outCtx.imageSmoothingEnabled = true;
+  outCtx.imageSmoothingQuality = 'high';
+  outCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, out.width, out.height);
+
+  const texture = new THREE.CanvasTexture(out);
   texture.colorSpace = THREE.NoColorSpace;
-  texture.minFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false;
-  return texture;
+  texture.generateMipmaps = true;
+  texture.anisotropy = Math.min(16, maxAnisotropy || 1);
+  return {
+    texture,
+    /* plane size as fractions of the old 256x256 design box, so on-screen
+       glyph sizes stay the same while the aspect ratio is now exact */
+    widthFrac: (cropW / DESIGN) * (LOGICAL / 256),
+    heightFrac: (cropH / DESIGN) * (LOGICAL / 256),
+    aspect: cropW / cropH,
+  };
 }
 
 /* Long strip drawn like a real score: five staff lines, bar lines and clefs,
    with a faint paper body. Tinted by the ribbon shader so it lives in the
    palette and depth-fades with the rest of the helix. */
 function makeRibbonTexture(THREE, maxAnisotropy, keySharps = 0) {
-  const W = 2048;
+  /* exact world-space aspect: the strip is ribbonTileLength x (2 * ribbonHalf)
+     world units, so canvas W/H matches it and glyphs are never stretched */
   const H = 256;
+  const pxPerWorld = H / (CONFIG.ribbonHalf * 2);
+  const W = Math.round(CONFIG.ribbonTileLength * pxPerWorld);
+  const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(dpr, dpr);
 
-  const pxPerWorld = H / (CONFIG.ribbonHalf * 2);
   const mid = H / 2;
   const ink = (alpha) => `rgba(255, 255, 255, ${alpha})`;
 
@@ -775,7 +855,7 @@ function makeRibbonTexture(THREE, maxAnisotropy, keySharps = 0) {
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.anisotropy = Math.min(8, maxAnisotropy || 1);
+  texture.anisotropy = Math.min(16, maxAnisotropy || 1);
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = true;
@@ -1759,10 +1839,14 @@ function createHelix(THREE, reduceMotion, score) {
   const noteDummy = new THREE.Object3D();
   noteDummy.rotation.order = 'YZX';
   noteGroups.forEach((group) => {
-    const texture = makeNoteTexture(THREE, group[0]);
-    if (!texture) return;
-    worldTextures.push(texture);
-    const geometry = new THREE.PlaneGeometry(CONFIG.noteSize, CONFIG.noteSize);
+    const glyph = makeNoteTexture(THREE, group[0], renderer.capabilities.getMaxAnisotropy());
+    if (!glyph) return;
+    worldTextures.push(glyph.texture);
+    /* width and height follow the glyph's own intrinsic aspect ratio */
+    const geometry = new THREE.PlaneGeometry(
+      CONFIG.noteSize * glyph.widthFrac,
+      CONFIG.noteSize * glyph.heightFrac
+    );
     worldGeometries.push(geometry);
     const ts = new Float32Array(group.length);
     const alphas = new Float32Array(group.length);
@@ -1797,7 +1881,7 @@ function createHelix(THREE, reduceMotion, score) {
         uLift: shared.uLift,
         uLiftMotion: shared.uLiftMotion,
         uGlow: shared.uGlow,
-        map: { value: texture },
+        map: { value: glyph.texture },
       },
       vertexShader: noteVertex,
       fragmentShader: noteFragment,
