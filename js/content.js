@@ -39,7 +39,7 @@ window.siteContent = {
     year: 'onwards!',
     teaser: "what i'm working on, what i've made, and what's next",
     preview:
-      "a collection of things i've been working on — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
+      "a collection of things & stories i've been working on — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
     hint: 'click a card to read its story',
   },
 
@@ -52,7 +52,8 @@ window.siteContent = {
       teaser: 'making opportunities more accessible to canadian youth',
       preview:
         'a youth-led nonprofit magazine and network connecting canadian students with opportunities, resources, and each other.',
-      sections: [
+      image: 'images/sidequestlogo.png',
+        sections: [
         {
           heading: 'where it started',
           html:
@@ -84,7 +85,8 @@ window.siteContent = {
       teaser: 'a drawing tablet, minus the tablet',
       preview:
         'a computer vision-based drawing app that turns an LED and a camera into a way to write on almost any surface.',
-      sections: [
+      image: 'images/inkless.png',
+        sections: [
         {
           heading: 'where it started',
           html:
@@ -109,7 +111,8 @@ window.siteContent = {
       teaser: 'a little town built around a perfect day',
       preview:
         'a collaborative online town where everyone can contribute a little something to someone else’s perfect day.',
-      sections: [
+      image: 'images/daydreamvillage.png',
+        sections: [
         {
           heading: 'the idea',
           html:
@@ -133,7 +136,8 @@ window.siteContent = {
       teaser: 'a little magic for your desktop',
       preview:
         'a mythical-themed web operating system inspired by childhood imagination, complete with a desktop, taskbar, and apps.',
-      sections: [
+      image: 'images/mythicalOS.png',
+        sections: [
         {
           heading: 'a childhood daydream',
           html:
@@ -157,6 +161,7 @@ window.siteContent = {
       teaser: 'giving forgotten spaces a second chance',
       preview:
         'an interactive map for identifying unused spaces and exploring how they could become community climate projects.',
+      image: "images/urbanforest.png",
       sections: [
         {
           heading: 'where it started',
@@ -186,7 +191,8 @@ window.siteContent = {
       teaser: 'a more thoughtful space for studying',
       preview:
         'a study dashboard bringing together shared to-do lists, a pomodoro timer, keyboard sounds, and ambient rain.',
-      sections: [
+      image: 'images/noschool.png',
+        sections: [
         {
           heading: 'the idea',
           html:
@@ -200,77 +206,119 @@ window.siteContent = {
     },
 
     {
-      id: 'deca',
-      title: 'woss deca',
-      year: '2026-2027',
-      teaser: 'sharing what i’ve learned through competition',
-      preview:
-        'teaching around 30 students each week about business, marketing, and the art of presenting an idea.',
-      sections: [
-        {
-          heading: 'a different side of deca',
-          html:
-            'after competing in two very different events, i developed a habit of reflecting on every presentation and exam: what went well, what could have been stronger, and what i would approach differently next time. through woss deca, i have had the opportunity to turn those reflections into lessons for other students. every wednesday, i teach marketing competitors the concepts and skills relevant to their oral events, while also independently managing our virtual events cluster. teaching has given me a new appreciation for how much thought goes into explaining something clearly, especially when everyone learns a little differently.',
-        },
-      ],
-      links: [
-        { label: 'insta @wossdeca', href: '' },
-      ],
+  id: 'deca',
+  title: 'deca',
+  year: '2025-2027',
+  teaser: 'a little business, a lot of thinking on my feet',
+  preview:
+    'from regional competitions to qualifying for icdc, and eventually teaching others, a collection of my experiences with deca.',
+  image: 'images/deca.jpg',
+    sections: [
+    {
+      heading: 'where it started',
+      html:
+        'my first year of deca was a bit of a rollercoaster. my partner and i placed first at regionals, which naturally came with some pretty high expectations heading into provincials. unfortunately, things did not quite go the way we had hoped. while the result was disappointing, it gave me a much better understanding of how unpredictable competitions can be, and how much there is to learn from the ones that do not go according to plan.',
     },
+    {
+      heading: 'an unexpected opportunity',
+      html:
+        'somewhere between regionals and provincials, we discovered the virtual business challenge (vbc), a competition that offered a completely different approach to business. we decided to give it a try and ended up ranking among the top two teams in the north atlantic region, qualifying for the international career development conference (icdc). although we ultimately chose not to attend, qualifying was an unexpected highlight of the season and introduced me to a side of business competitions i had not explored before.',
+    },
+    {
+      heading: 'another season, another attempt',
+      html:
+        'this year, i returned to deca with a little more experience and a different perspective. so far, my team has placed third at regionals, and i am continuing to build on what i learned from my first season. between preparing for exams, working through case studies, and presenting solutions under pressure, i have come to appreciate how much of deca involves learning to adapt and think on your feet.',
+    },
+    {
+      heading: 'passing it forward',
+      html:
+        'alongside competing, i have also had the opportunity to teach through woss deca. every wednesday, i work with around 30 marketing competitors, helping them understand the concepts and skills relevant to their oral events. i also independently manage our virtual events cluster. having experienced both successful and disappointing competitions myself, i try to bring those lessons into the way i teach, encouraging students to think critically about their approaches rather than simply memorize what to say.',
+    },
+    {
+      heading: 'what i took away',
+      html:
+        'if there is one thing deca has taught me, it is that a single result rarely tells the whole story. some of my most valuable experiences have come from competitions that did not end the way i expected, while others have opened doors i had not even considered. between competing and teaching, deca has become a place where i can continue exploring my interest in business, challenging myself, and sharing what i learn along the way.',
+    },
+  ],
+  links: [
+    { label: 'insta @wossdeca', href: '' },
+  ],
+},
 
     {
-      id: 'vex',
-      title: 'vex robotics',
-      year: '2025-2027',
-      teaser: 'two seasons of building, documenting, and learning',
-      preview:
-        'from 8433V to 8433X, a look into my experiences with vex robotics, both on and off the field.',
-      sections: [
-        {
-          heading: '8433V | push back',
-          html:
-            'my first season of vex robotics was a little bit of everything. alongside contributing to the build and scouting efforts, i took the lead on our engineering notebook and helped document the decisions, challenges, and progress behind our robot. at provincials, i also led our team’s interview efforts. despite being new to vex i found opportunities to take initiative and contribute wherever i could.',
-        },
-        {
-          heading: '8433X | override',
-          html:
-            'this season, my focus has shifted primarily toward the engineering notebook, where i continue documenting our design process and the work that goes into each iteration. as we begin attending competitions, i also hope to contribute to scouting efforts and apply what i learned from my first season.',
-        },
-        {
-          heading: "what i've learned",
-          html:
-            'robotics has taught me that there is much more to a successful team than the robot itself. from communicating design decisions to preparing for interviews and understanding other teams on the field, every part of the process matters. perhaps my biggest takeaway has been that leadership is not always about having a title, but about recognizing where you can contribute and taking the initiative to do so.',
-        },
-      ],
-      links: [],
-    },
-
+  id: 'robotics',
+  title: 'robotics',
+  year: '2025-2027',
+  teaser: 'a little bit of everything, on and off the field',
+  preview:
+    'from engineering notebooks and competitions to fundraising and teaching, a collection of my experiences in robotics.',
+  image: 'images/robot.jpg',
+    sections: [
     {
-      id: 'robotics club',
-      title: 'robotics fundraising',
-      year: '2026-2027',
-      teaser: 'leading a team to raise over $11,000',
-      preview:
-        'from cold emails to community events, the story of how our team raised over $11,000 to support our robotics season.',
-      sections: [
-        {
-          heading: 'an unexpected beginning',
-          html:
-            'when i took on a leadership role within our robotics business team, fundraising was unfamiliar territory, especially since i had few connections to begin with. however, knowing how much a lack of funding could limit our season, i was determined to make a difference. i began reaching out to local businesses, developing sponsorship materials, and reconnecting with previous supporters. what started as a summer of cold emails gradually became a much larger effort, with our team raising over $11,000, including approximately $7,000–$8,000 through my own fundraising efforts.',
-        },
-        {
-          heading: 'beyond the inbox',
-          html:
-            'in may, i organized our participation in a local youth vendor market, bringing together volunteers to create and sell merchandise in support of our team. beyond fundraising, the event gave us an opportunity to connect with our community. we met former woss students, spoke with local residents, and learned about organizations such as rotary club and lions club that could potentially support our work. it reminded me that building relationships can be just as valuable as securing funding.',
-        },
-        {
-          heading: 'what i took away',
-          html:
-            'this experience changed the way i understood leadership. i initially hesitated to reach out to people i knew because i worried about asking too much of others. over time, i learned that fundraising is not simply about requesting support, but about communicating a purpose people can believe in. more importantly, i learned that making a meaningful contribution does not always require the position i originally envisioned for myself.',
-        },
-      ],
-      links: [],
+      heading: '8433V | push back',
+      html:
+        'my first season of vex robotics was a little bit of everything. alongside contributing to the build and scouting efforts, i led the development of our engineering notebook, documenting the design decisions, challenges, and progress behind our robot. at provincials, i also took the lead on our team’s interview preparation and presentation. as my first year in vex, it was an opportunity to explore different aspects of competitive robotics and discover where i could contribute most.',
     },
+    {
+      heading: '8433X | override',
+      html:
+        'this season, my focus has shifted primarily toward the engineering notebook, where i continue documenting our design process, testing, and the decisions behind each iteration. i also hope to contribute to scouting as we begin attending competitions, building on the experience i gained during my first season.',
+    },
+    {
+      heading: 'behind the scenes | fundraising',
+      html:
+        'alongside the technical side of robotics, i have also taken on a leadership role in our business team, helping secure the funding needed to support our season. what began with cold emails to local businesses gradually grew into a larger effort involving sponsorship packages, follow-ups with previous supporters, and community outreach. together, our team raised over $11,000, with approximately $7,000–$8,000 coming from my individual fundraising efforts. it has been an experience in learning how to communicate our team’s goals and build relationships with the people who support them.',
+    },
+    {
+      heading: 'beyond the inbox',
+      html:
+        'in may, i organized our participation in a local youth vendor market, bringing together volunteers to create and sell merchandise in support of our team. beyond fundraising, the event gave us an opportunity to connect with our community. we met former woss students, spoke with local residents, and learned about organizations such as rotary club and lions club that could potentially support our work. it was a reminder that some of the most valuable opportunities begin with a simple conversation.',
+    },
+    {
+      heading: 'beyond the workshop | outreach',
+      html:
+        'one of the most rewarding parts of robotics has been introducing younger students to engineering. through our outreach initiatives, we visit local elementary schools to run programs spanning four to six weeks, teaching groups of around 20–25 students once a week. each program focuses on a particular area of STEM, giving students the opportunity to explore technical concepts through hands-on activities.',
+    },
+    {
+      heading: 'learning by doing',
+      html:
+        'our two most recent programs have focused on arduino, introducing students to the fundamentals of electronics and programming. working with younger students has taught me how important it is to explain complex ideas in a way that feels approachable, especially when someone is encountering them for the first time. it has also given me a greater appreciation for the patience and creativity involved in teaching.',
+    },
+    {
+      heading: 'what i took away',
+      html:
+        'robotics has given me the opportunity to explore far more than just building a robot. between documenting engineering decisions, preparing for competitions, organizing fundraising efforts, and teaching younger students, i have come to appreciate how many different skills contribute to a successful team. more than anything, it has taught me the value of taking initiative, adapting to new responsibilities, and finding ways to contribute wherever they are needed.',
+    },
+  ],
+  links: [],
+},
+{
+  id: 'violin',
+  title: 'violin & orchestra',
+  year: '2021-present',
+  teaser: 'five years and a few thousand notes later',
+  preview:
+    'from solo practice to orchestral performances, a little look into the musical side of my life.',
+  image: 'images/osyo.png',
+    sections: [
+    {
+  heading: 'how we got here',
+  html:
+    'music has been part of my life for as long as i can remember. from preschool music classes to singing in the oakville children’s choir, some of my earliest memories involve music in one way or another. i eventually found my way to the piano, which i played for five years and became surprisingly good at, considering my hands were (and still are) ridiculously small. unfortunately, tiny hands and increasingly complicated piano repertoire were not the greatest combination, so i eventually decided to give violin a try. five years later, here we are. between preparing for recitals, working toward my rcm level 7, and practicing pieces that occasionally make me question my decisions, violin has become a familiar part of my everyday life. while progress is not always as quick as i would like, there is something incredibly rewarding about returning to a piece and realizing how far i have come.',
+},
+    {
+      heading: 'finding my place in the orchestra',
+      html:
+        'outside of solo playing, i am part of the oakville symphony youth orchestra (osyo). last season, i played second violin, and this year, i moved into the first violin section. we perform three concerts each year, and being part of the orchestra has given me a different perspective on music. there is something special about hearing all the individual parts come together, especially after weeks of rehearsing passages that sometimes seem to make very little sense on their own.',
+    },
+    {
+      heading: 'a few notes for the future',
+      html:
+        'alongside continuing with orchestra and my rcm studies, one of my longer-term goals is to work toward the oakville symphony orchestra’s de clara youth artist award by grade 12. it is an ambitious goal, and one i am still working toward, but i like having something to aim for. for now, i am focusing on becoming a stronger musician, taking on more challenging repertoire, and enjoying the process of getting there.',
+    },
+  ],
+  links: [],
+},
 
   ],
 
@@ -287,22 +335,28 @@ window.siteContent = {
     kicker: 'inspirations',
     sections: [
       {
+        id: 'inspirations',
+        title: 'inspiration',
+        kicker: 'inspo',
+        lede: 'reads, movies, music, and people who either made me cry way too much or taught me very valuable lessons.'
+      },
+      {
         id: 'reads',
         title: 'reads',
         kicker: 'inspo \u00b7 reads',
         lede: 'books and essays i keep coming back to, or that changed how i think for a bit.',
         entries: [
           {
-            title: 'the song of achilles \u2014 madeline miller',
-            note: 'i still think about the last chapter. it ruined me in the best way.',
+            title: 'zero to one \u2014 blake masters & peter thiel ',
+            note: 'this book taught me some of the best lessons about how to differentiate myself from my world.',
           },
           {
-            title: 'atomic habits \u2014 james clear',
-            note: 'less about motivation, more about making the tiny boring things actually happen.',
+            title: 'the psychology of money \u2014 morgan housel',
+            note: 'really shows how greed can completely reset wealth.',
           },
           {
-            title: 'percy jackson (a forever reread)',
-            note: 'started in grade five and never really stopped. comfort books are a genre.',
+            title: 'a short history of everything \u2014 bill bryson',
+            note: 'its really comforting to know how a lot of scientists died or had their work stolen',
           },
         ],
       },
@@ -313,8 +367,8 @@ window.siteContent = {
         lede: 'the things i put on when i need to feel something, or need the world to slow down.',
         entries: [
           {
-            title: 'twenty five twenty one',
-            note: 'a coming-of-age drama that made me want to try harder at the thing i love. fencing and violin feel weirdly similar.',
+            title: 'finch',
+            note: 'a dystopian movie about a man, his dog, and a sentinent robot he created.',
           },
           {
             title: 'spirited away',
@@ -337,12 +391,12 @@ window.siteContent = {
             note: 'the piece this entire website was built on. it consistently reminds me of what i could achieve if i just tried a bit more.',
           },
           {
-            title: 'seventeen \u2014 "each season with its own beauty"',
-            note: 'the quote at the top of this page. i think about it more than is probably normal.',
+            title: 'stray kids \u2014 "hellevator"',
+            note: 'i dont understand half the lyrics, but i get the gist of the message',
           },
           {
-            title: 'yoon jeonghan',
-            note: 'not even my bias, but he taught me a lot about mindset, thinking, and how to truly try my best.',
+            title: 'gem tang \u2014 grey wolf',
+            note: 'how society treats the weak lol pretty much',
           },
         ],
       },
