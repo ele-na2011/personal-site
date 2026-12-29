@@ -411,19 +411,19 @@ window.siteContent = {
         id: 'movies',
         title: 'movies & shows',
         kicker: 'inspo \u00b7 movies',
-        lede: 'the things i put on when i need to feel something, or need the world to slow down.',
+        lede: 'things i put on (other than kpop) that actually help build character',
         entries: [
           {
             title: 'finch',
             note: 'a dystopian movie about a man, his dog, and a sentinent robot he created.',
           },
           {
-            title: 'spirited away',
-            note: 'my go-to whenever i need two hours of quiet magic.',
+            title: 'jujutsu kaisen',
+            note: 'the literal singular anime i watch',
           },
           {
-            title: 'everything everywhere all at once',
-            note: 'i cried, then immediately wanted to call my mom.',
+            title: 'love game in eastern fantasy',
+            note: 'a touching story about how a fictional story can embody someones life',
           },
         ],
       },
