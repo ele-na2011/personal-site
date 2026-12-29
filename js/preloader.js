@@ -21,8 +21,12 @@
 
   const root = document.documentElement;
   const preloader = document.getElementById('preloader');
+  function signalPreloaderDone() {
+    document.dispatchEvent(new CustomEvent('site:preloaderdone'));
+  }
   if (!preloader) {
     root.classList.remove('intro-pending');
+    signalPreloaderDone();
     return;
   }
 
@@ -30,6 +34,7 @@
      or skipped */
   if (!root.classList.contains('intro-pending')) {
     preloader.remove();
+    signalPreloaderDone();
     return;
   }
 
@@ -681,6 +686,7 @@
     preloader.removeEventListener('click', onSkip);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onResize);
+    signalPreloaderDone();
   }
 
   function finish() {
