@@ -61,6 +61,8 @@
   audioEl.hidden = true;
   audioEl.setAttribute('aria-hidden', 'true');
   audioEl.volume = 0;
+  /* exposed once so the background visualizer can reuse this same element */
+  window.elenaAudio = audioEl;
   audioEl.addEventListener('error', () => {
     /* missing / unsupported file: keep the toggle usable, stay quiet */
     playing = false;
@@ -74,6 +76,9 @@
     if (!track) return;
     srcSet = true;
     try {
+      /* cross-origin tracks need CORS so the analyser can read real samples */
+      const url = new URL(track, window.location.href);
+      if (url.origin !== window.location.origin) audioEl.crossOrigin = 'anonymous';
       audioEl.src = track;
       audioEl.preload = 'metadata';
     } catch (error) {
