@@ -28,7 +28,7 @@
     chars: 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789',
     ...raw,
   };
-
+   
   const first = String(cfg.first || 'Elena');
   const second = String(cfg.second || 'Qifei');
   const endLower = String(cfg.endOn || first).trim().toLowerCase();
