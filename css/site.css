@@ -536,14 +536,6 @@ html.helix-mode .message-section {
   text-wrap: balance;
 }
 
-.about-who li {
-  margin: 0 0 clamp(0.55rem, 1.5vh, 1rem);
-}
-
-.about-who li:last-child {
-  margin-bottom: 0;
-}
-
 .about-who a {
   color: var(--link);
 }

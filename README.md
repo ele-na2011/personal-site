@@ -70,7 +70,6 @@ assets/score.json       transcribed opening (clef, key, time, measures, notes/re
 assets/score/           rendered page PNGs (page-01.png ... page-19.png)
 debug/score.html        side-by-side preview of the source page and parsed notes
 vendor/three/           vendored three.js 0.160.0 (MIT)
-vendor/gsap/            vendored GSAP + ScrollTrigger 3.15.1 (standard license)
 js/guestbook.js         Supabase guestbook load + post
 assets/fonts/           self-hosted Cormorant Garamond + DM Sans woff2
 assets/img/             og-image.png + optimized role/inspiration WebP images
@@ -92,7 +91,7 @@ climbing path around the column. Tuning constants are at the top of the file:
 | `MOBILE_PRESET`, `PRESET_BREAKPOINT` | phone framing (`RADIUS 5.6`, `CAMERA_DISTANCE 11`, `FOV 40`, `CARD_PITCH 2.2`, `ANGLE_STEP 15`, `cardWidthFrac 0.87`, `cardMaxWidth 600`) applied when viewport width < 900px, aspect < 0.85, or a coarse-pointer screen is short; re-evaluated on resize/orientation without remounting the canvas |
 | `CONFIG.ribbonLoopsPerStep`, `padTurns`, `extraRibbons` | ribbon winding between cards, padding at both ends, woven side ribbons |
 | `CONFIG.fov`, `maxDpr`, depth constants | camera framing, device-pixel-ratio cap, depth fade / blur |
-| `CONFIG.stepVh`, `stepMin`, `stepMax`, `damping` | scroll distance per card step and camera follow smoothing |
+| `CONFIG.SCROLL_LENGTH_PER_CARD`, `stepMin`, `stepMax`, `WHEEL_SENSITIVITY`, `DAMPING`, `SNAP_STRENGTH`, `SNAP_DELAY_MS` | scroll tuning: distance per card step, wheel multiplier, camera follow smoothing and optional gentle snap |
 | `CONFIG.canvasFadeVh`, `entryTwistDeg` | scroll span of the helix fade around About / Message and the camera twist easing into the first project card |
 
 `TOTAL_HEIGHT`, `TOTAL_ORBIT_TURNS` and `TURNS` are derived from the number of

@@ -572,12 +572,10 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
     ctx.fill();
     if (open) {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.ellipse(0, 0, rx * 0.62, ry * 0.46, 0, 0, TAU);
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      ctx.shadowBlur = 10;
     }
     ctx.restore();
   };
@@ -593,7 +591,6 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
   const ledgerLines = (x, y) => {
     if (!ledgers) return;
     ctx.save();
-    ctx.shadowBlur = 0;
     ctx.lineWidth = 6;
     const gap = 28;
     const above = spec.ledgerSign >= 0;
@@ -654,7 +651,6 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
   const dotMark = (x, y) => {
     if (!spec.dotted) return;
     ctx.save();
-    ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, TAU);
     ctx.fill();
@@ -680,20 +676,17 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
   };
 
   if (kind === 'clef') {
-    ctx.shadowBlur = 14;
     ctx.font = '188px "Segoe UI Symbol", "Noto Music", "Apple Symbols", "Bravura Text", "DejaVu Sans", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('\u{1D11E}', 128, 136);
   } else if (kind === 'barline') {
-    ctx.shadowBlur = 0;
     ctx.lineWidth = 9;
     ctx.beginPath();
     ctx.moveTo(128, 34);
     ctx.lineTo(128, 222);
     ctx.stroke();
   } else if (kind === 'finalBar') {
-    ctx.shadowBlur = 0;
     ctx.lineWidth = 7;
     ctx.beginPath();
     ctx.moveTo(110, 34);
@@ -705,7 +698,6 @@ function makeNoteTexture(THREE, spec, maxAnisotropy) {
     ctx.lineTo(152, 222);
     ctx.stroke();
   } else if (kind === 'rest') {
-    ctx.shadowBlur = 0;
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.moveTo(92, 108);
