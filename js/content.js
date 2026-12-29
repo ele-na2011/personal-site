@@ -63,21 +63,6 @@ window.siteContent = {
     idleDelayMs: 160,
     charset: 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&@*+♪♫♩♭♯',
   },
-  /* hero split-flap name: editable names, holds, and where the one-shot
-     sequence settles. replayOnHover enables hover/tap replay (off). */
-  heroName: {
-    first: 'Elena',
-    second: 'Qifei',
-    holdFirstMs: 2000,
-    holdSecondMs: 2500,
-    endOn: 'Elena',
-    staggerMs: 75,
-    flipMs: 500,
-    flashMs: 140,
-    randomFlashes: 2,
-    replayOnHover: false,
-    chars: 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789',
-  },
   /* The very first card in the helix: a short hello to the Projects area. */
   projectsIntro: {
     id: 'intro',
