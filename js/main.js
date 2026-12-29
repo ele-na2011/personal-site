@@ -166,6 +166,22 @@
 
     const list = document.createElement('ul');
     list.className = 'inspo-popover__list';
+
+    /* the landing intro card is always the first item in the Inspo menu */
+    const intro = window.siteContent && window.siteContent.inspirationIntro;
+    if (intro) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'inspo-popover__link';
+      link.href = '#inspo-intro';
+      link.dataset.inspoLink = 'inspo-intro';
+      const label = document.createElement('span');
+      label.textContent = intro.title || 'inspiration';
+      link.append(label);
+      item.append(link);
+      list.append(item);
+    }
+
     sections.forEach((section) => {
       const cardId = `inspo-${section.id}`;
       const item = document.createElement('li');

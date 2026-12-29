@@ -1,7 +1,8 @@
 /* ==========================================================================
-   elena yang — content-driven cards + overlay
-   - renders the Projects intro card, one helix card per project and one card
-     per inspiration sub-section from window.siteContent into #helixCards
+   elena yang - content-driven cards + overlay
+   - renders the Projects and Inspo landing intro cards, one helix card per
+     project and one card per inspiration sub-section from window.siteContent
+     into #helixCards
    - project cards start with a 16:10 media block: setting `image` (with
      `imageAlt`) on a project swaps the palette placeholder for the real image
      (loading="lazy", object-fit: cover; optional imageSrcset/imageSizes)
@@ -18,7 +19,26 @@
 
   const projects = Array.isArray(content.projects) ? content.projects : [];
   const intro = content.projectsIntro || null;
+  const inspoIntro = content.inspirationIntro || null;
+  /* the Inspo landing card is rendered first in the inspiration group */
   const inspo = content.inspiration || null;
+  const KICKER_COLORS = ['coral', 'lilac', 'blush', 'mauve'];
+  const DEFAULT_KICKER = 'Project';
+
+  function kickerText(entry) {
+    const text = entry && entry.kicker !== undefined && entry.kicker !== null ? String(entry.kicker).trim() : '';
+    return text || DEFAULT_KICKER;
+  }
+
+  function kickerColor(entry) {
+    const color = entry && entry.kickerColor ? String(entry.kickerColor).trim().toLowerCase() : '';
+    return KICKER_COLORS.includes(color) ? color : '';
+  }
+
+  function kickerAttrs(entry) {
+    const color = kickerColor(entry);
+    return color ? ` data-kicker-color="${color}"` : '';
+  }
   const inspoSections = inspo
     ? Array.isArray(inspo.sections)
       ? inspo.sections
@@ -72,19 +92,19 @@
      Card templates
      ------------------------------------------------------------------------ */
 
-  function introCard(data) {
-    const id = `project-${data.id || 'intro'}`;
+  function introCard(data, section) {
+    const id = `${section === 'inspiration' ? 'inspo' : 'project'}-${data.id || 'intro'}`;
     const titleId = `${id}-title`;
     return `
-      <article class="helix-card helix-card--entry helix-card--intro" id="${escapeHtml(id)}" data-card="${escapeHtml(id)}" data-section="projects" aria-labelledby="${escapeHtml(titleId)}" tabindex="-1">
+      <article class="helix-card helix-card--entry helix-card--intro" id="${escapeHtml(id)}" data-card="${escapeHtml(id)}" data-section="${section}" aria-labelledby="${escapeHtml(titleId)}" tabindex="-1">
         <div class="helix-card__scroll">
           <div class="entry-card entry-card--intro">
             <p class="entry-card__meta">
-              <span class="entry-card__kicker">${escapeHtml(data.kicker || 'projects')}</span>
+              <span class="entry-card__kicker">${escapeHtml((data.kicker || '').trim() || (section === 'inspiration' ? 'inspirations' : 'what i\'m making'))}</span>
               <span class="entry-card__year">${escapeHtml(data.year || '')}</span>
             </p>
             <span class="entry-card__intro-mark" aria-hidden="true">&#x266A;</span>
-            <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(data.title || 'projects')}</h2>
+            <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(data.title || (section === 'inspiration' ? 'inspirations' : 'what i\'m making'))}</h2>
             ${data.teaser ? `<p class="entry-card__teaser">${escapeHtml(data.teaser)}</p>` : ''}
             ${data.preview ? `<p class="entry-card__preview">${escapeHtml(data.preview)}</p>` : ''}
             ${data.hint ? `<p class="entry-card__hint">${escapeHtml(data.hint)} <span aria-hidden="true">&rarr;</span></p>` : ''}
@@ -120,7 +140,7 @@
           <div class="entry-card entry-card--has-media">
             ${mediaBlock(project)}
             <p class="entry-card__meta">
-              <span class="entry-card__kicker">project</span>
+              <span class="entry-card__kicker"${kickerAttrs(project)}>${escapeHtml(kickerText(project))}</span>
               <span class="entry-card__year">${escapeHtml(project.year || '')}</span>
             </p>
             <h2 class="entry-card__title" id="${escapeHtml(titleId)}">${escapeHtml(project.title)}</h2>
@@ -202,8 +222,10 @@
     const mediaHtml = project.image
       ? `<img class="card-overlay__media" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt || '')}" loading="lazy" decoding="async"${mediaSrcset}>`
       : '';
+    const kicker = kickerText(project);
     return {
-      kicker: project.year ? `project \u00b7 ${project.year}` : 'project',
+      kicker: project.year ? `${kicker} \u00b7 ${project.year}` : kicker,
+      kickerColor: kickerColor(project),
       title: project.title,
       body: `${mediaHtml}${project.preview ? `<p class="card-overlay__lede">${escapeHtml(project.preview)}</p>` : ''}${bodyHtml}${linksHtml}`,
     };
@@ -235,6 +257,7 @@
       : '<p class="card-overlay__empty">nothing here yet &mdash; add a couple of entries in <code>js/content.js</code>.</p>';
     return {
       kicker: section.kicker || 'inspirations',
+      kickerColor: '',
       title: section.title || 'inspirations',
       body: `${section.lede ? `<p class="card-overlay__lede">${escapeHtml(section.lede)}</p>` : ''}${list}`,
     };
@@ -245,11 +268,12 @@
      ------------------------------------------------------------------------ */
 
   const markup = [];
-  if (intro) markup.push(introCard(intro));
+  if (intro) markup.push(introCard(intro, 'projects'));
   projects.forEach((project) => {
     entries.set(`project-${project.id}`, { type: 'project', data: project });
     markup.push(projectCard(project));
   });
+  if (inspoIntro) markup.push(introCard(inspoIntro, 'inspiration'));
   inspoSections.forEach((section) => {
     const key = `inspo-${section.id}`;
     entries.set(key, { type: 'inspiration', data: section });
@@ -304,7 +328,11 @@
     const entry = entries.get(key);
     if (!entry) return false;
     const view = entry.type === 'project' ? projectOverlay(entry.data) : inspirationOverlay(entry.data);
-    if (overlayKicker) overlayKicker.textContent = view.kicker;
+    if (overlayKicker) {
+      overlayKicker.textContent = view.kicker;
+      if (view.kickerColor) overlayKicker.dataset.kickerColor = view.kickerColor;
+      else delete overlayKicker.dataset.kickerColor;
+    }
     if (overlayTitle) overlayTitle.textContent = view.title;
     if (overlayBody) overlayBody.innerHTML = view.body;
     if (overlayPanel) overlayPanel.scrollTop = 0;

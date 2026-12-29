@@ -6,6 +6,12 @@
    PROJECT shape:
    {
      id: 'unique-slug',            // card id becomes "project-<id>"
+     kicker: 'Project',            // small label above the title (card + expanded view).
+                                   // examples: 'Project', 'Personal endeavor', 'Side quest',
+                                   // 'Hobby', 'Research', 'In progress'. Shown as-is; falls
+                                   // back to 'Project' if omitted or blank.
+     kickerColor: 'coral',         // OPTIONAL palette key: 'coral' (default), 'lilac',
+                                   // 'blush' or 'mauve' - all keep AA contrast.
      title: 'shown on the card',
      year: '2026',
      teaser: 'one-line hook on the card',
@@ -34,12 +40,12 @@ window.siteContent = {
   /* The very first card in the helix: a short hello to the Projects area. */
   projectsIntro: {
     id: 'intro',
-    kicker: 'projects',
-    title: 'projects',
+    kicker: "what i'm working on",
+    title: "what i'm making",
     year: 'onwards!',
     teaser: "what i'm working on, what i've made, and what's next",
     preview:
-      "a collection of things & stories i've been working on — some for hackathons, some for school, and a few just because i couldn't stop thinking about them.",
+      "a collection of things & stories i've been working on - some for hackathons, some for school, personal endeavors, and a few just because i couldn't stop thinking about them.",
     hint: 'click a card to read its story',
   },
 
@@ -47,6 +53,7 @@ window.siteContent = {
 
     {
       id: 'sidequest',
+      kicker: 'Personal endeavor',
       title: 'sidequest',
       year: '2026',
       teaser: 'making opportunities more accessible to canadian youth',
@@ -80,6 +87,8 @@ window.siteContent = {
 
     {
       id: 'inkless',
+      kicker: 'Project',
+      kickerColor: 'lilac', // optional palette key
       title: 'inkless (hack the valley 11)',
       year: '2026',
       teaser: 'a drawing tablet, minus the tablet',
@@ -106,6 +115,7 @@ window.siteContent = {
 
     {
       id: 'daydream-village',
+      kicker: 'Project',
       title: 'daydream village (sunbeam toronto)',
       year: '2026',
       teaser: 'a little town built around a perfect day',
@@ -131,6 +141,7 @@ window.siteContent = {
 
     {
       id: 'mythicalos',
+      kicker: 'Project',
       title: 'mythicalOS (stardance)',
       year: '2026',
       teaser: 'a little magic for your desktop',
@@ -156,6 +167,7 @@ window.siteContent = {
 
     {
       id: 'urban-forest',
+      kicker: 'Project',
       title: 'urban forest (hack the ridge 11)',
       year: '2026',
       teaser: 'giving forgotten spaces a second chance',
@@ -186,6 +198,7 @@ window.siteContent = {
 
     {
       id: 'no-school',
+      kicker: 'Project',
       title: 'no.school (snowglobe/voyage)',
       year: '2026-2027',
       teaser: 'a more thoughtful space for studying',
@@ -207,6 +220,7 @@ window.siteContent = {
 
     {
   id: 'deca',
+  kicker: 'Personal endeavor',
   title: 'deca',
   year: '2025-2027',
   teaser: 'a little business, a lot of thinking on my feet',
@@ -247,6 +261,7 @@ window.siteContent = {
 
     {
   id: 'robotics',
+  kicker: 'Hobby',
   title: 'robotics',
   year: '2025-2027',
   teaser: 'a little bit of everything, on and off the field',
@@ -294,6 +309,7 @@ window.siteContent = {
 },
 {
   id: 'violin',
+  kicker: 'Side quest',
   title: 'violin & orchestra',
   year: '2021-present',
   teaser: 'five years and a few thousand notes later',
@@ -331,15 +347,20 @@ window.siteContent = {
      ] }
      The card previews the first two entries; clicking it opens the full list.
      ------------------------------------------------------------------------ */
+  /* Short landing card that comes right before the inspiration shelves. */
+  inspirationIntro: {
+    id: 'intro',
+    kicker: 'inspirations',
+    title: 'things that inspire me',
+    year: 'little loves',
+    teaser: 'reads, movies, music, and people who made me cry way too much.',
+    preview:
+      "a little shelf of what i keep coming back to - books that rewired my brain, movies i rewatch when i need to feel something, and the songs usually playing in my headphones. poke around, maybe you'll find something for your own list.",
+    hint: 'scroll for reads, movies + music',
+  },
   inspiration: {
     kicker: 'inspirations',
     sections: [
-      {
-        id: 'inspirations',
-        title: 'inspiration',
-        kicker: 'inspo',
-        lede: 'reads, movies, music, and people who either made me cry way too much or taught me very valuable lessons.'
-      },
       {
         id: 'reads',
         title: 'reads',

@@ -976,8 +976,28 @@ html.helix-mode .helix-card:not(.is-front) {
 }
 
 .entry-card__kicker {
+  min-width: 0;
+  overflow: hidden;
   color: var(--accent-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+/* editable kicker colors: accessible on the dark helix cards + overlay, and
+   darkened variants keep AA on the light fallback sections */
+.entry-card__kicker[data-kicker-color="coral"] { color: color-mix(in srgb, var(--color-coral) 45%, var(--color-night)); }
+.entry-card__kicker[data-kicker-color="lilac"] { color: color-mix(in srgb, var(--color-lilac) 35%, var(--color-night)); }
+.entry-card__kicker[data-kicker-color="blush"] { color: color-mix(in srgb, var(--color-blush) 40%, var(--color-night)); }
+.entry-card__kicker[data-kicker-color="mauve"] { color: color-mix(in srgb, var(--color-mauve) 60%, var(--color-night)); }
+
+html.helix-mode .entry-card__kicker[data-kicker-color="coral"],
+.card-overlay__kicker[data-kicker-color="coral"] { color: var(--color-coral); }
+html.helix-mode .entry-card__kicker[data-kicker-color="lilac"],
+.card-overlay__kicker[data-kicker-color="lilac"] { color: var(--color-lilac); }
+html.helix-mode .entry-card__kicker[data-kicker-color="blush"],
+.card-overlay__kicker[data-kicker-color="blush"] { color: var(--color-blush); }
+html.helix-mode .entry-card__kicker[data-kicker-color="mauve"],
+.card-overlay__kicker[data-kicker-color="mauve"] { color: color-mix(in srgb, var(--color-mauve) 55%, var(--color-blush)); }
 
 .entry-card__year {
   font-variant-numeric: tabular-nums;
@@ -1379,12 +1399,16 @@ html.helix-mode .helix-card--entry.is-front:hover {
 }
 
 .card-overlay__kicker {
+  max-width: 100%;
   margin: 0 0 var(--space-1);
+  overflow: hidden;
   color: var(--accent-ink);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
+  text-overflow: ellipsis;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .card-overlay__title {
@@ -2215,6 +2239,15 @@ html.helix-mode .helix-card__scroll {
     font-size: 1rem;
     line-height: 1.42;
     -webkit-line-clamp: 2;
+  }
+
+  html.helix-mode .entry-card--intro .entry-card__preview {
+    display: -webkit-box;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
   }
 
   html.helix-mode .entry-card__list {
