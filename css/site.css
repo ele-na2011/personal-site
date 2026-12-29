@@ -220,20 +220,65 @@
 }
 
 .hero__inner {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-5);
   padding: var(--space-6) max(var(--content-pad), var(--safe-right)) var(--space-7) max(var(--content-pad), var(--safe-left));
+  isolation: isolate;
+}
+
+/* feathered night scrim keeps hero copy readable over the helix canvas */
+.hero__inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 42% at 50% 15%, rgba(43, 30, 51, 0.9) 0%, rgba(43, 30, 51, 0.55) 45%, rgba(43, 30, 51, 0) 74%),
+    linear-gradient(180deg, rgba(43, 30, 51, 0.86) 0%, rgba(43, 30, 51, 0) 40%, rgba(43, 30, 51, 0) 56%, rgba(43, 30, 51, 0.9) 100%);
+}
+
+.hero__head,
+.hero__foot {
+  position: relative;
+  z-index: 3;
+  animation: hero-rise 460ms var(--ease) both;
+}
+
+.hero__foot {
+  animation-delay: 90ms;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero__head {
   text-align: center;
 }
 
+.hero__head h1 {
+  color: var(--read-ink);
+  font-size: clamp(3rem, 10vw, 6.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-shadow: var(--read-shadow);
+}
+
 .hero__head h1 em {
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .helix-backdrop {
@@ -293,8 +338,14 @@
 }
 
 .hero__lede {
-  max-width: 46ch;
+  max-width: var(--read-measure);
   margin: 0;
+  color: var(--read-ink);
+  font-size: var(--read-size);
+  font-weight: 500;
+  line-height: var(--read-leading);
+  letter-spacing: 0;
+  text-shadow: var(--read-shadow);
 }
 
 .hero__controls {
@@ -307,8 +358,10 @@
 
 .helix__hint {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--read-muted);
   font-size: var(--step--1);
+  font-weight: 500;
+  text-shadow: var(--read-shadow);
 }
 
 .sound-toggle {
@@ -321,10 +374,12 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--read-muted);
   font: inherit;
   font-size: var(--step--1);
+  font-weight: 500;
   line-height: 1.4;
+  text-shadow: var(--read-shadow);
   cursor: pointer;
   touch-action: manipulation;
   transition: color var(--dur) var(--ease);
@@ -508,30 +563,32 @@ html.helix-mode .message-section {
 
 .about-section__inner {
   width: 100%;
-  max-width: 56rem;
+  max-width: 64ch;
   margin: 0 auto;
   text-align: center;
 }
 
 .about-section__title {
-  margin: 0 0 clamp(var(--space-5), 4vh, var(--space-7));
+  max-width: 56ch;
+  margin: 0 auto clamp(var(--space-5), 4vh, var(--space-7));
   color: var(--text-muted);
   font-family: var(--font-display);
-  font-size: var(--step-2);
+  font-size: clamp(1.125rem, 1.8vw, 1.4rem);
   font-style: italic;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
 }
 
 .about-who {
-  margin: 0;
+  max-width: var(--read-measure);
+  margin: 0 auto;
   padding: 0;
-  list-style: none;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: clamp(var(--step-2), 3.3vw, var(--step-4));
+  font-size: clamp(1.4rem, 2.8vw, 2.25rem);
   font-weight: 500;
-  line-height: 1.24;
+  line-height: 1.5;
   letter-spacing: -0.005em;
   text-wrap: balance;
 }
@@ -1130,15 +1187,41 @@ html.helix-mode .helix-card:not(.is-front) {
   pointer-events: none;
 }
 
+/* landing intros (Projects + Inspo) share the legible text tokens */
 .entry-card--intro .entry-card__title {
   font-size: clamp(2.3rem, 4.6vw, 3.5rem);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.entry-card--intro .entry-card__kicker {
+  color: var(--color-coral);
 }
 
 .entry-card--intro .entry-card__teaser {
-  max-width: 24ch;
-  color: var(--accent-ink);
+  max-width: 46ch;
+  color: var(--read-ink);
+  font-size: clamp(1.125rem, 1.4vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-shadow: 0 1px 12px rgba(20, 12, 26, 0.55);
+}
+
+.entry-card--intro .entry-card__preview {
+  display: block;
+  max-width: var(--read-measure);
+  overflow: visible;
+  color: var(--read-ink);
+  font-size: clamp(1rem, 1.1vw, 1.125rem);
+  font-weight: 500;
+  line-height: var(--read-leading);
+  -webkit-line-clamp: unset;
+}
+
+.entry-card--intro .entry-card__hint {
+  color: var(--read-muted);
+  font-weight: 500;
 }
 
 .entry-card__hint {
@@ -2324,14 +2407,14 @@ html.helix-mode .helix-card__scroll {
   }
 
   .hero__head h1 {
-    font-size: clamp(1.7rem, 8vh, 2.35rem);
+    font-size: clamp(2rem, 9vh, 2.6rem);
   }
 
   .hero__lede {
     max-width: 62ch;
     margin: 0;
     font-size: 1rem;
-    line-height: 1.25;
+    line-height: 1.45;
   }
 
   .hero__foot {
@@ -2383,6 +2466,11 @@ html.helix-mode .helix-card__scroll {
   .entry-card__open,
   .card-overlay__close {
     transition: none;
+  }
+
+  .hero__head,
+  .hero__foot {
+    animation: none;
   }
 
   .sound-toggle .sound-waves {

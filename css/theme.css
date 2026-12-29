@@ -82,6 +82,14 @@
   --stage-h: calc(100vh - var(--header-h));
   --stage-h: calc(100dvh - var(--header-h));
 
+  /* shared legible text tokens (hero, Projects/Inspo landing intros) */
+  --read-ink: var(--color-blush);
+  --read-muted: var(--color-lilac);
+  --read-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.3rem);
+  --read-leading: 1.6;
+  --read-measure: 56ch;
+  --read-shadow: 0 1px 2px rgba(20, 12, 26, 0.9), 0 0 18px rgba(20, 12, 26, 0.8);
+
   /* twilight theme (the only theme) */
   color-scheme: dark;
   --bg: var(--color-night);
